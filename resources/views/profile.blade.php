@@ -1,20 +1,34 @@
 @extends('layouts.app')
+
+@section('title', 'الملف الشخصي')
 @section('content')
 
 <div class="profile-page">
 
     <!-- Page Header -->
     <div class="profile-header">
+
         <div>
-            <span class="header-badge">حسابي</span>
-            <h1>مرحباً بك، محمد 👋</h1>
-            <p>إدارة معلومات حسابك ومتابعة طلباتك بسهولة</p>
+
+            <span class="header-badge">
+                حسابي
+            </span>
+
+            <h1 class="profile-header-title">
+                مرحباً بك، {{ $user->name }} 👋
+            </h1>
+
+            <p>
+                إدارة معلومات حسابك ومتابعة طلباتك بسهولة
+            </p>
+
         </div>
 
         <a href="/" class="back-home">
             العودة للمتجر
             <span>←</span>
         </a>
+
     </div>
 
 
@@ -26,13 +40,23 @@
             <div class="profile-info">
 
                 <div class="profile-avatar">
-                    م
+                    {{ mb_substr($user->name, 0, 1) }}
                 </div>
 
                 <div>
-                    <h2>محمد</h2>
-                    <p>mohammed@example.com</p>
-                    <span>عضو منذ 2026</span>
+
+                    <h2 class="profile-name">
+                        {{ $user->name }}
+                    </h2>
+
+                    <p>
+                        {{ $user->email }}
+                    </p>
+
+                    <span>
+                        عضو منذ {{ $user->created_at->format('Y') }}
+                    </span>
+
                 </div>
 
             </div>
@@ -52,42 +76,50 @@
 
             <a href="/orders" class="stat-card">
 
-                <div class="stat-icon">📦</div>
-
-                <div>
-                    <strong>12</strong>
-                    <span>طلباتي</span>
+                <div class="stat-icon">
+                    📦
                 </div>
 
-                <b>←</b>
+                <div>
+
+                    <strong>
+                        {{ $ordersCount }}
+                    </strong>
+
+                    <span>
+                        طلباتي
+                    </span>
+
+                </div>
+
+                <b>
+                    ←
+                </b>
 
             </a>
 
 
             <a href="/favorites" class="stat-card">
 
-                <div class="stat-icon">♡</div>
-
-                <div>
-                    <strong>4</strong>
-                    <span>المفضلة</span>
+                <div class="stat-icon">
+                    ♡
                 </div>
 
-                <b>←</b>
-
-            </a>
-
-
-            <a href="/addresses" class="stat-card">
-
-                <div class="stat-icon">📍</div>
-
                 <div>
-                    <strong>2</strong>
-                    <span>العناوين</span>
+
+                    <strong>
+                        {{ $favoritesCount }}
+                    </strong>
+
+                    <span>
+                        المفضلة
+                    </span>
+
                 </div>
 
-                <b>←</b>
+                <b>
+                    ←
+                </b>
 
             </a>
 
@@ -102,8 +134,15 @@
         <div class="section-heading">
 
             <div>
-                <span>معلومات الحساب</span>
-                <h2>المعلومات الشخصية</h2>
+
+                <span>
+                    معلومات الحساب
+                </span>
+
+                <h2>
+                    المعلومات الشخصية
+                </h2>
+
             </div>
 
         </div>
@@ -111,9 +150,20 @@
 
         <div class="profile-card">
 
-            <form id="profileForm">
+            <form
+                id="profileForm"
+                action="{{ route('profile.update') }}"
+                method="POST"
+            >
+
+                @csrf
+
+                @method('PUT')
+
 
                 <div class="form-grid">
+
+                    <!-- Name -->
 
                     <div class="form-group">
 
@@ -124,12 +174,24 @@
                         <input
                             type="text"
                             id="name"
-                            value="محمد"
+                            name="name"
+                            value="{{ $user->name }}"
                             placeholder="أدخل اسمك الكامل"
+                            minlength="3"
+                            maxlength="100"
+                            autocomplete="name"
+                            required
                         >
+
+                        <small
+                            class="profile-field-error"
+                            id="nameError"
+                        ></small>
 
                     </div>
 
+
+                    <!-- Phone -->
 
                     <div class="form-group">
 
@@ -140,12 +202,22 @@
                         <input
                             type="tel"
                             id="phone"
-                            value="07700000000"
+                            name="phone"
+                            value="{{ $user->phone }}"
                             placeholder="07xxxxxxxxx"
+                            autocomplete="tel"
+                            required
                         >
+
+                        <small
+                            class="profile-field-error"
+                            id="phoneError"
+                        ></small>
 
                     </div>
 
+
+                    <!-- Email -->
 
                     <div class="form-group full-width">
 
@@ -156,9 +228,21 @@
                         <input
                             type="email"
                             id="email"
-                            value="mohammed@example.com"
+                            name="email"
+                            value="{{ $user->email }}"
                             placeholder="example@email.com"
+                            autocomplete="email"
+                            readonly
                         >
+
+                        <small class="readonly-hint">
+                            لا يمكن تغيير البريد الإلكتروني من صفحة الحساب
+                        </small>
+
+                        <small
+                            class="profile-field-error"
+                            id="emailError"
+                        ></small>
 
                     </div>
 
@@ -189,8 +273,15 @@
         <div class="section-heading">
 
             <div>
-                <span>الحساب</span>
-                <h2>الأمان</h2>
+
+                <span>
+                    الحساب
+                </span>
+
+                <h2>
+                    الأمان
+                </h2>
+
             </div>
 
         </div>
@@ -205,10 +296,15 @@
                 </div>
 
                 <div>
-                    <h3>كلمة المرور</h3>
+
+                    <h3>
+                        كلمة المرور
+                    </h3>
+
                     <p>
                         يمكنك تغيير كلمة المرور الخاصة بحسابك
                     </p>
+
                 </div>
 
             </div>
@@ -233,8 +329,15 @@
         <div class="section-heading">
 
             <div>
-                <span>إدارة الحساب</span>
-                <h2>الوصول السريع</h2>
+
+                <span>
+                    إدارة الحساب
+                </span>
+
+                <h2>
+                    الوصول السريع
+                </h2>
+
             </div>
 
         </div>
@@ -249,13 +352,20 @@
                 </div>
 
                 <div>
-                    <h3>طلباتي</h3>
+
+                    <h3>
+                        طلباتي
+                    </h3>
+
                     <p>
                         عرض ومتابعة جميع طلباتك
                     </p>
+
                 </div>
 
-                <span>←</span>
+                <span>
+                    ←
+                </span>
 
             </a>
 
@@ -267,31 +377,20 @@
                 </div>
 
                 <div>
-                    <h3>المفضلة</h3>
+
+                    <h3>
+                        المفضلة
+                    </h3>
+
                     <p>
                         المنتجات التي حفظتها
                     </p>
+
                 </div>
 
-                <span>←</span>
-
-            </a>
-
-
-            <a href="/addresses" class="quick-link">
-
-                <div class="quick-icon">
-                    📍
-                </div>
-
-                <div>
-                    <h3>عناويني</h3>
-                    <p>
-                        إدارة عناوين التوصيل
-                    </p>
-                </div>
-
-                <span>←</span>
+                <span>
+                    ←
+                </span>
 
             </a>
 
@@ -301,16 +400,26 @@
 
 
     <!-- Logout -->
+
     <div class="logout-area">
 
-        <button
-            type="button"
-            class="logout-btn"
-            onclick="logout()"
+        <form
+            id="logoutForm"
+            action="{{ route('logout') }}"
+            method="POST"
         >
-            <span>↪</span>
-            تسجيل الخروج
-        </button>
+
+            @csrf
+
+            <button
+                type="submit"
+                class="logout-btn"
+            >
+                <span>↪</span>
+                تسجيل الخروج
+            </button>
+
+        </form>
 
     </div>
 
@@ -368,8 +477,6 @@
         aria-labelledby="passwordModalTitle"
     >
 
-        <!-- Modal Header -->
-
         <div class="password-modal-header">
 
             <div>
@@ -383,7 +490,7 @@
                 </h3>
 
                 <p>
-                    حدّث كلمة المرور الخاصة بحسابك
+                    أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة
                 </p>
 
             </div>
@@ -403,7 +510,16 @@
 
         <!-- Change Password Form -->
 
-        <form id="changePasswordForm">
+        <form
+            id="changePasswordForm"
+            action="{{ route('profile.password.update') }}"
+            method="POST"
+        >
+
+            @csrf
+
+            @method('PUT')
+
 
             <!-- Current Password -->
 
@@ -418,9 +534,10 @@
                     <input
                         type="password"
                         id="currentPassword"
-                        name="currentPassword"
+                        name="current_password"
                         placeholder="أدخل كلمة المرور الحالية"
                         autocomplete="current-password"
+                        required
                     >
 
                     <button
@@ -455,9 +572,10 @@
                     <input
                         type="password"
                         id="newPassword"
-                        name="newPassword"
+                        name="new_password"
                         placeholder="أدخل كلمة المرور الجديدة"
                         autocomplete="new-password"
+                        required
                     >
 
                     <button
@@ -492,9 +610,10 @@
                     <input
                         type="password"
                         id="confirmPassword"
-                        name="confirmPassword"
+                        name="new_password_confirmation"
                         placeholder="أعد كتابة كلمة المرور الجديدة"
                         autocomplete="new-password"
+                        required
                     >
 
                     <button
@@ -520,12 +639,8 @@
 
             <div class="forgot-password-row">
 
-                <span>
+                <a href="{{ url('/forgot-password') }}">
                     نسيت كلمة المرور؟
-                </span>
-
-                <a href="/forgot-password">
-                    استعادة كلمة المرور
                 </a>
 
             </div>
@@ -535,10 +650,13 @@
 
             <div class="password-hint">
 
-                <span>ⓘ</span>
+                <span>
+                    ⓘ
+                </span>
 
                 <p>
-                    يفضل استخدام كلمة مرور قوية تحتوي على 6 أحرف أو أكثر
+                    يجب أن تحتوي كلمة المرور على 12 حرفاً أو أكثر،
+                    مع حروف كبيرة وصغيرة وأرقام ورمز واحد على الأقل.
                 </p>
 
             </div>
@@ -676,7 +794,6 @@
         font-size: 27px;
         font-weight: 800;
         flex-shrink: 0;
-        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.2);
     }
 
 
@@ -864,6 +981,33 @@
     }
 
 
+    .form-group input:read-only {
+        background: #f8fafc;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+
+
+    .readonly-hint {
+        color: #9ca3af;
+        font-size: 11px;
+    }
+
+
+    .profile-field-error {
+        min-height: 15px;
+        color: #dc2626;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+
+    .form-group input.input-error {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
+    }
+
+
     .form-actions {
         margin-top: 23px;
         display: flex;
@@ -887,6 +1031,13 @@
 
     .save-btn:hover {
         transform: translateY(-1px);
+    }
+
+
+    .save-btn:disabled {
+        opacity: .7;
+        cursor: wait;
+        transform: none;
     }
 
 
@@ -956,7 +1107,7 @@
 
     .quick-links {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 15px;
     }
 
@@ -1060,9 +1211,7 @@
     }
 
 
-    /* =========================
-       General Modal
-    ========================= */
+    /* Modal */
 
     .modal-overlay {
         position: fixed;
@@ -1076,7 +1225,7 @@
     }
 
 
-    /* Success Modal */
+    /* Success */
 
     .success-modal {
         width: 100%;
@@ -1129,9 +1278,7 @@
     }
 
 
-    /* =========================
-       Change Password Modal
-    ========================= */
+    /* Password Modal */
 
     .password-modal {
         width: 100%;
@@ -1286,23 +1433,14 @@
 
 
     .forgot-password-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin: 2px 0 17px;
-        font-size: 12px;
-    }
-
-
-    .forgot-password-row span {
-        color: #6b7280;
+        margin: -4px 0 18px;
     }
 
 
     .forgot-password-row a {
         color: #4f46e5;
-        font-weight: 800;
+        font-size: 12px;
+        font-weight: 700;
         text-decoration: none;
     }
 
@@ -1376,7 +1514,7 @@
         }
 
         .stats-grid {
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
         }
 
         .quick-links {
@@ -1459,37 +1597,248 @@
 <script>
 
     /* =========================
+       Elements
+    ========================= */
+
+    const profileForm =
+        document.getElementById('profileForm');
+
+    const successModal =
+        document.getElementById('successModal');
+
+    const passwordModal =
+        document.getElementById('passwordModal');
+
+    const passwordModalClose =
+        document.getElementById('passwordModalClose');
+
+    const changePasswordForm =
+        document.getElementById('changePasswordForm');
+
+
+    /* =========================
        Profile Information
     ========================= */
 
-    const profileForm = document.getElementById('profileForm');
-    const successModal = document.getElementById('successModal');
+    profileForm.addEventListener(
+        'submit',
+        async function(event) {
+
+            event.preventDefault();
+
+            clearProfileErrors();
+
+            const button =
+                this.querySelector('.save-btn');
+
+            button.disabled = true;
+            button.textContent = 'جاري الحفظ...';
 
 
-    profileForm.addEventListener('submit', function(event) {
+            const csrfToken =
+                this.querySelector(
+                    'input[name="_token"]'
+                ).value;
 
-        event.preventDefault();
 
-        const button = this.querySelector('.save-btn');
+            try {
 
-        button.disabled = true;
-        button.textContent = 'جاري الحفظ...';
+                const response =
+                    await fetch(
+                        this.action,
+                        {
+                            method: 'PUT',
 
-        setTimeout(function() {
+                            headers: {
+                                'Accept':
+                                    'application/json',
 
-            button.disabled = false;
-            button.textContent = 'حفظ التغييرات';
+                                'Content-Type':
+                                    'application/json',
 
-            successModal.style.display = 'flex';
+                                'X-CSRF-TOKEN':
+                                    csrfToken,
 
-        }, 700);
+                                'X-Requested-With':
+                                    'XMLHttpRequest',
+                            },
 
-    });
+                            body: JSON.stringify({
+
+                                name:
+                                    document.getElementById(
+                                        'name'
+                                    ).value,
+
+                                phone:
+                                    document.getElementById(
+                                        'phone'
+                                    ).value,
+
+                                email:
+                                    document.getElementById(
+                                        'email'
+                                    ).value,
+
+                            }),
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    throw data;
+
+                }
+
+
+                /*
+                 * Update visible information.
+                 */
+
+                document.querySelector(
+                    '.profile-header-title'
+                ).textContent =
+                    `مرحباً بك، ${data.user.name} 👋`;
+
+
+                document.querySelector(
+                    '.profile-name'
+                ).textContent =
+                    data.user.name;
+
+
+                document.querySelector(
+                    '.profile-avatar'
+                ).textContent =
+                    data.user.initial;
+
+
+                document.querySelector(
+                    '.profile-info p'
+                ).textContent =
+                    data.user.email;
+
+
+                showProfileSuccess(
+                    'تم الحفظ بنجاح',
+                    data.message
+                );
+
+
+            } catch (error) {
+
+                if (error.errors) {
+
+                    if (error.errors.name) {
+
+                        showProfileError(
+                            'name',
+                            'nameError',
+                            error.errors.name[0]
+                        );
+
+                    }
+
+
+                    if (error.errors.phone) {
+
+                        showProfileError(
+                            'phone',
+                            'phoneError',
+                            error.errors.phone[0]
+                        );
+
+                    }
+
+
+                    if (error.errors.email) {
+
+                        showProfileError(
+                            'email',
+                            'emailError',
+                            error.errors.email[0]
+                        );
+
+                    }
+
+                } else {
+
+                    alert(
+                        error.message ||
+                        'حدث خطأ أثناء حفظ المعلومات.'
+                    );
+
+                }
+
+            } finally {
+
+                button.disabled = false;
+
+                button.textContent =
+                    'حفظ التغييرات';
+
+            }
+
+        }
+    );
+
+
+    function clearProfileErrors() {
+
+        document.querySelectorAll(
+            '.profile-field-error'
+        ).forEach(function(error) {
+
+            error.textContent = '';
+
+        });
+
+
+        document.querySelectorAll(
+            '#profileForm input'
+        ).forEach(function(input) {
+
+            input.classList.remove(
+                'input-error'
+            );
+
+        });
+
+    }
+
+
+    function showProfileError(
+        inputId,
+        errorId,
+        message
+    ) {
+
+        const input =
+            document.getElementById(inputId);
+
+        const error =
+            document.getElementById(errorId);
+
+
+        input.classList.add(
+            'input-error'
+        );
+
+        error.textContent =
+            message;
+
+    }
 
 
     function editProfile() {
 
-        const nameInput = document.getElementById('name');
+        const nameInput =
+            document.getElementById('name');
 
         nameInput.focus();
 
@@ -1505,27 +1854,21 @@
        Change Password Modal
     ========================= */
 
-    const passwordModal =
-        document.getElementById('passwordModal');
-
-    const passwordModalClose =
-        document.getElementById('passwordModalClose');
-
-    const changePasswordForm =
-        document.getElementById('changePasswordForm');
-
-
     function changePassword() {
 
         clearPasswordErrors();
 
         changePasswordForm.reset();
 
-        passwordModal.style.display = 'flex';
+        passwordModal.style.display =
+            'flex';
+
 
         setTimeout(function() {
 
-            document.getElementById('currentPassword').focus();
+            document
+                .getElementById('currentPassword')
+                .focus();
 
         }, 100);
 
@@ -1534,71 +1877,99 @@
 
     /* Only X closes the password modal */
 
-    passwordModalClose.addEventListener('click', function() {
+    passwordModalClose.addEventListener(
+        'click',
+        function() {
 
-        passwordModal.style.display = 'none';
+            passwordModal.style.display =
+                'none';
 
-        clearPasswordErrors();
+            clearPasswordErrors();
 
-    });
+        }
+    );
 
 
     /* Prevent closing by clicking outside */
 
-    passwordModal.addEventListener('click', function(event) {
+    passwordModal.addEventListener(
+        'click',
+        function(event) {
 
-        if (event.target === passwordModal) {
+            if (
+                event.target === passwordModal
+            ) {
 
-            event.stopPropagation();
+                event.stopPropagation();
+
+            }
 
         }
-
-    });
+    );
 
 
     /* Prevent ESC from closing modal */
 
-    document.addEventListener('keydown', function(event) {
+    document.addEventListener(
+        'keydown',
+        function(event) {
 
-        if (
-            event.key === 'Escape' &&
-            passwordModal.style.display === 'flex'
-        ) {
+            if (
+                event.key === 'Escape' &&
+                passwordModal.style.display === 'flex'
+            ) {
 
-            event.preventDefault();
-            event.stopPropagation();
+                event.preventDefault();
+
+                event.stopPropagation();
+
+            }
 
         }
-
-    });
+    );
 
 
     /* =========================
        Password Visibility
     ========================= */
 
-    document.querySelectorAll('.password-toggle').forEach(function(button) {
+    document
+        .querySelectorAll('.password-toggle')
+        .forEach(function(button) {
 
-        button.addEventListener('click', function() {
+            button.addEventListener(
+                'click',
+                function() {
 
-            const targetId = this.dataset.target;
-            const input = document.getElementById(targetId);
+                    const targetId =
+                        this.dataset.target;
 
-            if (input.type === 'password') {
+                    const input =
+                        document.getElementById(
+                            targetId
+                        );
 
-                input.type = 'text';
-                this.textContent = '🙈';
 
-            } else {
+                    if (
+                        input.type === 'password'
+                    ) {
 
-                input.type = 'password';
-                this.textContent = '👁';
+                        input.type = 'text';
 
-            }
+                        this.textContent = '🙈';
+
+                    } else {
+
+                        input.type = 'password';
+
+                        this.textContent = '👁';
+
+                    }
+
+                }
+            );
 
         });
-
-    });
 
 
     /* =========================
@@ -1607,204 +1978,451 @@
 
     function clearPasswordErrors() {
 
-        const errors = document.querySelectorAll('.password-error');
-        const inputs = document.querySelectorAll(
-            '#changePasswordForm input'
+        const errors =
+            document.querySelectorAll(
+                '.password-error'
+            );
+
+        const inputs =
+            document.querySelectorAll(
+                '#changePasswordForm input'
+            );
+
+
+        errors.forEach(
+            function(error) {
+
+                error.textContent = '';
+
+            }
         );
 
-        errors.forEach(function(error) {
-            error.textContent = '';
-        });
 
-        inputs.forEach(function(input) {
-            input.classList.remove('input-error');
-        });
+        inputs.forEach(
+            function(input) {
 
-    }
+                input.classList.remove(
+                    'input-error'
+                );
 
-
-    function showPasswordError(inputId, errorId, message) {
-
-        const input = document.getElementById(inputId);
-        const error = document.getElementById(errorId);
-
-        input.classList.add('input-error');
-        error.textContent = message;
+            }
+        );
 
     }
 
 
-    changePasswordForm.addEventListener('submit', function(event) {
+    function showPasswordError(
+        inputId,
+        errorId,
+        message
+    ) {
 
-        event.preventDefault();
-
-        clearPasswordErrors();
-
-        const currentPassword =
-            document.getElementById('currentPassword').value.trim();
-
-        const newPassword =
-            document.getElementById('newPassword').value;
-
-        const confirmPassword =
-            document.getElementById('confirmPassword').value;
-
-
-        let valid = true;
-
-
-        /* Current password */
-
-        if (!currentPassword) {
-
-            showPasswordError(
-                'currentPassword',
-                'currentPasswordError',
-                'يرجى كتابة كلمة المرور الحالية'
+        const input =
+            document.getElementById(
+                inputId
             );
 
-            valid = false;
+        const error =
+            document.getElementById(
+                errorId
+            );
+
+
+        input.classList.add(
+            'input-error'
+        );
+
+        error.textContent =
+            message;
+
+    }
+
+
+    function validatePassword(
+        password
+    ) {
+
+        if (password.length < 12) {
+
+            return 'كلمة المرور يجب أن تحتوي على 12 حرفاً على الأقل';
 
         }
 
 
-        /* New password */
+        if (!/[a-z]/.test(password)) {
 
-        if (!newPassword) {
-
-            showPasswordError(
-                'newPassword',
-                'newPasswordError',
-                'يرجى كتابة كلمة المرور الجديدة'
-            );
-
-            valid = false;
-
-        } else if (newPassword.length < 6) {
-
-            showPasswordError(
-                'newPassword',
-                'newPasswordError',
-                'كلمة المرور يجب أن تحتوي على 6 أحرف على الأقل'
-            );
-
-            valid = false;
+            return 'يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل';
 
         }
 
 
-        /* Confirm password */
+        if (!/[A-Z]/.test(password)) {
 
-        if (!confirmPassword) {
-
-            showPasswordError(
-                'confirmPassword',
-                'confirmPasswordError',
-                'يرجى إعادة كتابة كلمة المرور الجديدة'
-            );
-
-            valid = false;
-
-        } else if (newPassword !== confirmPassword) {
-
-            showPasswordError(
-                'confirmPassword',
-                'confirmPasswordError',
-                'كلمتا المرور غير متطابقتين'
-            );
-
-            valid = false;
+            return 'يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل';
 
         }
 
 
-        if (!valid) {
-            return;
+        if (!/[0-9]/.test(password)) {
+
+            return 'يجب أن تحتوي كلمة المرور على رقم واحد على الأقل';
+
         }
 
 
-        /* Frontend demo */
+        if (!/[^A-Za-z0-9]/.test(password)) {
 
-        const submitButton =
-            document.getElementById('changePasswordSubmit');
+            return 'يجب أن تحتوي كلمة المرور على رمز واحد على الأقل';
 
-        submitButton.disabled = true;
-        submitButton.textContent = 'جاري تغيير كلمة المرور...';
+        }
 
 
-        setTimeout(function() {
+        return null;
 
-            submitButton.disabled = false;
-            submitButton.textContent = 'تغيير كلمة المرور';
-
-            passwordModal.style.display = 'none';
-
-            changePasswordForm.reset();
-
-            showPasswordSuccess();
-
-        }, 900);
-
-    });
+    }
 
 
     /* =========================
-       Password Success
+       Real Password Update
     ========================= */
 
-    function showPasswordSuccess() {
+    changePasswordForm.addEventListener(
+        'submit',
+        async function(event) {
 
-        successModal.style.display = 'flex';
+            event.preventDefault();
 
-        successModal.querySelector('h3').textContent =
+            clearPasswordErrors();
+
+
+            const currentPassword =
+                document.getElementById(
+                    'currentPassword'
+                ).value;
+
+
+            const newPassword =
+                document.getElementById(
+                    'newPassword'
+                ).value;
+
+
+            const confirmPassword =
+                document.getElementById(
+                    'confirmPassword'
+                ).value;
+
+
+            let valid = true;
+
+
+            /*
+             * Current password
+             */
+
+            if (!currentPassword) {
+
+                showPasswordError(
+                    'currentPassword',
+                    'currentPasswordError',
+                    'يرجى كتابة كلمة المرور الحالية'
+                );
+
+                valid = false;
+
+            }
+
+
+            /*
+             * New password
+             */
+
+            if (!newPassword) {
+
+                showPasswordError(
+                    'newPassword',
+                    'newPasswordError',
+                    'يرجى كتابة كلمة المرور الجديدة'
+                );
+
+                valid = false;
+
+            } else {
+
+                const passwordError =
+                    validatePassword(
+                        newPassword
+                    );
+
+
+                if (passwordError) {
+
+                    showPasswordError(
+                        'newPassword',
+                        'newPasswordError',
+                        passwordError
+                    );
+
+                    valid = false;
+
+                }
+
+            }
+
+
+            /*
+             * Confirm password
+             */
+
+            if (!confirmPassword) {
+
+                showPasswordError(
+                    'confirmPassword',
+                    'confirmPasswordError',
+                    'يرجى إعادة كتابة كلمة المرور الجديدة'
+                );
+
+                valid = false;
+
+            } else if (
+                newPassword !== confirmPassword
+            ) {
+
+                showPasswordError(
+                    'confirmPassword',
+                    'confirmPasswordError',
+                    'كلمتا المرور غير متطابقتين'
+                );
+
+                valid = false;
+
+            }
+
+
+            if (!valid) {
+
+                return;
+
+            }
+
+
+            const submitButton =
+                document.getElementById(
+                    'changePasswordSubmit'
+                );
+
+
+            submitButton.disabled = true;
+
+            submitButton.textContent =
+                'جاري تغيير كلمة المرور...';
+
+
+            const csrfToken =
+                changePasswordForm.querySelector(
+                    'input[name="_token"]'
+                ).value;
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        changePasswordForm.action,
+                        {
+                            method: 'PUT',
+
+                            headers: {
+                                'Accept':
+                                    'application/json',
+
+                                'Content-Type':
+                                    'application/json',
+
+                                'X-CSRF-TOKEN':
+                                    csrfToken,
+
+                                'X-Requested-With':
+                                    'XMLHttpRequest',
+                            },
+
+                            body: JSON.stringify({
+
+                                current_password:
+                                    currentPassword,
+
+                                new_password:
+                                    newPassword,
+
+                                new_password_confirmation:
+                                    confirmPassword,
+
+                            }),
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    throw data;
+
+                }
+
+
+                passwordModal.style.display =
+                    'none';
+
+
+                changePasswordForm.reset();
+
+
+                showPasswordSuccess(
+                    data.message
+                );
+
+
+            } catch (error) {
+
+                if (error.errors) {
+
+                    if (
+                        error.errors.current_password
+                    ) {
+
+                        showPasswordError(
+                            'currentPassword',
+                            'currentPasswordError',
+                            error.errors
+                                .current_password[0]
+                        );
+
+                    }
+
+
+                    if (
+                        error.errors.new_password
+                    ) {
+
+                        showPasswordError(
+                            'newPassword',
+                            'newPasswordError',
+                            error.errors
+                                .new_password[0]
+                        );
+
+                    }
+
+
+                    if (
+                        error.errors
+                            .new_password_confirmation
+                    ) {
+
+                        showPasswordError(
+                            'confirmPassword',
+                            'confirmPasswordError',
+                            error.errors
+                                .new_password_confirmation[0]
+                        );
+
+                    }
+
+                } else {
+
+                    alert(
+                        error.message ||
+                        'تعذر تغيير كلمة المرور.'
+                    );
+
+                }
+
+            } finally {
+
+                submitButton.disabled = false;
+
+                submitButton.textContent =
+                    'تغيير كلمة المرور';
+
+            }
+
+        }
+    );
+
+
+    /* =========================
+       Success
+    ========================= */
+
+    function showProfileSuccess(
+        title,
+        message
+    ) {
+
+        successModal
+            .querySelector('h3')
+            .textContent =
+            title;
+
+
+        successModal
+            .querySelector('p')
+            .textContent =
+            message;
+
+
+        successModal.style.display =
+            'flex';
+
+    }
+
+
+    function showPasswordSuccess(
+        message
+    ) {
+
+        successModal
+            .querySelector('h3')
+            .textContent =
             'تم تغيير كلمة المرور';
 
-        successModal.querySelector('p').textContent =
+
+        successModal
+            .querySelector('p')
+            .textContent =
+            message ||
             'تم تغيير كلمة المرور بنجاح';
+
+
+        successModal.style.display =
+            'flex';
 
     }
 
-
-    /* =========================
-       General Success Modal
-    ========================= */
 
     function closeModal() {
 
-        successModal.style.display = 'none';
+        successModal.style.display =
+            'none';
 
     }
 
 
-    successModal.addEventListener('click', function(event) {
+    successModal.addEventListener(
+        'click',
+        function(event) {
 
-        if (event.target === this) {
+            if (event.target === this) {
 
-            closeModal();
+                closeModal();
 
-        }
-
-    });
-
-
-    /* =========================
-       Logout
-    ========================= */
-
-    function logout() {
-
-        const confirmed =
-            confirm('هل تريد تسجيل الخروج من حسابك؟');
-
-        if (confirmed) {
-
-            alert('تم تسجيل الخروج');
-
-            window.location.href = '/';
+            }
 
         }
-
-    }
+    );
 
 </script>
 

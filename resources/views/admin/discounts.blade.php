@@ -4,7 +4,9 @@
 @section('page-title', 'الخصومات')
 @section('page-description', 'إدارة الخصومات المطبقة على منتجات المتجر')
 
+
 @section('styles')
+
 <style>
 
     .page-actions {
@@ -29,6 +31,7 @@
     .primary-btn:hover {
         background: #000;
     }
+
 
     .stats-grid {
         display: grid;
@@ -61,6 +64,7 @@
         font-size: 10px;
         color: #999;
     }
+
 
     .toolbar {
         background: #fff;
@@ -119,6 +123,7 @@
         cursor: pointer;
     }
 
+
     .table-card {
         background: #fff;
         border: 1px solid #e9e9e9;
@@ -133,7 +138,7 @@
 
     .discount-table {
         width: 100%;
-        min-width: 900px;
+        min-width: 1000px;
         border-collapse: collapse;
     }
 
@@ -164,6 +169,7 @@
         border-bottom: 0;
     }
 
+
     .product-info {
         display: flex;
         align-items: center;
@@ -180,6 +186,13 @@
         justify-content: center;
         font-size: 18px;
         flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .product-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 
     .product-name {
@@ -193,6 +206,7 @@
         font-size: 10px;
         color: #999;
     }
+
 
     .discount-value {
         font-size: 13px;
@@ -219,6 +233,7 @@
         color: #777;
     }
 
+
     .status-badge {
         display: inline-flex;
         align-items: center;
@@ -244,10 +259,17 @@
         color: #888;
     }
 
+    .status-disabled {
+        background: #f8eeee;
+        color: #9b3d3d;
+    }
+
+
     .actions {
         display: flex;
         align-items: center;
         gap: 6px;
+        flex-wrap: wrap;
     }
 
     .action-btn {
@@ -266,17 +288,34 @@
         background: #f7f7f7;
     }
 
+    .action-btn.toggle {
+        color: #28733a;
+        border-color: #d8eadc;
+    }
+
     .action-btn.delete {
         color: #b33a3a;
         border-color: #efdada;
     }
 
-    /* Modal */
+    .action-btn:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+
+    .empty-state {
+        padding: 50px 20px;
+        text-align: center;
+        color: #888;
+        font-size: 12px;
+    }
+
 
     .modal-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(0,0,0,.42);
+        background: rgba(0, 0, 0, .42);
         display: none;
         align-items: center;
         justify-content: center;
@@ -295,7 +334,7 @@
         overflow-y: auto;
         background: #fff;
         border-radius: 14px;
-        box-shadow: 0 20px 60px rgba(0,0,0,.18);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, .18);
     }
 
     .modal-header {
@@ -333,6 +372,7 @@
         padding: 20px;
     }
 
+
     .form-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
@@ -366,13 +406,12 @@
         background: #fff;
     }
 
-    textarea.form-input {
-        height: 90px;
-        padding-top: 10px;
-        resize: vertical;
+    .form-input:disabled {
+        background: #f7f7f7;
+        color: #999;
+        cursor: not-allowed;
     }
 
-    /* Product search */
 
     .product-search-box {
         position: relative;
@@ -386,7 +425,7 @@
         background: #fff;
         border: 1px solid #e3e3e3;
         border-radius: 9px;
-        box-shadow: 0 12px 30px rgba(0,0,0,.10);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, .10);
         max-height: 240px;
         overflow-y: auto;
         z-index: 1000;
@@ -491,6 +530,7 @@
         line-height: 1;
     }
 
+
     .discount-type {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
@@ -522,6 +562,7 @@
         background: #171717;
         color: #fff;
     }
+
 
     .price-preview {
         margin-top: 15px;
@@ -558,6 +599,7 @@
         color: #222;
     }
 
+
     .modal-footer {
         padding: 15px 20px;
         border-top: 1px solid #ededed;
@@ -578,6 +620,12 @@
         cursor: pointer;
     }
 
+    .save-btn:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+
     .toast {
         position: fixed;
         left: 24px;
@@ -589,7 +637,7 @@
         border-radius: 9px;
         font-size: 11px;
         font-weight: 700;
-        box-shadow: 0 10px 30px rgba(0,0,0,.18);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
         opacity: 0;
         transform: translateY(15px);
         pointer-events: none;
@@ -601,13 +649,22 @@
         transform: translateY(0);
     }
 
+    .toast.error {
+        background: #9b3030;
+    }
+
+
     @media (max-width: 1000px) {
+
         .stats-grid {
             grid-template-columns: repeat(2, 1fr);
         }
+
     }
 
+
     @media (max-width: 700px) {
+
         .stats-grid {
             grid-template-columns: 1fr;
         }
@@ -642,95 +699,22 @@
         .modal {
             max-height: 94vh;
         }
+
     }
 
 </style>
+
 @endsection
 
 
 @section('content')
 
-@php
 
-$discounts = [
-    [
-        'id' => 1,
-        'product' => 'سماعات لاسلكية',
-        'sku' => 'WH-001',
-        'icon' => '🎧',
-        'old_price' => 44000,
-        'discount' => 20,
-        'type' => 'percentage',
-        'start' => '10 سبتمبر 2026',
-        'end' => '30 سبتمبر 2026',
-        'status' => 'active',
-    ],
-    [
-        'id' => 2,
-        'product' => 'حذاء رياضي',
-        'sku' => 'SH-002',
-        'icon' => '👟',
-        'old_price' => 53000,
-        'discount' => 15,
-        'type' => 'percentage',
-        'start' => '1 سبتمبر 2026',
-        'end' => '25 سبتمبر 2026',
-        'status' => 'active',
-    ],
-    [
-        'id' => 3,
-        'product' => 'ساعة ذكية',
-        'sku' => 'WT-003',
-        'icon' => '⌚',
-        'old_price' => 100000,
-        'discount' => 25,
-        'type' => 'percentage',
-        'start' => '5 سبتمبر 2026',
-        'end' => '20 سبتمبر 2026',
-        'status' => 'active',
-    ],
-    [
-        'id' => 4,
-        'product' => 'شاشة مكتبية',
-        'sku' => 'MN-007',
-        'icon' => '🖥️',
-        'old_price' => 220000,
-        'discount' => 18,
-        'type' => 'percentage',
-        'start' => '8 سبتمبر 2026',
-        'end' => '28 سبتمبر 2026',
-        'status' => 'active',
-    ],
-    [
-        'id' => 5,
-        'product' => 'تيشيرت عصري',
-        'sku' => 'TS-008',
-        'icon' => '👕',
-        'old_price' => 30000,
-        'discount' => 10,
-        'type' => 'percentage',
-        'start' => '20 سبتمبر 2026',
-        'end' => '5 أكتوبر 2026',
-        'status' => 'scheduled',
-    ],
-    [
-        'id' => 6,
-        'product' => 'حقيبة عملية',
-        'sku' => 'BG-004',
-        'icon' => '🎒',
-        'old_price' => 35000,
-        'discount' => 20,
-        'type' => 'percentage',
-        'start' => '1 أغسطس 2026',
-        'end' => '31 أغسطس 2026',
-        'status' => 'expired',
-    ],
-];
+<div
+    class="page-actions"
+    style="margin-bottom:20px;"
+>
 
-@endphp
-
-
-<div class="page-actions" style="margin-bottom:20px;">
     <button
         type="button"
         class="primary-btn"
@@ -738,33 +722,90 @@ $discounts = [
     >
         + إضافة خصم
     </button>
+
 </div>
 
 
 <div class="stats-grid">
 
-    <div class="stat-card">
-        <div class="stat-label">إجمالي الخصومات</div>
-        <div class="stat-value" id="totalDiscounts">6</div>
-        <div class="stat-note">خصومات مسجلة</div>
-    </div>
 
     <div class="stat-card">
-        <div class="stat-label">الخصومات الفعالة</div>
-        <div class="stat-value" id="activeDiscounts">4</div>
-        <div class="stat-note">تعمل حاليا</div>
+
+        <div class="stat-label">
+            إجمالي الخصومات
+        </div>
+
+        <div
+            class="stat-value"
+            id="totalDiscounts"
+        >
+            {{ $discounts->count() }}
+        </div>
+
+        <div class="stat-note">
+            خصومات مسجلة
+        </div>
+
     </div>
 
-    <div class="stat-card">
-        <div class="stat-label">المجدولة</div>
-        <div class="stat-value" id="scheduledDiscounts">1</div>
-        <div class="stat-note">تبدأ لاحقا</div>
-    </div>
 
     <div class="stat-card">
-        <div class="stat-label">المنتهية</div>
-        <div class="stat-value" id="expiredDiscounts">1</div>
-        <div class="stat-note">انتهت مدتها</div>
+
+        <div class="stat-label">
+            الخصومات الفعالة
+        </div>
+
+        <div
+            class="stat-value"
+            id="activeDiscounts"
+        >
+            {{ $discounts->where('status', 'active')->count() }}
+        </div>
+
+        <div class="stat-note">
+            تعمل حاليا
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-label">
+            المجدولة
+        </div>
+
+        <div
+            class="stat-value"
+            id="scheduledDiscounts"
+        >
+            {{ $discounts->where('status', 'scheduled')->count() }}
+        </div>
+
+        <div class="stat-note">
+            تبدأ لاحقا
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-label">
+            المنتهية
+        </div>
+
+        <div
+            class="stat-value"
+            id="expiredDiscounts"
+        >
+            {{ $discounts->where('status', 'expired')->count() }}
+        </div>
+
+        <div class="stat-note">
+            انتهت مدتها
+        </div>
+
     </div>
 
 </div>
@@ -772,23 +813,45 @@ $discounts = [
 
 <div class="toolbar">
 
+
     <div class="search-box">
+
         <input
             type="text"
             id="tableSearch"
             placeholder="ابحث باسم المنتج أو SKU..."
         >
+
     </div>
+
 
     <select
         class="filter-select"
         id="statusFilter"
     >
-        <option value="">كل الحالات</option>
-        <option value="active">فعالة</option>
-        <option value="scheduled">مجدولة</option>
-        <option value="expired">منتهية</option>
+
+        <option value="">
+            كل الحالات
+        </option>
+
+        <option value="active">
+            فعالة
+        </option>
+
+        <option value="scheduled">
+            مجدولة
+        </option>
+
+        <option value="disabled">
+            متوقفة
+        </option>
+
+        <option value="expired">
+            منتهية
+        </option>
+
     </select>
+
 
     <button
         type="button"
@@ -808,54 +871,88 @@ $discounts = [
         <table class="discount-table">
 
             <thead>
+
                 <tr>
+
                     <th>المنتج</th>
                     <th>الخصم</th>
                     <th>السعر</th>
                     <th>المدة</th>
                     <th>الحالة</th>
                     <th>الإجراءات</th>
+
                 </tr>
+
             </thead>
+
 
             <tbody id="discountTableBody">
 
-                @foreach($discounts as $discount)
+                @forelse($discounts as $discount)
 
                     @php
 
-                        if ($discount['type'] === 'percentage') {
-                            $newPrice = $discount['old_price']
-                                - ($discount['old_price'] * $discount['discount'] / 100);
-                        } else {
-                            $newPrice = $discount['old_price']
-                                - $discount['discount'];
-                        }
+                        $product = $discount->product;
+
+                        $newPrice =
+                            $discount->discountedPrice(
+                                (int) $product->price
+                            );
+
+                        $status =
+                            $discount->status;
 
                     @endphp
 
+
                     <tr
-                        data-product="{{ strtolower($discount['product']) }}"
-                        data-sku="{{ strtolower($discount['sku']) }}"
-                        data-status="{{ $discount['status'] }}"
+                        data-id="{{ $discount->id }}"
+                        data-product="{{ strtolower($product->name) }}"
+                        data-sku="{{ strtolower($product->sku ?? '') }}"
+                        data-status="{{ $status }}"
                     >
+
 
                         <td>
 
                             <div class="product-info">
 
                                 <div class="product-icon">
-                                    {{ $discount['icon'] }}
+
+                                    @if($product->image_path)
+
+                                        <img
+                                            src="{{ asset('storage/' . ltrim($product->image_path, '/')) }}"
+                                            alt="{{ $product->name }}"
+                                        >
+
+                                    @else
+
+                                        {{ $product->icon ?? '📦' }}
+
+                                    @endif
+
                                 </div>
+
 
                                 <div>
 
                                     <div class="product-name">
-                                        {{ $discount['product'] }}
+                                        {{ $product->name }}
                                     </div>
 
                                     <div class="product-sku">
-                                        SKU: {{ $discount['sku'] }}
+
+                                        @if($product->sku)
+
+                                            SKU: {{ $product->sku }}
+
+                                        @else
+
+                                            بدون SKU
+
+                                        @endif
+
                                     </div>
 
                                 </div>
@@ -869,10 +966,14 @@ $discounts = [
 
                             <div class="discount-value">
 
-                                @if($discount['type'] === 'percentage')
-                                    {{ $discount['discount'] }}%
+                                @if($discount->type === 'percentage')
+
+                                    {{ number_format((float) $discount->value, 0) }}%
+
                                 @else
-                                    {{ number_format($discount['discount']) }} د.ع
+
+                                    {{ number_format((float) $discount->value, 0) }} د.ع
+
                                 @endif
 
                             </div>
@@ -883,7 +984,7 @@ $discounts = [
                         <td>
 
                             <div class="price-old">
-                                {{ number_format($discount['old_price']) }} د.ع
+                                {{ number_format((int) $product->price) }} د.ع
                             </div>
 
                             <div class="price-new">
@@ -896,8 +997,15 @@ $discounts = [
                         <td>
 
                             <div class="date-range">
-                                من {{ $discount['start'] }}<br>
-                                إلى {{ $discount['end'] }}
+
+                                من
+                                {{ $discount->starts_at->format('Y-m-d') }}
+
+                                <br>
+
+                                إلى
+                                {{ $discount->ends_at->format('Y-m-d') }}
+
                             </div>
 
                         </td>
@@ -905,16 +1013,22 @@ $discounts = [
 
                         <td>
 
-                            @if($discount['status'] === 'active')
+                            @if($status === 'active')
 
                                 <span class="status-badge status-active">
                                     فعالة
                                 </span>
 
-                            @elseif($discount['status'] === 'scheduled')
+                            @elseif($status === 'scheduled')
 
                                 <span class="status-badge status-scheduled">
                                     مجدولة
+                                </span>
+
+                            @elseif($status === 'disabled')
+
+                                <span class="status-badge status-disabled">
+                                    متوقفة
                                 </span>
 
                             @else
@@ -932,21 +1046,59 @@ $discounts = [
 
                             <div class="actions">
 
-                                <button
-                                    type="button"
-                                    class="action-btn"
-                                    onclick="editDiscount(this)"
-                                >
-                                    تعديل
-                                </button>
 
-                                <button
-                                    type="button"
-                                    class="action-btn delete"
-                                    onclick="deleteDiscount(this)"
-                                >
-                                    حذف
-                                </button>
+                                @can('update', $discount)
+
+                                    <button
+                                        type="button"
+                                        class="action-btn"
+                                        onclick="editDiscount('{{ $discount->id }}')"
+                                    >
+                                        تعديل
+                                    </button>
+
+                                @endcan
+
+
+                                @if($status !== 'expired')
+
+                                    @can('toggle', $discount)
+
+                                        <button
+                                            type="button"
+                                            class="action-btn toggle"
+                                            onclick="toggleDiscount('{{ $discount->id }}')"
+                                        >
+
+                                            @if($status === 'disabled')
+
+                                                تشغيل
+
+                                            @else
+
+                                                إطفاء
+
+                                            @endif
+
+                                        </button>
+
+                                    @endcan
+
+                                @endif
+
+
+                                @can('delete', $discount)
+
+                                    <button
+                                        type="button"
+                                        class="action-btn delete"
+                                        onclick="deleteDiscount('{{ $discount->id }}')"
+                                    >
+                                        حذف
+                                    </button>
+
+                                @endcan
+
 
                             </div>
 
@@ -954,7 +1106,20 @@ $discounts = [
 
                     </tr>
 
-                @endforeach
+                @empty
+
+                    <tr>
+
+                        <td
+                            colspan="6"
+                            class="empty-state"
+                        >
+                            لا توجد خصومات مسجلة حاليا
+                        </td>
+
+                    </tr>
+
+                @endforelse
 
             </tbody>
 
@@ -965,8 +1130,6 @@ $discounts = [
 </div>
 
 
-{{-- Discount Modal --}}
-
 <div
     class="modal-overlay"
     id="discountModal"
@@ -974,9 +1137,13 @@ $discounts = [
 
     <div class="modal">
 
+
         <div class="modal-header">
 
-            <div class="modal-title" id="modalTitle">
+            <div
+                class="modal-title"
+                id="modalTitle"
+            >
                 إضافة خصم
             </div>
 
@@ -1001,13 +1168,13 @@ $discounts = [
 
             <div class="form-grid">
 
-                {{-- Product Search --}}
 
                 <div class="form-group full">
 
                     <label>
                         المنتج
                     </label>
+
 
                     <div class="product-search-box">
 
@@ -1018,6 +1185,7 @@ $discounts = [
                             placeholder="ابحث باسم المنتج أو SKU..."
                             autocomplete="off"
                         >
+
 
                         <div
                             class="product-search-results"
@@ -1046,6 +1214,7 @@ $discounts = [
                                 id="selectedProductName"
                             ></span>
 
+
                             <span
                                 class="selected-product-sku"
                                 id="selectedProductSku"
@@ -1067,13 +1236,12 @@ $discounts = [
                 </div>
 
 
-                {{-- Discount Type --}}
-
                 <div class="form-group">
 
                     <label>
                         نوع الخصم
                     </label>
+
 
                     <div class="discount-type">
 
@@ -1114,8 +1282,6 @@ $discounts = [
                 </div>
 
 
-                {{-- Discount Value --}}
-
                 <div class="form-group">
 
                     <label>
@@ -1126,15 +1292,14 @@ $discounts = [
                         type="number"
                         id="discountValue"
                         class="form-input"
-                        min="0"
+                        min="1"
+                        step="1"
                         placeholder="مثال: 20"
                         oninput="updateDiscountPreview()"
                     >
 
                 </div>
 
-
-                {{-- Start Date --}}
 
                 <div class="form-group">
 
@@ -1151,8 +1316,6 @@ $discounts = [
                 </div>
 
 
-                {{-- End Date --}}
-
                 <div class="form-group">
 
                     <label>
@@ -1167,16 +1330,16 @@ $discounts = [
 
                 </div>
 
+
             </div>
 
-
-            {{-- Price Preview --}}
 
             <div class="price-preview">
 
                 <div class="preview-label">
                     معاينة السعر بعد الخصم
                 </div>
+
 
                 <div class="preview-prices">
 
@@ -1186,6 +1349,7 @@ $discounts = [
                     >
                         -
                     </span>
+
 
                     <span
                         class="preview-new"
@@ -1206,6 +1370,7 @@ $discounts = [
             <button
                 type="button"
                 class="save-btn"
+                id="saveDiscountButton"
                 onclick="saveDiscount()"
             >
                 حفظ الخصم
@@ -1228,274 +1393,509 @@ $discounts = [
 
 
 @section('scripts')
+
+@php
+
+    $discountProducts = $products
+        ->map(function ($product) {
+
+            return [
+                'id' => $product->id,
+                'name' => $product->name,
+                'sku' => $product->sku,
+                'price' => (int) $product->price,
+                'icon' => $product->icon,
+                'image_path' => $product->image_path,
+            ];
+
+        })
+        ->values()
+        ->all();
+
+
+    $discountData = $discounts
+        ->map(function ($discount) {
+
+            return [
+                'id' => $discount->id,
+                'product_id' => $discount->product_id,
+                'type' => $discount->type,
+                'value' => (int) $discount->value,
+                'starts_at' => $discount->starts_at->format('Y-m-d'),
+                'ends_at' => $discount->ends_at->format('Y-m-d'),
+                'status' => $discount->status,
+            ];
+
+        })
+        ->values()
+        ->all();
+
+@endphp
+
+
 <script>
 
-    /* =========================
-       Products
-    ========================= */
-
-    const discountProducts = [
-        {
-            name: 'سماعات لاسلكية',
-            sku: 'WH-001',
-            price: 44000
-        },
-        {
-            name: 'حذاء رياضي',
-            sku: 'SH-002',
-            price: 53000
-        },
-        {
-            name: 'ساعة ذكية',
-            sku: 'WT-003',
-            price: 100000
-        },
-        {
-            name: 'حقيبة عملية',
-            sku: 'BG-004',
-            price: 35000
-        },
-        {
-            name: 'حامل هاتف مكتبي',
-            sku: 'PH-005',
-            price: 20000
-        },
-        {
-            name: 'شاشة مكتبية',
-            sku: 'MN-007',
-            price: 220000
-        },
-        {
-            name: 'تيشيرت عصري',
-            sku: 'TS-008',
-            price: 30000
-        }
-    ];
+    const discountProducts =
+        @json($discountProducts);
 
 
-    /* =========================
-       Elements
-    ========================= */
+    const discounts =
+        @json($discountData);
+
+
+    const discountRoutes = {
+
+        store:
+            @json(route('admin.discounts.store')),
+
+        update:
+            @json(route(
+                'admin.discounts.update',
+                ['discount' => '__ID__']
+            )),
+
+        destroy:
+            @json(route(
+                'admin.discounts.destroy',
+                ['discount' => '__ID__']
+            )),
+
+        toggle:
+            @json(route(
+                'admin.discounts.toggle',
+                ['discount' => '__ID__']
+            ))
+
+    };
+
+
+    const csrfToken =
+        document
+            .querySelector('meta[name="csrf-token"]')
+            ?.getAttribute('content');
+
 
     const productSearchInput =
-        document.getElementById('productSearchInput');
+        document.getElementById(
+            'productSearchInput'
+        );
+
 
     const productSearchResults =
-        document.getElementById('productSearchResults');
+        document.getElementById(
+            'productSearchResults'
+        );
+
 
     const selectedProduct =
-        document.getElementById('selectedProduct');
+        document.getElementById(
+            'selectedProduct'
+        );
+
 
     const selectedProductBox =
-        document.getElementById('selectedProductBox');
+        document.getElementById(
+            'selectedProductBox'
+        );
+
 
     const selectedProductName =
-        document.getElementById('selectedProductName');
+        document.getElementById(
+            'selectedProductName'
+        );
+
 
     const selectedProductSku =
-        document.getElementById('selectedProductSku');
+        document.getElementById(
+            'selectedProductSku'
+        );
 
 
-    /* =========================
-       Product Search
-    ========================= */
-
-    productSearchInput.addEventListener('input', function () {
-
-        const search = this.value
-            .trim()
-            .toLowerCase();
-
-        if (!search) {
-
-            productSearchResults.innerHTML = '';
-
-            productSearchResults.classList.remove('show');
-
-            return;
-        }
+    const editingDiscountId =
+        document.getElementById(
+            'editingDiscountId'
+        );
 
 
-        const results = discountProducts.filter(product => {
-
-            return (
-                product.name
-                    .toLowerCase()
-                    .includes(search)
-                ||
-                product.sku
-                    .toLowerCase()
-                    .includes(search)
-            );
-
-        });
+    const discountValue =
+        document.getElementById(
+            'discountValue'
+        );
 
 
-        productSearchResults.innerHTML = '';
+    const startDate =
+        document.getElementById(
+            'startDate'
+        );
 
 
-        if (results.length === 0) {
-
-            productSearchResults.innerHTML = `
-                <div class="no-product-results">
-                    لا توجد منتجات مطابقة
-                </div>
-            `;
-
-        } else {
-
-            results.forEach(product => {
-
-                const button =
-                    document.createElement('button');
-
-                button.type = 'button';
-
-                button.className =
-                    'product-search-result';
-
-                button.innerHTML = `
-
-                    <div class="product-result-info">
-
-                        <span class="product-result-name">
-                            ${product.name}
-                        </span>
-
-                        <span class="product-result-sku">
-                            SKU: ${product.sku}
-                        </span>
-
-                    </div>
-
-                    <span class="product-result-price">
-                        ${product.price.toLocaleString('en-US')} د.ع
-                    </span>
-
-                `;
+    const endDate =
+        document.getElementById(
+            'endDate'
+        );
 
 
-                button.addEventListener(
-                    'click',
-                    function () {
+    const saveDiscountButton =
+        document.getElementById(
+            'saveDiscountButton'
+        );
 
-                        selectDiscountProduct(product);
+
+    /*
+     * =========================================================
+     * Route Helper
+     * =========================================================
+     */
+
+    function routeWithId(
+        routeTemplate,
+        id
+    ) {
+
+        return routeTemplate.replace(
+            '__ID__',
+            encodeURIComponent(id)
+        );
+
+    }
+
+
+    /*
+     * =========================================================
+     * Product Search
+     * =========================================================
+     */
+
+    productSearchInput.addEventListener(
+        'input',
+        function () {
+
+            const search =
+                this.value
+                    .trim()
+                    .toLowerCase();
+
+
+            if (!search) {
+
+                productSearchResults.innerHTML =
+                    '';
+
+                productSearchResults.classList.remove(
+                    'show'
+                );
+
+                return;
+
+            }
+
+
+            const results =
+                discountProducts.filter(
+                    product => {
+
+                        const name =
+                            String(
+                                product.name ?? ''
+                            ).toLowerCase();
+
+
+                        const sku =
+                            String(
+                                product.sku ?? ''
+                            ).toLowerCase();
+
+
+                        return (
+                            name.includes(search) ||
+                            sku.includes(search)
+                        );
 
                     }
                 );
 
 
-                productSearchResults.appendChild(button);
-
-            });
-
-        }
+            productSearchResults.innerHTML =
+                '';
 
 
-        productSearchResults.classList.add('show');
+            if (results.length === 0) {
 
-    });
+                productSearchResults.innerHTML = `
+                    <div class="no-product-results">
+                        لا توجد منتجات مطابقة
+                    </div>
+                `;
 
+            } else {
 
-    /* =========================
-       Select Product
-    ========================= */
+                results.forEach(
+                    product => {
 
-    function selectDiscountProduct(product) {
-
-        selectedProduct.value = product.sku;
-
-        selectedProductName.textContent =
-            product.name;
-
-        selectedProductSku.textContent =
-            'SKU: ' + product.sku;
-
-        selectedProductBox.style.display =
-            'flex';
-
-        productSearchInput.value = '';
-
-        productSearchResults.innerHTML = '';
-
-        productSearchResults.classList.remove('show');
-
-        updateDiscountPreview();
-
-    }
+                        const button =
+                            document.createElement(
+                                'button'
+                            );
 
 
-    /* =========================
-       Clear Product
-    ========================= */
-
-    function clearSelectedProduct() {
-
-        selectedProduct.value = '';
-
-        selectedProductName.textContent = '';
-
-        selectedProductSku.textContent = '';
-
-        selectedProductBox.style.display =
-            'none';
-
-        productSearchInput.value = '';
-
-        updateDiscountPreview();
-
-    }
+                        button.type =
+                            'button';
 
 
-    /* =========================
-       Close Search Results
-    ========================= */
+                        button.className =
+                            'product-search-result';
 
-    document.addEventListener('click', function (event) {
 
-        const box =
-            document.querySelector('.product-search-box');
+                        const info =
+                            document.createElement(
+                                'div'
+                            );
 
-        if (
-            box &&
-            !box.contains(event.target)
-        ) {
 
-            productSearchResults.classList.remove(
+                        info.className =
+                            'product-result-info';
+
+
+                        const name =
+                            document.createElement(
+                                'span'
+                            );
+
+
+                        name.className =
+                            'product-result-name';
+
+
+                        name.textContent =
+                            product.name;
+
+
+                        const sku =
+                            document.createElement(
+                                'span'
+                            );
+
+
+                        sku.className =
+                            'product-result-sku';
+
+
+                        sku.textContent =
+                            product.sku
+                                ? 'SKU: ' + product.sku
+                                : 'بدون SKU';
+
+
+                        info.appendChild(
+                            name
+                        );
+
+
+                        info.appendChild(
+                            sku
+                        );
+
+
+                        const price =
+                            document.createElement(
+                                'span'
+                            );
+
+
+                        price.className =
+                            'product-result-price';
+
+
+                        price.textContent =
+                            Number(
+                                product.price
+                            ).toLocaleString(
+                                'en-US'
+                            ) + ' د.ع';
+
+
+                        button.appendChild(
+                            info
+                        );
+
+
+                        button.appendChild(
+                            price
+                        );
+
+
+                        button.addEventListener(
+                            'click',
+                            function () {
+
+                                selectDiscountProduct(
+                                    product
+                                );
+
+                            }
+                        );
+
+
+                        productSearchResults.appendChild(
+                            button
+                        );
+
+                    }
+                );
+
+            }
+
+
+            productSearchResults.classList.add(
                 'show'
             );
 
         }
+    );
 
-    });
+
+    /*
+     * =========================================================
+     * Select Product
+     * =========================================================
+     */
+
+    function selectDiscountProduct(product) {
+
+        selectedProduct.value =
+            product.id;
 
 
-    /* =========================
-       Modal
-    ========================= */
+        selectedProductName.textContent =
+            product.name;
+
+
+        selectedProductSku.textContent =
+            product.sku
+                ? 'SKU: ' + product.sku
+                : 'بدون SKU';
+
+
+        selectedProductBox.style.display =
+            'flex';
+
+
+        productSearchInput.value =
+            '';
+
+
+        productSearchResults.innerHTML =
+            '';
+
+
+        productSearchResults.classList.remove(
+            'show'
+        );
+
+
+        updateDiscountPreview();
+
+    }
+
+
+    function clearSelectedProduct() {
+
+        selectedProduct.value =
+            '';
+
+
+        selectedProductName.textContent =
+            '';
+
+
+        selectedProductSku.textContent =
+            '';
+
+
+        selectedProductBox.style.display =
+            'none';
+
+
+        productSearchInput.value =
+            '';
+
+
+        productSearchResults.innerHTML =
+            '';
+
+
+        productSearchResults.classList.remove(
+            'show'
+        );
+
+
+        updateDiscountPreview();
+
+    }
+
+
+    document.addEventListener(
+        'click',
+        function (event) {
+
+            const box =
+                document.querySelector(
+                    '.product-search-box'
+                );
+
+
+            if (
+                box &&
+                !box.contains(event.target)
+            ) {
+
+                productSearchResults.classList.remove(
+                    'show'
+                );
+
+            }
+
+        }
+    );
+
+
+    /*
+     * =========================================================
+     * Modal
+     * =========================================================
+     */
 
     function openDiscountModal() {
 
-        document.getElementById('modalTitle').textContent =
+        document.getElementById(
+            'modalTitle'
+        ).textContent =
             'إضافة خصم';
 
-        document.getElementById('editingDiscountId').value =
+
+        editingDiscountId.value =
             '';
+
 
         resetDiscountForm();
 
-        document
-            .getElementById('discountModal')
-            .classList.add('show');
+
+        document.getElementById(
+            'discountModal'
+        ).classList.add(
+            'show'
+        );
 
     }
 
 
     function closeDiscountModal() {
 
-        document
-            .getElementById('discountModal')
-            .classList.remove('show');
+        document.getElementById(
+            'discountModal'
+        ).classList.remove(
+            'show'
+        );
 
     }
 
@@ -1504,46 +1904,94 @@ $discounts = [
 
         clearSelectedProduct();
 
-        document.getElementById('discountValue').value =
+
+        discountValue.value =
             '';
 
-        document.getElementById('startDate').value =
+
+        startDate.value =
             '';
 
-        document.getElementById('endDate').value =
+
+        endDate.value =
             '';
+
 
         document.querySelector(
             'input[name="discountType"][value="percentage"]'
         ).checked = true;
 
-        document.getElementById('previewOld').textContent =
+
+        document.getElementById(
+            'previewOld'
+        ).textContent =
             '-';
 
-        document.getElementById('previewNew').textContent =
+
+        document.getElementById(
+            'previewNew'
+        ).textContent =
             '-';
+
+
+        saveDiscountButton.disabled =
+            false;
+
+
+        saveDiscountButton.textContent =
+            'حفظ الخصم';
 
     }
 
 
-    /* =========================
-       Preview
-    ========================= */
+    /*
+     * =========================================================
+     * Find
+     * =========================================================
+     */
+
+    function findProduct(productId) {
+
+        return discountProducts.find(
+            product =>
+                String(product.id) ===
+                String(productId)
+        );
+
+    }
+
+
+    function findDiscount(discountId) {
+
+        return discounts.find(
+            discount =>
+                String(discount.id) ===
+                String(discountId)
+        );
+
+    }
+
+
+    /*
+     * =========================================================
+     * Preview
+     * =========================================================
+     */
 
     function updateDiscountPreview() {
 
-        const sku =
+        const productId =
             selectedProduct.value;
 
+
         const product =
-            discountProducts.find(
-                item => item.sku === sku
-            );
+            findProduct(productId);
 
 
         const value =
-            parseFloat(
-                document.getElementById('discountValue').value
+            parseInt(
+                discountValue.value,
+                10
             );
 
 
@@ -1554,10 +2002,15 @@ $discounts = [
 
 
         const previewOld =
-            document.getElementById('previewOld');
+            document.getElementById(
+                'previewOld'
+            );
+
 
         const previewNew =
-            document.getElementById('previewNew');
+            document.getElementById(
+                'previewNew'
+            );
 
 
         if (!product) {
@@ -1565,26 +2018,36 @@ $discounts = [
             previewOld.textContent =
                 '-';
 
+
             previewNew.textContent =
                 '-';
 
+
             return;
+
         }
 
 
         previewOld.textContent =
-            product.price.toLocaleString('en-US') +
-            ' د.ع';
+            Number(
+                product.price
+            ).toLocaleString(
+                'en-US'
+            ) + ' د.ع';
 
 
         if (
-            !value ||
+            !Number.isInteger(value) ||
             value <= 0
         ) {
 
             previewNew.textContent =
-                product.price.toLocaleString('en-US') +
-                ' د.ع';
+                Number(
+                    product.price
+                ).toLocaleString(
+                    'en-US'
+                ) + ' د.ع';
+
 
             return;
 
@@ -1614,182 +2077,487 @@ $discounts = [
 
 
         newPrice =
-            Math.max(0, newPrice);
+            Math.max(
+                0,
+                newPrice
+            );
 
 
         previewNew.textContent =
-            Math.round(newPrice)
-                .toLocaleString('en-US') +
-            ' د.ع';
+            Math.round(
+                newPrice
+            ).toLocaleString(
+                'en-US'
+            ) + ' د.ع';
 
     }
 
 
-    /* =========================
-       Save
-    ========================= */
+    /*
+     * =========================================================
+     * API Error
+     * =========================================================
+     */
 
-    function saveDiscount() {
+    async function getErrorMessage(response) {
 
-        const productSku =
+        try {
+
+            const data =
+                await response.json();
+
+
+            if (
+                data.errors &&
+                typeof data.errors === 'object'
+            ) {
+
+                const firstError =
+                    Object.values(
+                        data.errors
+                    )[0];
+
+
+                if (
+                    Array.isArray(firstError) &&
+                    firstError.length
+                ) {
+
+                    return firstError[0];
+
+                }
+
+            }
+
+
+            if (data.message) {
+
+                return data.message;
+
+            }
+
+        } catch (error) {
+
+            // Ignore JSON parsing errors.
+
+        }
+
+
+        return 'حدث خطأ غير متوقع. حاول مرة ثانية.';
+
+    }
+
+
+    /*
+     * =========================================================
+     * Request Headers
+     * =========================================================
+     */
+
+    function getRequestHeaders() {
+
+        const headers = {
+
+            'Accept':
+                'application/json',
+
+            'Content-Type':
+                'application/json',
+
+        };
+
+
+        if (csrfToken) {
+
+            headers['X-CSRF-TOKEN'] =
+                csrfToken;
+
+        }
+
+
+        return headers;
+
+    }
+
+
+    /*
+     * =========================================================
+     * Save
+     * =========================================================
+     */
+
+    async function saveDiscount() {
+
+        const productId =
             selectedProduct.value;
 
+
         const value =
-            parseFloat(
-                document.getElementById('discountValue').value
+            parseInt(
+                discountValue.value,
+                10
             );
 
-        const startDate =
-            document.getElementById('startDate').value;
 
-        const endDate =
-            document.getElementById('endDate').value;
+        const type =
+            document.querySelector(
+                'input[name="discountType"]:checked'
+            )?.value;
 
 
-        if (!productSku) {
+        const start =
+            startDate.value;
+
+
+        const end =
+            endDate.value;
+
+
+        if (!productId) {
 
             showToast(
-                'يرجى اختيار المنتج'
+                'يرجى اختيار المنتج',
+                true
             );
 
             return;
+
         }
 
 
-        if (!value || value <= 0) {
+        if (
+            !Number.isInteger(value) ||
+            value < 1
+        ) {
 
             showToast(
-                'يرجى إدخال قيمة الخصم'
+                'يرجى إدخال قيمة خصم صحيحة',
+                true
             );
 
             return;
+
         }
 
 
-        if (!startDate) {
+        if (!start) {
 
             showToast(
-                'يرجى تحديد تاريخ البداية'
+                'يرجى تحديد تاريخ البداية',
+                true
             );
 
             return;
+
         }
 
 
-        if (!endDate) {
+        if (!end) {
 
             showToast(
-                'يرجى تحديد تاريخ النهاية'
+                'يرجى تحديد تاريخ النهاية',
+                true
             );
 
             return;
+
         }
 
 
-        if (endDate < startDate) {
+        if (end < start) {
 
             showToast(
-                'تاريخ النهاية يجب أن يكون بعد تاريخ البداية'
+                'تاريخ النهاية يجب أن يكون بعد تاريخ البداية',
+                true
             );
 
             return;
+
         }
 
 
-        showToast(
-            'تم حفظ الخصم بنجاح'
-        );
+        if (
+            type === 'percentage' &&
+            value > 100
+        ) {
 
+            showToast(
+                'نسبة الخصم لا يمكن أن تتجاوز 100%',
+                true
+            );
 
-        closeDiscountModal();
+            return;
 
-    }
-
-
-    /* =========================
-       Edit
-    ========================= */
-
-    function editDiscount(button) {
-
-        const row =
-            button.closest('tr');
-
-        const productName =
-            row.querySelector('.product-name')
-                .textContent
-                .trim();
-
-        const sku =
-            row.dataset.sku.toUpperCase();
+        }
 
 
         const product =
-            discountProducts.find(
-                item => item.sku === sku
+            findProduct(productId);
+
+
+        if (
+            type === 'fixed' &&
+            product &&
+            value >= Number(product.price)
+        ) {
+
+            showToast(
+                'قيمة الخصم يجب أن تكون أقل من سعر المنتج',
+                true
+            );
+
+            return;
+
+        }
+
+
+        const editingId =
+            editingDiscountId.value;
+
+
+        const isEditing =
+            Boolean(editingId);
+
+
+        const url =
+            isEditing
+                ? routeWithId(
+                    discountRoutes.update,
+                    editingId
+                )
+                : discountRoutes.store;
+
+
+        const method =
+            isEditing
+                ? 'PUT'
+                : 'POST';
+
+
+        saveDiscountButton.disabled =
+            true;
+
+
+        saveDiscountButton.textContent =
+            isEditing
+                ? 'جاري التحديث...'
+                : 'جاري الحفظ...';
+
+
+        try {
+
+            const response =
+                await fetch(
+                    url,
+                    {
+                        method,
+                        headers:
+                            getRequestHeaders(),
+
+                        body:
+                            JSON.stringify({
+
+                                product_id:
+                                    productId,
+
+                                type:
+                                    type,
+
+                                value:
+                                    value,
+
+                                start_date:
+                                    start,
+
+                                end_date:
+                                    end,
+
+                            }),
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    await getErrorMessage(
+                        response
+                    )
+                );
+
+            }
+
+
+            showToast(
+                isEditing
+                    ? 'تم تعديل الخصم بنجاح'
+                    : 'تم إضافة الخصم بنجاح'
+            );
+
+
+            closeDiscountModal();
+
+
+            setTimeout(
+                () => {
+                    window.location.reload();
+                },
+                500
+            );
+
+
+        } catch (error) {
+
+            showToast(
+                error.message ||
+                'تعذر حفظ الخصم',
+                true
+            );
+
+
+        } finally {
+
+            saveDiscountButton.disabled =
+                false;
+
+
+            saveDiscountButton.textContent =
+                isEditing
+                    ? 'حفظ التعديل'
+                    : 'حفظ الخصم';
+
+        }
+
+    }
+
+
+    /*
+     * =========================================================
+     * Edit
+     * =========================================================
+     */
+
+    function editDiscount(discountId) {
+
+        const discount =
+            findDiscount(
+                discountId
+            );
+
+
+        if (!discount) {
+
+            showToast(
+                'تعذر العثور على الخصم',
+                true
+            );
+
+            return;
+
+        }
+
+
+        const product =
+            findProduct(
+                discount.product_id
             );
 
 
         if (!product) {
+
+            showToast(
+                'تعذر العثور على المنتج',
+                true
+            );
+
             return;
+
         }
 
 
-        document.getElementById('modalTitle').textContent =
+        document.getElementById(
+            'modalTitle'
+        ).textContent =
             'تعديل الخصم';
 
 
-        document.getElementById('editingDiscountId').value =
-            '1';
+        editingDiscountId.value =
+            discount.id;
 
 
-        selectDiscountProduct(product);
-
-
-        const discountText =
-            row.querySelector('.discount-value')
-                .textContent
-                .trim();
-
-
-        const number =
-            parseFloat(
-                discountText.replace(/[^\d.]/g, '')
-            );
-
-
-        document.getElementById('discountValue').value =
-            number || '';
+        selectDiscountProduct(
+            product
+        );
 
 
         document.querySelector(
-            'input[name="discountType"][value="percentage"]'
-        ).checked = discountText.includes('%');
+            `input[name="discountType"][value="${discount.type}"]`
+        ).checked = true;
+
+
+        discountValue.value =
+            discount.value;
+
+
+        startDate.value =
+            discount.starts_at;
+
+
+        endDate.value =
+            discount.ends_at;
+
+
+        saveDiscountButton.textContent =
+            'حفظ التعديل';
 
 
         updateDiscountPreview();
 
 
-        document
-            .getElementById('discountModal')
-            .classList.add('show');
+        document.getElementById(
+            'discountModal'
+        ).classList.add(
+            'show'
+        );
 
     }
 
 
-    /* =========================
-       Delete
-    ========================= */
+    /*
+     * =========================================================
+     * Delete
+     * =========================================================
+     */
 
-    function deleteDiscount(button) {
+    async function deleteDiscount(discountId) {
 
-        const row =
-            button.closest('tr');
+        const discount =
+            findDiscount(
+                discountId
+            );
+
+
+        if (!discount) {
+
+            showToast(
+                'تعذر العثور على الخصم',
+                true
+            );
+
+            return;
+
+        }
+
+
+        const product =
+            findProduct(
+                discount.product_id
+            );
+
 
         const productName =
-            row.querySelector('.product-name')
-                .textContent
-                .trim();
+            product?.name ||
+            'هذا المنتج';
 
 
         const confirmed =
@@ -1801,30 +2569,211 @@ $discounts = [
 
 
         if (!confirmed) {
+
             return;
+
         }
 
 
-        row.remove();
+        try {
 
-        updateStats();
+            const response =
+                await fetch(
+                    routeWithId(
+                        discountRoutes.destroy,
+                        discountId
+                    ),
+                    {
+                        method:
+                            'DELETE',
 
-        showToast(
-            'تم حذف الخصم بنجاح'
-        );
+                        headers:
+                            getRequestHeaders(),
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    await getErrorMessage(
+                        response
+                    )
+                );
+
+            }
+
+
+            const data =
+                await response.json();
+
+
+            showToast(
+                data.message ||
+                'تم حذف الخصم بنجاح'
+            );
+
+
+            setTimeout(
+                () => {
+                    window.location.reload();
+                },
+                500
+            );
+
+
+        } catch (error) {
+
+            showToast(
+                error.message ||
+                'تعذر حذف الخصم',
+                true
+            );
+
+        }
 
     }
 
 
-    /* =========================
-       Filters
-    ========================= */
+    /*
+     * =========================================================
+     * Toggle
+     * =========================================================
+     */
+
+    async function toggleDiscount(discountId) {
+
+        const discount =
+            findDiscount(
+                discountId
+            );
+
+
+        if (!discount) {
+
+            showToast(
+                'تعذر العثور على الخصم',
+                true
+            );
+
+            return;
+
+        }
+
+
+        if (
+            discount.status ===
+            'expired'
+        ) {
+
+            showToast(
+                'الخصم منتهي. عدل تاريخ النهاية أولا.',
+                true
+            );
+
+            return;
+
+        }
+
+
+        const action =
+            discount.status ===
+            'disabled'
+                ? 'تشغيل'
+                : 'إطفاء';
+
+
+        const confirmed =
+            confirm(
+                'هل تريد ' +
+                action +
+                ' هذا الخصم؟'
+            );
+
+
+        if (!confirmed) {
+
+            return;
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    routeWithId(
+                        discountRoutes.toggle,
+                        discountId
+                    ),
+                    {
+                        method:
+                            'PATCH',
+
+                        headers:
+                            getRequestHeaders(),
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    await getErrorMessage(
+                        response
+                    )
+                );
+
+            }
+
+
+            const data =
+                await response.json();
+
+
+            showToast(
+                data.message ||
+                'تم تغيير حالة الخصم'
+            );
+
+
+            setTimeout(
+                () => {
+                    window.location.reload();
+                },
+                500
+            );
+
+
+        } catch (error) {
+
+            showToast(
+                error.message ||
+                'تعذر تغيير حالة الخصم',
+                true
+            );
+
+        }
+
+    }
+
+
+    /*
+     * =========================================================
+     * Filters
+     * =========================================================
+     */
 
     const tableSearch =
-        document.getElementById('tableSearch');
+        document.getElementById(
+            'tableSearch'
+        );
+
 
     const statusFilter =
-        document.getElementById('statusFilter');
+        document.getElementById(
+            'statusFilter'
+        );
 
 
     tableSearch.addEventListener(
@@ -1846,143 +2795,138 @@ $discounts = [
                 .trim()
                 .toLowerCase();
 
+
         const status =
             statusFilter.value;
 
 
         const rows =
             document.querySelectorAll(
-                '#discountTableBody tr'
+                '#discountTableBody tr[data-id]'
             );
 
 
-        rows.forEach(row => {
+        rows.forEach(
+            row => {
 
-            const product =
-                row.dataset.product || '';
-
-            const sku =
-                row.dataset.sku || '';
-
-            const rowStatus =
-                row.dataset.status || '';
+                const product =
+                    row.dataset.product ||
+                    '';
 
 
-            const matchesSearch =
-                !search ||
-                product.includes(search) ||
-                sku.includes(search);
+                const sku =
+                    row.dataset.sku ||
+                    '';
 
 
-            const matchesStatus =
-                !status ||
-                rowStatus === status;
+                const rowStatus =
+                    row.dataset.status ||
+                    '';
 
 
-            row.style.display =
-                matchesSearch &&
-                matchesStatus
-                    ? ''
-                    : 'none';
+                const matchesSearch =
+                    !search ||
+                    product.includes(search) ||
+                    sku.includes(search);
 
-        });
+
+                const matchesStatus =
+                    !status ||
+                    rowStatus === status;
+
+
+                row.style.display =
+                    matchesSearch &&
+                    matchesStatus
+                        ? ''
+                        : 'none';
+
+            }
+        );
 
     }
 
 
     function resetFilters() {
 
-        tableSearch.value = '';
+        tableSearch.value =
+            '';
 
-        statusFilter.value = '';
+
+        statusFilter.value =
+            '';
+
 
         filterDiscounts();
 
     }
 
 
-    /* =========================
-       Stats
-    ========================= */
+    /*
+     * =========================================================
+     * Toast
+     * =========================================================
+     */
 
-    function updateStats() {
-
-        const rows =
-            Array.from(
-                document.querySelectorAll(
-                    '#discountTableBody tr'
-                )
-            );
+    let toastTimer;
 
 
-        const active =
-            rows.filter(
-                row =>
-                    row.dataset.status === 'active'
-            ).length;
-
-
-        const scheduled =
-            rows.filter(
-                row =>
-                    row.dataset.status === 'scheduled'
-            ).length;
-
-
-        const expired =
-            rows.filter(
-                row =>
-                    row.dataset.status === 'expired'
-            ).length;
-
-
-        document.getElementById('totalDiscounts')
-            .textContent = rows.length;
-
-        document.getElementById('activeDiscounts')
-            .textContent = active;
-
-        document.getElementById('scheduledDiscounts')
-            .textContent = scheduled;
-
-        document.getElementById('expiredDiscounts')
-            .textContent = expired;
-
-    }
-
-
-    /* =========================
-       Toast
-    ========================= */
-
-    function showToast(message) {
+    function showToast(
+        message,
+        isError = false
+    ) {
 
         const toast =
-            document.getElementById('discountToast');
+            document.getElementById(
+                'discountToast'
+            );
+
 
         toast.textContent =
             message;
 
-        toast.classList.add('show');
+
+        toast.classList.toggle(
+            'error',
+            isError
+        );
 
 
-        setTimeout(() => {
+        toast.classList.add(
+            'show'
+        );
 
-            toast.classList.remove('show');
 
-        }, 2500);
+        clearTimeout(
+            toastTimer
+        );
+
+
+        toastTimer =
+            setTimeout(
+                () => {
+
+                    toast.classList.remove(
+                        'show'
+                    );
+
+                },
+                3000
+            );
 
     }
 
 
-    /* =========================
-       Modal Rules
-       لا يغلق بالضغط خارج النافذة
-       ولا بزر ESC
-       ========================= */
+    /*
+     * =========================================================
+     * Modal Protection
+     * =========================================================
+     */
 
     document
-        .getElementById('discountModal')
+        .getElementById(
+            'discountModal'
+        )
         .addEventListener(
             'click',
             function (event) {
@@ -1991,7 +2935,7 @@ $discounts = [
                     event.target === this
                 ) {
 
-                    event.stopPropagation();
+                    closeDiscountModal();
 
                 }
 
@@ -2006,11 +2950,15 @@ $discounts = [
             if (
                 event.key === 'Escape' &&
                 document
-                    .getElementById('discountModal')
-                    .classList.contains('show')
+                    .getElementById(
+                        'discountModal'
+                    )
+                    .classList.contains(
+                        'show'
+                    )
             ) {
 
-                event.preventDefault();
+                closeDiscountModal();
 
             }
 
@@ -2018,4 +2966,5 @@ $discounts = [
     );
 
 </script>
+
 @endsection

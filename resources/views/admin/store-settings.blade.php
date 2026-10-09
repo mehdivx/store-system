@@ -82,6 +82,7 @@
         font-size: 13px;
         outline: none;
         transition: 0.2s;
+        font-family: inherit;
     }
 
     .form-input:focus,
@@ -94,6 +95,11 @@
     .form-textarea {
         min-height: 110px;
         resize: vertical;
+        line-height: 1.8;
+    }
+
+    .legal-textarea {
+        min-height: 260px;
     }
 
     .logo-upload {
@@ -165,10 +171,6 @@
         border-bottom: 1px solid #f0f1f3;
     }
 
-    .toggle-row:first-child {
-        padding-top: 0;
-    }
-
     .toggle-row:last-child {
         padding-bottom: 0;
         border-bottom: 0;
@@ -218,7 +220,7 @@
         background: #fff;
         border-radius: 50%;
         transition: 0.2s;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
     }
 
     .switch input:checked + .slider {
@@ -255,6 +257,11 @@
         background: #1d4ed8;
     }
 
+    .button-primary:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
     .button-secondary {
         background: #f3f4f6;
         color: #374151;
@@ -264,15 +271,94 @@
         background: #e5e7eb;
     }
 
-    .save-message {
-        display: none;
-        padding: 12px 15px;
-        margin-top: 15px;
-        border-radius: 9px;
-        background: #f0fdf4;
-        color: #15803d;
+
+    /* =========================================================
+       SAVE TOAST
+    ========================================================== */
+
+    .save-toast {
+        position: fixed;
+        left: 28px;
+        bottom: 28px;
+        width: min(390px, calc(100vw - 40px));
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        z-index: 9999;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(20px);
+        transition:
+            opacity 0.25s ease,
+            transform 0.25s ease,
+            visibility 0.25s ease;
+    }
+
+    .save-toast.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .save-toast-icon {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        border-radius: 12px;
+        background: #ecfdf5;
+        color: #16a34a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        font-weight: 800;
+    }
+
+    .save-toast.error .save-toast-icon {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+    .save-toast-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .save-toast-title {
+        color: #111827;
+        font-size: 14px;
+        font-weight: 800;
+        margin-bottom: 4px;
+    }
+
+    .save-toast-message {
+        color: #6b7280;
         font-size: 12px;
-        font-weight: 700;
+        line-height: 1.6;
+    }
+
+    .save-toast-close {
+        width: 28px;
+        height: 28px;
+        border: 0;
+        background: transparent;
+        color: #9ca3af;
+        cursor: pointer;
+        border-radius: 7px;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .save-toast-close:hover {
+        background: #f3f4f6;
+        color: #374151;
     }
 
     @media (max-width: 700px) {
@@ -292,7 +378,15 @@
         .logo-upload {
             align-items: flex-start;
         }
+    }
 
+    @media (max-width: 600px) {
+
+        .save-toast {
+            left: 20px;
+            bottom: 20px;
+            width: calc(100vw - 40px);
+        }
     }
 
 </style>
@@ -304,109 +398,171 @@
 
 <div class="settings-wrapper">
 
-    <!-- Store Information -->
+    <form
+        id="settingsForm"
+        method="POST"
+        action="{{ route('admin.store-settings.update') }}"
+        enctype="multipart/form-data"
+    >
 
-    <div class="settings-card">
-
-        <div class="settings-card-header">
-
-            <h2>
-                معلومات المتجر
-            </h2>
-
-            <p>
-                المعلومات الأساسية التي تظهر للعملاء في المتجر
-            </p>
-
-        </div>
+        @csrf
+        @method('PUT')
 
 
-        <div class="settings-card-body">
+        {{-- =========================================================
+             STORE INFORMATION
+        ========================================================== --}}
 
-            <div class="form-grid">
+        <div class="settings-card">
 
-                <div class="form-group">
+            <div class="settings-card-header">
 
-                    <label class="form-label">
-                        اسم المتجر
-                    </label>
+                <h2>
+                    معلومات المتجر
+                </h2>
 
-                    <input
-                        type="text"
-                        class="form-input"
-                        id="storeName"
-                        value="متجرنا"
-                        placeholder="مثال: متجرنا">
+                <p>
+                    المعلومات الأساسية التي تظهر للعملاء في المتجر
+                </p>
 
-                </div>
-
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        اسم الموقع
-                        <span>يظهر في تبويب المتصفح</span>
-                    </label>
-
-                    <input
-                        type="text"
-                        class="form-input"
-                        id="siteName"
-                        value="متجرنا | تسوق بسهولة"
-                        placeholder="اسم الموقع">
-
-                </div>
+            </div>
 
 
-                <div class="form-group full">
+            <div class="settings-card-body">
 
-                    <label class="form-label">
-                        وصف المتجر
-                    </label>
+                <div class="form-grid">
 
-                    <textarea
-                        class="form-textarea"
-                        id="storeDescription"
-                        placeholder="اكتب وصفًا مختصرًا عن المتجر">متجر إلكتروني يوفر مجموعة متنوعة من المنتجات المختارة بعناية.</textarea>
+                    <div class="form-group">
 
-                </div>
+                        <label
+                            class="form-label"
+                            for="storeName"
+                        >
+                            اسم المتجر
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-input"
+                            id="storeName"
+                            name="name"
+                            value="{{ old('name', $store->name) }}"
+                            placeholder="مثال: متجرنا"
+                            required
+                        >
+
+                    </div>
 
 
-                <div class="form-group full">
+                    <div class="form-group">
 
-                    <label class="form-label">
-                        شعار المتجر
-                    </label>
+                        <label
+                            class="form-label"
+                            for="siteName"
+                        >
+                            اسم الموقع
+                            <span>
+                                يظهر في تبويب المتصفح
+                            </span>
+                        </label>
 
-                    <div class="logo-upload">
+                        <input
+                            type="text"
+                            class="form-input"
+                            id="siteName"
+                            name="site_name"
+                            value="{{ old('site_name', $store->site_name) }}"
+                            placeholder="اسم الموقع"
+                        >
 
-                        <div class="logo-preview">
+                    </div>
 
-                            <img id="logoPreview" alt="شعار المتجر">
 
-                            <div class="logo-placeholder" id="logoPlaceholder">
-                                م
+                    <div class="form-group full">
+
+                        <label
+                            class="form-label"
+                            for="storeDescription"
+                        >
+                            وصف المتجر
+                        </label>
+
+                        <textarea
+                            class="form-textarea"
+                            id="storeDescription"
+                            name="description"
+                            placeholder="اكتب وصفًا مختصرًا عن المتجر"
+                        >{{ old('description', $store->description) }}</textarea>
+
+                    </div>
+
+
+                    <div class="form-group full">
+
+                        <label class="form-label">
+                            شعار المتجر
+                        </label>
+
+                        <div class="logo-upload">
+
+                            <div class="logo-preview">
+
+                                @if ($store->logo_path)
+
+                                    <img
+                                        id="logoPreview"
+                                        src="{{ asset('storage/' . $store->logo_path) }}"
+                                        alt="شعار المتجر"
+                                        style="display: block;"
+                                    >
+
+                                    <div
+                                        class="logo-placeholder"
+                                        id="logoPlaceholder"
+                                        style="display: none;"
+                                    >
+                                        {{ mb_substr($store->name, 0, 1) }}
+                                    </div>
+
+                                @else
+
+                                    <img
+                                        id="logoPreview"
+                                        alt="شعار المتجر"
+                                    >
+
+                                    <div
+                                        class="logo-placeholder"
+                                        id="logoPlaceholder"
+                                    >
+                                        {{ mb_substr($store->name, 0, 1) }}
+                                    </div>
+
+                                @endif
+
                             </div>
 
-                        </div>
 
+                            <div class="upload-area">
 
-                        <div class="upload-area">
+                                <label class="upload-button">
 
-                            <label class="upload-button">
+                                    اختيار الشعار
 
-                                اختيار الشعار
+                                    <input
+                                        type="file"
+                                        id="logoInput"
+                                        name="logo"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        hidden
+                                    >
 
-                                <input
-                                    type="file"
-                                    id="logoInput"
-                                    accept="image/*"
-                                    hidden>
+                                </label>
 
-                            </label>
+                                <div class="upload-note">
+                                    JPG أو PNG أو WebP — بحد أقصى 2 ميجابايت
+                                </div>
 
-                            <div class="upload-note">
-                                يفضل استخدام صورة مربعة وبصيغة PNG أو JPG
                             </div>
 
                         </div>
@@ -419,86 +575,112 @@
 
         </div>
 
-    </div>
+
+        {{-- =========================================================
+             CONTACT INFORMATION
+        ========================================================== --}}
+
+        <div class="settings-card">
+
+            <div class="settings-card-header">
+
+                <h2>
+                    معلومات التواصل
+                </h2>
+
+                <p>
+                    معلومات التواصل التي يمكن للعملاء استخدامها
+                </p>
+
+            </div>
 
 
-    <!-- Contact Information -->
+            <div class="settings-card-body">
 
-    <div class="settings-card">
+                <div class="form-grid">
 
-        <div class="settings-card-header">
+                    <div class="form-group">
 
-            <h2>
-                معلومات التواصل
-            </h2>
+                        <label
+                            class="form-label"
+                            for="phone"
+                        >
+                            رقم الهاتف
+                        </label>
 
-            <p>
-                معلومات التواصل التي يمكن للعملاء استخدامها
-            </p>
+                        <input
+                            type="tel"
+                            class="form-input"
+                            id="phone"
+                            name="phone"
+                            value="{{ old('phone', $store->phone) }}"
+                            placeholder="07xxxxxxxxx"
+                        >
 
-        </div>
-
-
-        <div class="settings-card-body">
-
-            <div class="form-grid">
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        رقم الهاتف
-                    </label>
-
-                    <input
-                        type="tel"
-                        class="form-input"
-                        value="07700000000"
-                        placeholder="07xxxxxxxxx">
-
-                </div>
+                    </div>
 
 
-                <div class="form-group">
+                    <div class="form-group">
 
-                    <label class="form-label">
-                        WhatsApp
-                    </label>
+                        <label
+                            class="form-label"
+                            for="whatsapp"
+                        >
+                            WhatsApp
+                        </label>
 
-                    <input
-                        type="tel"
-                        class="form-input"
-                        value="07700000000"
-                        placeholder="07xxxxxxxxx">
+                        <input
+                            type="tel"
+                            class="form-input"
+                            id="whatsapp"
+                            name="whatsapp"
+                            value="{{ old('whatsapp', $store->whatsapp) }}"
+                            placeholder="07xxxxxxxxx"
+                        >
 
-                </div>
-
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        البريد الإلكتروني
-                    </label>
-
-                    <input
-                        type="email"
-                        class="form-input"
-                        value="info@example.com"
-                        placeholder="example@email.com">
-
-                </div>
+                    </div>
 
 
-                <div class="form-group">
+                    <div class="form-group">
 
-                    <label class="form-label">
-                        العنوان
-                    </label>
+                        <label
+                            class="form-label"
+                            for="email"
+                        >
+                            البريد الإلكتروني
+                        </label>
 
-                    <input
-                        type="text"
-                        class="form-input"
-                        value="البصرة - العراق"
-                        placeholder="عنوان المتجر">
+                        <input
+                            type="email"
+                            class="form-input"
+                            id="email"
+                            name="email"
+                            value="{{ old('email', $store->email) }}"
+                            placeholder="example@email.com"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label
+                            class="form-label"
+                            for="address"
+                        >
+                            العنوان
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-input"
+                            id="address"
+                            name="address"
+                            value="{{ old('address', $store->address) }}"
+                            placeholder="عنوان المتجر"
+                        >
+
+                    </div>
 
                 </div>
 
@@ -506,180 +688,479 @@
 
         </div>
 
-    </div>
 
+        {{-- =========================================================
+             SOCIAL MEDIA
+        ========================================================== --}}
 
-    <!-- Operating Settings -->
+        <div class="settings-card">
 
-    <div class="settings-card">
+            <div class="settings-card-header">
 
-        <div class="settings-card-header">
+                <h2>
+                    حسابات التواصل الاجتماعي
+                </h2>
 
-            <h2>
-                إعدادات التشغيل
-            </h2>
-
-            <p>
-                الإعدادات الأساسية لعمل المتجر والطلبات
-            </p>
-
-        </div>
-
-
-        <div class="settings-card-body">
-
-            <div class="form-grid">
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        العملة
-                    </label>
-
-                    <select class="form-select">
-
-                        <option selected>
-                            الدينار العراقي (د.ع)
-                        </option>
-
-                        <option>
-                            الدولار الأمريكي ($)
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        أجور التوصيل
-                    </label>
-
-                    <input
-                        type="number"
-                        class="form-input"
-                        value="5000"
-                        min="0"
-                        placeholder="0">
-
-                </div>
-
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        الحد الأدنى للطلب
-                        <span>اختياري</span>
-                    </label>
-
-                    <input
-                        type="number"
-                        class="form-input"
-                        value="0"
-                        min="0"
-                        placeholder="0">
-
-                </div>
+                <p>
+                    أضف روابط حسابات المتجر التي ستظهر للعملاء
+                </p>
 
             </div>
 
 
-            <div style="height:20px;"></div>
+            <div class="settings-card-body">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label
+                            class="form-label"
+                            for="instagramUrl"
+                        >
+                            Instagram
+                        </label>
+
+                        <input
+                            type="url"
+                            class="form-input"
+                            id="instagramUrl"
+                            name="instagram_url"
+                            value="{{ old('instagram_url', $store->instagram_url) }}"
+                            placeholder="https://instagram.com/username"
+                        >
+
+                    </div>
 
 
-            <div class="toggle-row">
+                    <div class="form-group">
 
-                <div class="toggle-info">
+                        <label
+                            class="form-label"
+                            for="facebookUrl"
+                        >
+                            Facebook
+                        </label>
 
-                    <h3>
-                        استقبال الطلبات
-                    </h3>
+                        <input
+                            type="url"
+                            class="form-input"
+                            id="facebookUrl"
+                            name="facebook_url"
+                            value="{{ old('facebook_url', $store->facebook_url) }}"
+                            placeholder="https://facebook.com/username"
+                        >
 
-                    <p>
-                        عند تعطيل هذا الخيار لن يتمكن العملاء من إتمام طلبات جديدة
-                    </p>
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label
+                            class="form-label"
+                            for="tiktokUrl"
+                        >
+                            TikTok
+                        </label>
+
+                        <input
+                            type="url"
+                            class="form-input"
+                            id="tiktokUrl"
+                            name="tiktok_url"
+                            value="{{ old('tiktok_url', $store->tiktok_url) }}"
+                            placeholder="https://tiktok.com/@username"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label
+                            class="form-label"
+                            for="telegramUrl"
+                        >
+                            Telegram
+                        </label>
+
+                        <input
+                            type="url"
+                            class="form-input"
+                            id="telegramUrl"
+                            name="telegram_url"
+                            value="{{ old('telegram_url', $store->telegram_url) }}"
+                            placeholder="https://t.me/username"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label
+                            class="form-label"
+                            for="xUrl"
+                        >
+                            X
+
+                            <span>
+                                Twitter سابقاً
+                            </span>
+
+                        </label>
+
+                        <input
+                            type="url"
+                            class="form-input"
+                            id="xUrl"
+                            name="x_url"
+                            value="{{ old('x_url', $store->x_url) }}"
+                            placeholder="https://x.com/username"
+                        >
+
+                    </div>
 
                 </div>
-
-
-                <label class="switch">
-
-                    <input
-                        type="checkbox"
-                        id="acceptOrders"
-                        checked>
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-
-            <div class="toggle-row">
-
-                <div class="toggle-info">
-
-                    <h3>
-                        ظهور المتجر
-                    </h3>
-
-                    <p>
-                        إظهار المتجر للعملاء والسماح لهم بتصفحه
-                    </p>
-
-                </div>
-
-
-                <label class="switch">
-
-                    <input
-                        type="checkbox"
-                        id="storeVisible"
-                        checked>
-
-                    <span class="slider"></span>
-
-                </label>
 
             </div>
 
         </div>
 
-    </div>
+
+        {{-- =========================================================
+             TERMS & PRIVACY
+        ========================================================== --}}
+
+        <div class="settings-card">
+
+            <div class="settings-card-header">
+
+                <h2>
+                    الشروط والخصوصية
+                </h2>
+
+                <p>
+                    المحتوى الذي يظهر للعملاء في صفحات الشروط والأحكام وسياسة الخصوصية
+                </p>
+
+            </div>
 
 
-    <!-- Save -->
+            <div class="settings-card-body">
 
-    <div class="settings-actions">
+                <div class="form-grid">
 
-        <button
-            type="button"
-            class="button button-primary"
-            id="saveSettings">
+                    <div class="form-group full">
 
-            حفظ التغييرات
+                        <label
+                            class="form-label"
+                            for="terms"
+                        >
+                            الشروط والأحكام
+                        </label>
 
-        </button>
+                        <textarea
+                            class="form-textarea legal-textarea"
+                            id="terms"
+                            name="terms"
+                            placeholder="اكتب الشروط والأحكام الخاصة بالمتجر..."
+                        >{{ old('terms', $store->terms) }}</textarea>
 
-
-        <button
-            type="button"
-            class="button button-secondary"
-            id="resetSettings">
-
-            إعادة تعيين
-
-        </button>
-
-    </div>
+                    </div>
 
 
-    <div class="save-message" id="saveMessage">
-        تم حفظ التغييرات بنجاح
-    </div>
+                    <div class="form-group full">
+
+                        <label
+                            class="form-label"
+                            for="privacyPolicy"
+                        >
+                            سياسة الخصوصية
+                        </label>
+
+                        <textarea
+                            class="form-textarea legal-textarea"
+                            id="privacyPolicy"
+                            name="privacy_policy"
+                            placeholder="اكتب سياسة الخصوصية الخاصة بالمتجر..."
+                        >{{ old('privacy_policy', $store->privacy_policy) }}</textarea>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {{-- =========================================================
+             OPERATING SETTINGS
+        ========================================================== --}}
+
+        <div class="settings-card">
+
+            <div class="settings-card-header">
+
+                <h2>
+                    إعدادات التشغيل
+                </h2>
+
+                <p>
+                    الإعدادات الأساسية لعمل المتجر والطلبات
+                </p>
+
+            </div>
+
+
+            <div class="settings-card-body">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label
+                            class="form-label"
+                            for="currency"
+                        >
+                            العملة
+                        </label>
+
+                        <select
+                            class="form-select"
+                            id="currency"
+                            name="currency"
+                            required
+                        >
+
+                            <option
+                                value="IQD"
+                                @selected(old('currency', $store->currency) === 'IQD')
+                            >
+                                الدينار العراقي (د.ع)
+                            </option>
+
+                            <option
+                                value="USD"
+                                @selected(old('currency', $store->currency) === 'USD')
+                            >
+                                الدولار الأمريكي ($)
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label
+                            class="form-label"
+                            for="deliveryFee"
+                        >
+                            أجور التوصيل
+                        </label>
+
+                        <input
+                            type="number"
+                            class="form-input"
+                            id="deliveryFee"
+                            name="delivery_fee"
+                            value="{{ old('delivery_fee', $store->delivery_fee) }}"
+                            min="0"
+                            max="100000000"
+                            step="1"
+                            placeholder="0"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label
+                            class="form-label"
+                            for="minimumOrder"
+                        >
+                            الحد الأدنى للطلب
+
+                            <span>
+                                اختياري
+                            </span>
+
+                        </label>
+
+                        <input
+                            type="number"
+                            class="form-input"
+                            id="minimumOrder"
+                            name="minimum_order"
+                            value="{{ old('minimum_order', $store->minimum_order) }}"
+                            min="0"
+                            max="100000000"
+                            step="1"
+                            placeholder="0"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div style="height:20px;"></div>
+
+
+                {{-- Accept Orders --}}
+
+                <div class="toggle-row">
+
+                    <div class="toggle-info">
+
+                        <h3>
+                            استقبال الطلبات
+                        </h3>
+
+                        <p>
+                            عند تعطيل هذا الخيار لن يتمكن العملاء من إتمام طلبات جديدة
+                        </p>
+
+                    </div>
+
+
+                    <label class="switch">
+
+                        <input
+                            type="checkbox"
+                            id="acceptOrders"
+                            name="accept_orders"
+                            value="1"
+                            @checked(old('accept_orders', $store->accept_orders))
+                        >
+
+                        <span class="slider"></span>
+
+                    </label>
+
+                </div>
+
+
+                {{-- Store Visibility --}}
+
+                <div class="toggle-row">
+
+                    <div class="toggle-info">
+
+                        <h3>
+                            ظهور المتجر
+                        </h3>
+
+                        <p>
+                            إظهار المتجر للعملاء والسماح لهم بتصفحه
+                        </p>
+
+                    </div>
+
+
+                    <label class="switch">
+
+                        <input
+                            type="checkbox"
+                            id="storeVisible"
+                            name="is_active"
+                            value="1"
+                            @checked(old('is_active', $store->is_active))
+                        >
+
+                        <span class="slider"></span>
+
+                    </label>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {{-- =========================================================
+             ACTIONS
+        ========================================================== --}}
+
+        <div class="settings-actions">
+
+            <button
+                type="submit"
+                class="button button-primary"
+                id="saveSettings"
+            >
+                حفظ التغييرات
+            </button>
+
+
+            <button
+                type="button"
+                class="button button-secondary"
+                id="resetSettings"
+            >
+                إعادة تعيين
+            </button>
+
+        </div>
+
+
+        {{-- =========================================================
+             SAVE TOAST
+        ========================================================== --}}
+
+        <div
+            class="save-toast"
+            id="saveToast"
+            role="alert"
+            aria-live="polite"
+        >
+
+            <div
+                class="save-toast-icon"
+                id="saveToastIcon"
+            >
+                ✓
+            </div>
+
+
+            <div class="save-toast-content">
+
+                <div
+                    class="save-toast-title"
+                    id="saveToastTitle"
+                >
+                    تم الحفظ
+                </div>
+
+                <div
+                    class="save-toast-message"
+                    id="saveToastMessage"
+                >
+                    تم حفظ إعدادات المتجر بنجاح.
+                </div>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="save-toast-close"
+                id="saveToastClose"
+                aria-label="إغلاق"
+            >
+                ×
+            </button>
+
+        </div>
+
+    </form>
 
 </div>
 
@@ -690,9 +1171,47 @@
 
 <script>
 
-    const logoInput = document.getElementById('logoInput');
-    const logoPreview = document.getElementById('logoPreview');
-    const logoPlaceholder = document.getElementById('logoPlaceholder');
+    /*
+    |--------------------------------------------------------------------------
+    | Elements
+    |--------------------------------------------------------------------------
+    */
+
+    const settingsForm =
+        document.getElementById('settingsForm');
+
+    const logoInput =
+        document.getElementById('logoInput');
+
+    const logoPreview =
+        document.getElementById('logoPreview');
+
+    const logoPlaceholder =
+        document.getElementById('logoPlaceholder');
+
+    const saveButton =
+        document.getElementById('saveSettings');
+
+    const resetButton =
+        document.getElementById('resetSettings');
+
+    const saveToast =
+        document.getElementById('saveToast');
+
+    const saveToastIcon =
+        document.getElementById('saveToastIcon');
+
+    const saveToastTitle =
+        document.getElementById('saveToastTitle');
+
+    const saveToastMessage =
+        document.getElementById('saveToastMessage');
+
+    const saveToastClose =
+        document.getElementById('saveToastClose');
+
+    let saveToastTimer = null;
+
 
     /*
     |--------------------------------------------------------------------------
@@ -700,97 +1219,311 @@
     |--------------------------------------------------------------------------
     */
 
-    logoInput.addEventListener('change', function () {
+    logoInput.addEventListener(
+        'change',
+        function () {
 
-        const file = this.files[0];
+            const file = this.files[0];
 
-        if (!file) {
-            return;
+            if (!file) {
+                return;
+            }
+
+            const allowedTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/webp'
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+
+                this.value = '';
+
+                showMessage(
+                    'صيغة الشعار غير مدعومة.',
+                    true
+                );
+
+                return;
+            }
+
+            if (
+                file.size >
+                2 * 1024 * 1024
+            ) {
+
+                this.value = '';
+
+                showMessage(
+                    'حجم الشعار يجب ألا يتجاوز 2 ميجابايت.',
+                    true
+                );
+
+                return;
+            }
+
+            const reader =
+                new FileReader();
+
+            reader.onload =
+                function (event) {
+
+                    logoPreview.src =
+                        event.target.result;
+
+                    logoPreview.style.display =
+                        'block';
+
+                    logoPlaceholder.style.display =
+                        'none';
+                };
+
+            reader.readAsDataURL(file);
+        }
+    );
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Show Toast
+    |--------------------------------------------------------------------------
+    */
+
+    function showMessage(
+        message,
+        isError = false
+    ) {
+
+        clearTimeout(saveToastTimer);
+
+        saveToast.classList.toggle(
+            'error',
+            isError
+        );
+
+
+        if (isError) {
+
+            saveToastIcon.textContent =
+                '×';
+
+            saveToastTitle.textContent =
+                'تعذر الحفظ';
+
+        } else {
+
+            saveToastIcon.textContent =
+                '✓';
+
+            saveToastTitle.textContent =
+                'تم الحفظ';
         }
 
-        const reader = new FileReader();
 
-        reader.onload = function (event) {
-
-            logoPreview.src = event.target.result;
-
-            logoPreview.style.display = 'block';
-
-            logoPlaceholder.style.display = 'none';
-
-        };
-
-        reader.readAsDataURL(file);
-
-    });
+        saveToastMessage.textContent =
+            message;
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | Save Demo
-    |--------------------------------------------------------------------------
-    */
-
-    const saveButton = document.getElementById('saveSettings');
-    const saveMessage = document.getElementById('saveMessage');
-
-    saveButton.addEventListener('click', function () {
-
-        saveButton.disabled = true;
-
-        saveButton.textContent = 'جاري الحفظ...';
-
-        setTimeout(function () {
-
-            saveButton.disabled = false;
-
-            saveButton.textContent = 'حفظ التغييرات';
-
-            saveMessage.style.display = 'block';
-
-            setTimeout(function () {
-
-                saveMessage.style.display = 'none';
-
-            }, 3000);
-
-        }, 700);
-
-    });
+        saveToast.classList.add(
+            'show'
+        );
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | Reset Demo
-    |--------------------------------------------------------------------------
-    */
+        saveToastTimer =
+            setTimeout(
+                function () {
 
-    document.getElementById('resetSettings')
-        .addEventListener('click', function () {
+                    saveToast.classList.remove(
+                        'show'
+                    );
 
-            const confirmed = confirm(
-                'هل تريد إعادة الحقول إلى البيانات التجريبية؟'
+                },
+                3000
             );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Close Toast
+    |--------------------------------------------------------------------------
+    */
+
+    saveToastClose.addEventListener(
+        'click',
+        function () {
+
+            clearTimeout(
+                saveToastTimer
+            );
+
+            saveToast.classList.remove(
+                'show'
+            );
+        }
+    );
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Save Settings
+    |--------------------------------------------------------------------------
+    */
+
+    settingsForm.addEventListener(
+        'submit',
+        async function (event) {
+
+            event.preventDefault();
+
+
+            saveButton.disabled =
+                true;
+
+            saveButton.textContent =
+                'جاري الحفظ...';
+
+
+            const formData =
+                new FormData(settingsForm);
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        settingsForm.action,
+                        {
+                            method: 'POST',
+
+                            body: formData,
+
+                            headers: {
+                                'Accept':
+                                    'application/json'
+                            }
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    let message =
+                        data.message ||
+                        'تعذر حفظ الإعدادات.';
+
+
+                    if (
+                        response.status === 422 &&
+                        data.errors
+                    ) {
+
+                        const firstError =
+                            Object.values(
+                                data.errors
+                            )[0];
+
+
+                        if (
+                            Array.isArray(firstError) &&
+                            firstError.length > 0
+                        ) {
+
+                            message =
+                                firstError[0];
+                        }
+                    }
+
+
+                    throw new Error(
+                        message
+                    );
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Success Toast
+                |--------------------------------------------------------------------------
+                */
+
+                showMessage(
+                    data.message ||
+                    'تم حفظ إعدادات المتجر بنجاح.'
+                );
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Replace Current Logo
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    data.store &&
+                    data.store.logo_path
+                ) {
+
+                    logoPreview.src =
+                        '/storage/' +
+                        data.store.logo_path;
+
+                    logoPreview.style.display =
+                        'block';
+
+                    logoPlaceholder.style.display =
+                        'none';
+                }
+
+            } catch (error) {
+
+                showMessage(
+                    error.message ||
+                    'حدث خطأ غير متوقع. حاول مرة أخرى.',
+                    true
+                );
+
+            } finally {
+
+                saveButton.disabled =
+                    false;
+
+                saveButton.textContent =
+                    'حفظ التغييرات';
+            }
+
+        }
+    );
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Reset
+    |--------------------------------------------------------------------------
+    */
+
+    resetButton.addEventListener(
+        'click',
+        function () {
+
+            const confirmed =
+                confirm(
+                    'هل تريد إلغاء التغييرات الحالية وإعادة تحميل البيانات المحفوظة؟'
+                );
+
 
             if (!confirmed) {
                 return;
             }
 
-            document.getElementById('storeName').value = 'متجرنا';
 
-            document.getElementById('siteName').value =
-                'متجرنا | تسوق بسهولة';
-
-            document.getElementById('storeDescription').value =
-                'متجر إلكتروني يوفر مجموعة متنوعة من المنتجات المختارة بعناية.';
-
-            logoInput.value = '';
-
-            logoPreview.style.display = 'none';
-
-            logoPlaceholder.style.display = 'flex';
-
-        });
+            window.location.reload();
+        }
+    );
 
 </script>
 

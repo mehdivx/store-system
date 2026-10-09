@@ -36,7 +36,9 @@
                 <div class="intro-features">
 
                     <div class="intro-feature">
-                        <div class="feature-icon">❤️</div>
+                        <div class="feature-icon">
+                            ❤️
+                        </div>
 
                         <div>
                             <strong>قائمة المفضلة</strong>
@@ -45,7 +47,9 @@
                     </div>
 
                     <div class="intro-feature">
-                        <div class="feature-icon">📦</div>
+                        <div class="feature-icon">
+                            📦
+                        </div>
 
                         <div>
                             <strong>تتبع طلباتك</strong>
@@ -54,7 +58,9 @@
                     </div>
 
                     <div class="intro-feature">
-                        <div class="feature-icon">🔔</div>
+                        <div class="feature-icon">
+                            🔔
+                        </div>
 
                         <div>
                             <strong>ابقَ على اطلاع</strong>
@@ -78,7 +84,9 @@
                     🛍️
                 </div>
 
-                <h2>إنشاء حساب جديد</h2>
+                <h2>
+                    إنشاء حساب جديد
+                </h2>
 
                 <p>
                     أنشئ حسابك حتى تبدأ تجربة التسوق
@@ -87,7 +95,42 @@
             </div>
 
 
-            <form id="registerForm" novalidate>
+            {{-- أخطاء Laravel العامة --}}
+            @if ($errors->any())
+
+                <div
+                    class="server-message"
+                    role="alert"
+                    aria-live="polite"
+                >
+
+                    <strong>
+                        تأكد من البيانات المدخلة
+                    </strong>
+
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>
+                                {{ $error }}
+                            </li>
+                        @endforeach
+                    </ul>
+
+                </div>
+
+            @endif
+
+
+            {{-- نموذج التسجيل --}}
+            <form
+                id="registerForm"
+                method="POST"
+                action="{{ route('register.store') }}"
+                novalidate
+            >
+
+                @csrf
+
 
                 {{-- الاسم --}}
                 <div class="form-group">
@@ -106,8 +149,11 @@
                             type="text"
                             id="name"
                             name="name"
+                            value="{{ old('name') }}"
                             placeholder="أدخل اسمك الكامل"
                             autocomplete="name"
+                            maxlength="100"
+                            required
                         >
 
                     </div>
@@ -115,7 +161,11 @@
                     <small
                         class="error-message"
                         id="nameError"
-                    ></small>
+                    >
+                        @error('name')
+                            {{ $message }}
+                        @enderror
+                    </small>
 
                 </div>
 
@@ -137,8 +187,11 @@
                             type="email"
                             id="email"
                             name="email"
+                            value="{{ old('email') }}"
                             placeholder="example@email.com"
                             autocomplete="email"
+                            maxlength="255"
+                            required
                         >
 
                     </div>
@@ -146,7 +199,11 @@
                     <small
                         class="error-message"
                         id="emailError"
-                    ></small>
+                    >
+                        @error('email')
+                            {{ $message }}
+                        @enderror
+                    </small>
 
                 </div>
 
@@ -168,9 +225,12 @@
                             type="tel"
                             id="phone"
                             name="phone"
+                            value="{{ old('phone') }}"
                             placeholder="07xxxxxxxxx"
                             autocomplete="tel"
                             inputmode="tel"
+                            maxlength="14"
+                            required
                         >
 
                     </div>
@@ -178,7 +238,11 @@
                     <small
                         class="error-message"
                         id="phoneError"
-                    ></small>
+                    >
+                        @error('phone')
+                            {{ $message }}
+                        @enderror
+                    </small>
 
                 </div>
 
@@ -200,8 +264,10 @@
                             type="password"
                             id="password"
                             name="password"
-                            placeholder="6 أحرف على الأقل"
+                            placeholder="اختر كلمة مرور قوية"
                             autocomplete="new-password"
+                            minlength="12"
+                            required
                         >
 
                         <button
@@ -209,16 +275,44 @@
                             class="password-toggle"
                             id="passwordToggle"
                             aria-label="إظهار كلمة المرور"
+                            aria-pressed="false"
                         >
                             👁️
                         </button>
 
                     </div>
 
+
+                    {{-- قوة كلمة المرور --}}
+                    <div
+                        class="password-strength"
+                        id="passwordStrength"
+                        aria-live="polite"
+                    >
+
+                        <div class="strength-bar">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+
+                        <span
+                            class="strength-text"
+                            id="strengthText"
+                        ></span>
+
+                    </div>
+
+
                     <small
                         class="error-message"
                         id="passwordError"
-                    ></small>
+                    >
+                        @error('password')
+                            {{ $message }}
+                        @enderror
+                    </small>
 
                 </div>
 
@@ -242,6 +336,8 @@
                             name="password_confirmation"
                             placeholder="أعد كتابة كلمة المرور"
                             autocomplete="new-password"
+                            minlength="12"
+                            required
                         >
 
                         <button
@@ -249,6 +345,7 @@
                             class="password-toggle"
                             id="confirmPasswordToggle"
                             aria-label="إظهار تأكيد كلمة المرور"
+                            aria-pressed="false"
                         >
                             👁️
                         </button>
@@ -258,7 +355,11 @@
                     <small
                         class="error-message"
                         id="confirmPasswordError"
-                    ></small>
+                    >
+                        @error('password_confirmation')
+                            {{ $message }}
+                        @enderror
+                    </small>
 
                 </div>
 
@@ -272,19 +373,26 @@
                             type="checkbox"
                             id="terms"
                             name="terms"
+                            value="1"
+                            {{ old('terms') ? 'checked' : '' }}
                         >
 
                         <span class="custom-checkbox"></span>
 
                         <span>
+
                             أوافق على
+
                             <a href="/terms">
                                 الشروط والأحكام
                             </a>
+
                             و
+
                             <a href="/privacy">
                                 سياسة الخصوصية
                             </a>
+
                         </span>
 
                     </label>
@@ -292,7 +400,11 @@
                     <small
                         class="error-message"
                         id="termsError"
-                    ></small>
+                    >
+                        @error('terms')
+                            {{ $message }}
+                        @enderror
+                    </small>
 
                 </div>
 
@@ -308,29 +420,88 @@
                         إنشاء الحساب
                     </span>
 
-                    <span class="button-loader"></span>
+                    <span
+                        class="button-loader"
+                        aria-hidden="true"
+                    ></span>
 
                 </button>
 
 
-                {{-- رسالة --}}
+                {{-- رسالة النموذج --}}
                 <div
                     class="form-message"
                     id="formMessage"
                     role="alert"
+                    aria-live="polite"
                 ></div>
 
             </form>
 
 
-            {{-- Login --}}
+            {{-- فاصل Google --}}
+            <div class="google-divider">
+                <span>أو</span>
+            </div>
+
+
+            {{-- إنشاء حساب عبر Google --}}
+            <a
+                href="{{ route('google.redirect') }}"
+                class="google-button"
+            >
+
+                <span
+                    class="google-icon"
+                    aria-hidden="true"
+                >
+
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+
+                        <path
+                            fill="#4285F4"
+                            d="M21.35 12.23c0-.71-.06-1.4-.18-2.05H12v3.88h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.14c1.84-1.69 2.91-4.18 2.91-7.22z"
+                        />
+
+                        <path
+                            fill="#34A853"
+                            d="M12 21.5c2.63 0 4.84-.87 6.45-2.35l-3.14-2.45c-.87.58-1.98.92-3.31.92-2.54 0-4.69-1.72-5.46-4.03H3.29v2.53A9.74 9.74 0 0 0 12 21.5z"
+                        />
+
+                        <path
+                            fill="#FBBC05"
+                            d="M6.54 13.59A5.85 5.85 0 0 1 6.23 12c0-.55.1-1.09.31-1.59V7.88H3.29A9.74 9.74 0 0 0 2.25 12c0 1.57.38 3.05 1.04 4.12l3.25-2.53z"
+                        />
+
+                        <path
+                            fill="#EA4335"
+                            d="M12 6.38c1.43 0 2.71.49 3.72 1.46l2.79-2.79C16.83 3.39 14.63 2.5 12 2.5a9.74 9.74 0 0 0-8.71 5.38l3.25 2.53 3.25 2.53C7.31 8.1 9.46 6.38 12 6.38z"
+                        />
+
+                    </svg>
+
+                </span>
+
+                <span>
+                    إنشاء حساب باستخدام Google
+                </span>
+
+            </a>
+
+
+            {{-- تسجيل الدخول --}}
             <div class="login-link">
 
                 <span>
                     عندك حساب بالفعل؟
                 </span>
 
-                <a href="/login">
+                <a href="{{ route('login') }}">
                     تسجيل الدخول
                 </a>
 
@@ -356,11 +527,9 @@
 
 .register-page {
     min-height: calc(100vh - 80px);
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     padding: 45px 20px;
 
     background:
@@ -381,16 +550,13 @@
 .register-wrapper {
     width: 100%;
     max-width: 1080px;
-
     min-height: 700px;
 
     display: grid;
     grid-template-columns: 1fr 1fr;
 
     background: #ffffff;
-
     border-radius: 28px;
-
     overflow: hidden;
 
     border: 1px solid #eef2f7;
@@ -405,7 +571,6 @@
 ========================= */
 
 .register-intro {
-
     position: relative;
 
     padding: 55px;
@@ -414,7 +579,6 @@
     align-items: center;
 
     color: white;
-
     overflow: hidden;
 
     background:
@@ -438,7 +602,6 @@
 
 
 .register-intro::before {
-
     content: "";
 
     position: absolute;
@@ -456,7 +619,6 @@
 
 
 .register-intro::after {
-
     content: "";
 
     position: absolute;
@@ -474,9 +636,7 @@
 
 
 .intro-content {
-
     position: relative;
-
     z-index: 2;
 
     max-width: 430px;
@@ -484,7 +644,6 @@
 
 
 .intro-logo {
-
     display: flex;
     align-items: center;
 
@@ -497,7 +656,6 @@
 
 
 .intro-logo span {
-
     width: 43px;
     height: 43px;
 
@@ -521,11 +679,9 @@
 
 
 .intro-badge {
-
     width: fit-content;
 
     padding: 7px 12px;
-
     margin-bottom: 17px;
 
     border-radius: 30px;
@@ -541,11 +697,9 @@
 
 
 .register-intro h1 {
-
     margin: 0 0 18px;
 
     font-size: 40px;
-
     line-height: 1.3;
 
     font-weight: 800;
@@ -558,23 +712,19 @@
 
 
 .register-intro > .intro-content > p {
-
     margin: 0;
 
     color: rgba(255,255,255,.72);
 
     font-size: 15px;
-
     line-height: 2;
 }
 
 
 .intro-features {
-
     margin-top: 42px;
 
     display: flex;
-
     flex-direction: column;
 
     gap: 20px;
@@ -582,9 +732,7 @@
 
 
 .intro-feature {
-
     display: flex;
-
     align-items: center;
 
     gap: 14px;
@@ -592,14 +740,12 @@
 
 
 .feature-icon {
-
     width: 46px;
     height: 46px;
 
     flex-shrink: 0;
 
     display: flex;
-
     align-items: center;
     justify-content: center;
 
@@ -614,9 +760,7 @@
 
 
 .intro-feature div:last-child {
-
     display: flex;
-
     flex-direction: column;
 
     gap: 3px;
@@ -629,7 +773,6 @@
 
 
 .intro-feature span {
-
     font-size: 12px;
 
     color: rgba(255,255,255,.58);
@@ -641,11 +784,9 @@
 ========================= */
 
 .register-card {
-
     padding: 48px 55px;
 
     display: flex;
-
     flex-direction: column;
 
     justify-content: center;
@@ -658,30 +799,64 @@
 
 
 .mobile-logo {
-
     display: none;
 }
 
 
 .register-header h2 {
-
     margin: 0 0 8px;
 
     color: #111827;
 
     font-size: 29px;
-
     font-weight: 800;
 }
 
 
 .register-header p {
-
     margin: 0;
 
     color: #64748b;
 
     font-size: 13px;
+}
+
+
+/* =========================
+   رسائل Laravel
+========================= */
+
+.server-message {
+    margin-bottom: 18px;
+
+    padding: 12px 14px;
+
+    border-radius: 11px;
+
+    background: #fff7ed;
+
+    color: #9a3412;
+
+    border: 1px solid #fed7aa;
+
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+
+.server-message strong {
+    display: block;
+
+    margin-bottom: 4px;
+
+    font-size: 12px;
+}
+
+
+.server-message ul {
+    margin: 0;
+
+    padding-right: 17px;
 }
 
 
@@ -695,7 +870,6 @@
 
 
 .form-group label {
-
     display: block;
 
     margin-bottom: 7px;
@@ -703,7 +877,6 @@
     color: #334155;
 
     font-size: 12px;
-
     font-weight: 700;
 }
 
@@ -714,11 +887,9 @@
 
 
 .input-icon {
-
     position: absolute;
 
     right: 15px;
-
     top: 50%;
 
     transform: translateY(-50%);
@@ -728,13 +899,13 @@
     pointer-events: none;
 
     opacity: .7;
+
+    z-index: 2;
 }
 
 
 .input-wrapper input {
-
     width: 100%;
-
     height: 47px;
 
     border: 1px solid #e2e8f0;
@@ -751,7 +922,10 @@
 
     font-size: 13px;
 
-    transition: .2s ease;
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease,
+        background .2s ease;
 }
 
 
@@ -761,7 +935,6 @@
 
 
 .input-wrapper input:focus {
-
     background: white;
 
     border-color: #6366f1;
@@ -772,7 +945,6 @@
 
 
 .input-wrapper input.input-error {
-
     border-color: #ef4444;
 
     background: #fffafa;
@@ -780,11 +952,9 @@
 
 
 .password-toggle {
-
     position: absolute;
 
     left: 12px;
-
     top: 50%;
 
     transform: translateY(-50%);
@@ -800,6 +970,8 @@
     opacity: .7;
 
     font-size: 15px;
+
+    z-index: 3;
 }
 
 
@@ -808,8 +980,89 @@
 }
 
 
-.error-message {
+.password-toggle:focus-visible {
+    outline: 2px solid #6366f1;
 
+    outline-offset: 2px;
+
+    border-radius: 6px;
+}
+
+
+/* =========================
+   قوة كلمة المرور
+========================= */
+
+.password-strength {
+    display: none;
+
+    margin-top: 7px;
+}
+
+
+.password-strength.visible {
+    display: block;
+}
+
+
+.strength-bar {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 4px;
+
+    height: 4px;
+}
+
+
+.strength-bar span {
+    border-radius: 10px;
+
+    background: #e2e8f0;
+
+    transition:
+        background .2s ease;
+}
+
+
+.password-strength.weak .strength-bar span:nth-child(1) {
+    background: #ef4444;
+}
+
+
+.password-strength.medium .strength-bar span:nth-child(-n+2) {
+    background: #f59e0b;
+}
+
+
+.password-strength.good .strength-bar span:nth-child(-n+3) {
+    background: #3b82f6;
+}
+
+
+.password-strength.strong .strength-bar span {
+    background: #10b981;
+}
+
+
+.strength-text {
+    display: block;
+
+    margin-top: 5px;
+
+    color: #64748b;
+
+    font-size: 10px;
+}
+
+
+/* =========================
+   الأخطاء
+========================= */
+
+.error-message {
     display: block;
 
     min-height: 14px;
@@ -819,6 +1072,8 @@
     color: #dc2626;
 
     font-size: 10px;
+
+    line-height: 1.5;
 }
 
 
@@ -827,15 +1082,12 @@
 ========================= */
 
 .terms-row {
-
     margin: 4px 0 18px;
 }
 
 
 .terms-label {
-
     display: flex;
-
     align-items: flex-start;
 
     gap: 9px;
@@ -843,7 +1095,6 @@
     color: #64748b;
 
     font-size: 11px;
-
     line-height: 1.8;
 
     cursor: pointer;
@@ -851,7 +1102,6 @@
 
 
 .terms-label input {
-
     position: absolute;
 
     opacity: 0;
@@ -861,7 +1111,6 @@
 
 
 .custom-checkbox {
-
     width: 18px;
     height: 18px;
 
@@ -882,7 +1131,6 @@
 
 
 .terms-label input:checked + .custom-checkbox {
-
     background: #6366f1;
 
     border-color: #6366f1;
@@ -890,7 +1138,6 @@
 
 
 .terms-label input:checked + .custom-checkbox::after {
-
     content: "✓";
 
     position: absolute;
@@ -902,13 +1149,11 @@
     font-weight: bold;
 
     left: 3px;
-
     top: -1px;
 }
 
 
 .terms-label a {
-
     color: #4f46e5;
 
     text-decoration: none;
@@ -923,13 +1168,11 @@
 
 
 /* =========================
-   الزر
+   زر التسجيل
 ========================= */
 
 .register-button {
-
     width: 100%;
-
     height: 50px;
 
     border: none;
@@ -946,7 +1189,6 @@
     color: white;
 
     font-size: 13px;
-
     font-weight: 700;
 
     cursor: pointer;
@@ -961,7 +1203,6 @@
 
 
 .register-button:hover {
-
     transform: translateY(-1px);
 
     box-shadow:
@@ -974,8 +1215,14 @@
 }
 
 
-.register-button.loading {
+.register-button:focus-visible {
+    outline: 3px solid rgba(99,102,241,.25);
 
+    outline-offset: 3px;
+}
+
+
+.register-button.loading {
     pointer-events: none;
 
     opacity: .8;
@@ -983,7 +1230,6 @@
 
 
 .button-loader {
-
     display: none;
 
     width: 18px;
@@ -1002,7 +1248,8 @@
     left: 50%;
     top: 50%;
 
-    transform: translate(-50%, -50%);
+    transform:
+        translate(-50%, -50%);
 }
 
 
@@ -1023,15 +1270,15 @@
             translate(-50%, -50%)
             rotate(360deg);
     }
+
 }
 
 
 /* =========================
-   الرسالة
+   رسالة النموذج
 ========================= */
 
 .form-message {
-
     display: none;
 
     margin-top: 12px;
@@ -1047,7 +1294,6 @@
 
 
 .form-message.success {
-
     display: block;
 
     background: #ecfdf5;
@@ -1059,7 +1305,6 @@
 
 
 .form-message.error {
-
     display: block;
 
     background: #fef2f2;
@@ -1071,11 +1316,108 @@
 
 
 /* =========================
+   Google
+========================= */
+
+.google-divider {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    margin: 18px 0 14px;
+
+    color: #94a3b8;
+
+    font-size: 11px;
+}
+
+
+.google-divider::before,
+.google-divider::after {
+    content: "";
+
+    flex: 1;
+
+    height: 1px;
+
+    background: #e2e8f0;
+}
+
+
+.google-divider span {
+    flex-shrink: 0;
+}
+
+
+.google-button {
+    width: 100%;
+    min-height: 50px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    border: 1px solid #dbe2ea;
+
+    border-radius: 12px;
+
+    background: #ffffff;
+
+    color: #1f2937;
+
+    text-decoration: none;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease,
+        transform .2s ease;
+}
+
+
+.google-button:hover {
+    background: #f8fafc;
+
+    border-color: #cbd5e1;
+
+    box-shadow:
+        0 6px 18px rgba(15,23,42,.07);
+
+    transform: translateY(-1px);
+}
+
+
+.google-button:active {
+    transform: translateY(0);
+}
+
+
+.google-button:focus-visible {
+    outline: 3px solid rgba(66,133,244,.18);
+
+    outline-offset: 3px;
+}
+
+
+.google-icon {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* =========================
    تسجيل الدخول
 ========================= */
 
 .login-link {
-
     margin-top: 21px;
 
     padding-top: 19px;
@@ -1083,7 +1425,6 @@
     border-top: 1px solid #eef2f7;
 
     display: flex;
-
     justify-content: center;
 
     gap: 5px;
@@ -1095,7 +1436,6 @@
 
 
 .login-link a {
-
     color: #4f46e5;
 
     text-decoration: none;
@@ -1116,7 +1456,6 @@
 @media (max-width: 850px) {
 
     .register-wrapper {
-
         max-width: 560px;
 
         grid-template-columns: 1fr;
@@ -1134,12 +1473,10 @@
 
 
     .mobile-logo {
-
         width: 48px;
         height: 48px;
 
         display: flex;
-
         align-items: center;
         justify-content: center;
 
@@ -1151,13 +1488,13 @@
 
         font-size: 22px;
     }
+
 }
 
 
 @media (max-width: 500px) {
 
     .register-page {
-
         min-height: calc(100vh - 65px);
 
         padding: 15px 10px;
@@ -1165,7 +1502,6 @@
 
 
     .register-wrapper {
-
         border-radius: 20px;
 
         min-height: auto;
@@ -1173,7 +1509,6 @@
 
 
     .register-card {
-
         padding: 28px 18px;
     }
 
@@ -1184,11 +1519,11 @@
 
 
     .login-link {
-
         flex-direction: column;
 
         align-items: center;
     }
+
 }
 
 </style>
@@ -1198,21 +1533,36 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    const form = document.getElementById('registerForm');
+    const form =
+        document.getElementById('registerForm');
 
-    const name = document.getElementById('name');
-    const email = document.getElementById('email');
-    const phone = document.getElementById('phone');
+    const name =
+        document.getElementById('name');
 
-    const password = document.getElementById('password');
+    const email =
+        document.getElementById('email');
+
+    const phone =
+        document.getElementById('phone');
+
+    const password =
+        document.getElementById('password');
+
     const passwordConfirmation =
         document.getElementById('password_confirmation');
 
-    const terms = document.getElementById('terms');
+    const terms =
+        document.getElementById('terms');
 
-    const nameError = document.getElementById('nameError');
-    const emailError = document.getElementById('emailError');
-    const phoneError = document.getElementById('phoneError');
+
+    const nameError =
+        document.getElementById('nameError');
+
+    const emailError =
+        document.getElementById('emailError');
+
+    const phoneError =
+        document.getElementById('phoneError');
 
     const passwordError =
         document.getElementById('passwordError');
@@ -1223,65 +1573,189 @@ document.addEventListener('DOMContentLoaded', function () {
     const termsError =
         document.getElementById('termsError');
 
+
     const passwordToggle =
         document.getElementById('passwordToggle');
 
     const confirmPasswordToggle =
         document.getElementById('confirmPasswordToggle');
 
+
+    const passwordStrength =
+        document.getElementById('passwordStrength');
+
+    const strengthText =
+        document.getElementById('strengthText');
+
+
     const registerButton =
         document.getElementById('registerButton');
+
 
     const formMessage =
         document.getElementById('formMessage');
 
 
     /* =========================
-       إظهار كلمة المرور
+       إظهار / إخفاء كلمة المرور
     ========================= */
 
-    passwordToggle.addEventListener('click', function () {
+    function setupPasswordToggle(input, button) {
 
-        if (password.type === 'password') {
+        button.addEventListener(
+            'click',
+            function () {
 
-            password.type = 'text';
+                const isPassword =
+                    input.type === 'password';
 
-            passwordToggle.textContent = '🙈';
+                input.type =
+                    isPassword
+                        ? 'text'
+                        : 'password';
 
-        } else {
+                button.textContent =
+                    isPassword
+                        ? '🙈'
+                        : '👁️';
 
-            password.type = 'password';
+                button.setAttribute(
+                    'aria-label',
+                    isPassword
+                        ? 'إخفاء كلمة المرور'
+                        : 'إظهار كلمة المرور'
+                );
 
-            passwordToggle.textContent = '👁️';
-        }
+                button.setAttribute(
+                    'aria-pressed',
+                    isPassword
+                        ? 'true'
+                        : 'false'
+                );
 
-    });
+            }
+        );
+
+    }
+
+
+    setupPasswordToggle(
+        password,
+        passwordToggle
+    );
+
+
+    setupPasswordToggle(
+        passwordConfirmation,
+        confirmPasswordToggle
+    );
 
 
     /* =========================
-       إظهار تأكيد كلمة المرور
+       قوة كلمة المرور
     ========================= */
 
-    confirmPasswordToggle.addEventListener(
-        'click',
-        function () {
+    function updatePasswordStrength() {
 
-            if (
-                passwordConfirmation.type === 'password'
-            ) {
+        const value =
+            password.value;
 
-                passwordConfirmation.type = 'text';
+        if (!value) {
 
-                confirmPasswordToggle.textContent = '🙈';
+            passwordStrength.className =
+                'password-strength';
 
-            } else {
+            strengthText.textContent = '';
 
-                passwordConfirmation.type = 'password';
+            return;
+        }
 
-                confirmPasswordToggle.textContent = '👁️';
-            }
+
+        passwordStrength.classList.add(
+            'visible'
+        );
+
+
+        let score = 0;
+
+
+        if (value.length >= 12) {
+            score++;
+        }
+
+
+        if (/[a-z]/.test(value)) {
+            score++;
+        }
+
+
+        if (/[A-Z]/.test(value)) {
+            score++;
+        }
+
+
+        if (/[0-9]/.test(value)) {
+            score++;
+        }
+
+
+        if (/[^A-Za-z0-9]/.test(value)) {
+            score++;
+        }
+
+
+        passwordStrength.classList.remove(
+            'weak',
+            'medium',
+            'good',
+            'strong'
+        );
+
+
+        if (score <= 2) {
+
+            passwordStrength.classList.add(
+                'weak'
+            );
+
+            strengthText.textContent =
+                'كلمة المرور ضعيفة';
+
+        } else if (score === 3) {
+
+            passwordStrength.classList.add(
+                'medium'
+            );
+
+            strengthText.textContent =
+                'كلمة المرور متوسطة';
+
+        } else if (score === 4) {
+
+            passwordStrength.classList.add(
+                'good'
+            );
+
+            strengthText.textContent =
+                'كلمة المرور جيدة';
+
+        } else {
+
+            passwordStrength.classList.add(
+                'strong'
+            );
+
+            strengthText.textContent =
+                'كلمة المرور قوية';
 
         }
+
+    }
+
+
+    password.addEventListener(
+        'input',
+        updatePasswordStrength
     );
 
 
@@ -1289,254 +1763,344 @@ document.addEventListener('DOMContentLoaded', function () {
        إزالة الأخطاء أثناء الكتابة
     ========================= */
 
-    name.addEventListener('input', function () {
-        nameError.textContent = '';
-        name.classList.remove('input-error');
-    });
+    function clearError(input, errorElement) {
+
+        input.addEventListener(
+            'input',
+            function () {
+
+                errorElement.textContent = '';
+
+                input.classList.remove(
+                    'input-error'
+                );
+
+            }
+        );
+
+    }
 
 
-    email.addEventListener('input', function () {
-        emailError.textContent = '';
-        email.classList.remove('input-error');
-    });
+    clearError(name, nameError);
+    clearError(email, emailError);
+    clearError(phone, phoneError);
+    clearError(password, passwordError);
 
-
-    phone.addEventListener('input', function () {
-        phoneError.textContent = '';
-        phone.classList.remove('input-error');
-    });
-
-
-    password.addEventListener('input', function () {
-        passwordError.textContent = '';
-        password.classList.remove('input-error');
-    });
-
-
-    passwordConfirmation.addEventListener(
-        'input',
-        function () {
-
-            confirmPasswordError.textContent = '';
-
-            passwordConfirmation.classList.remove(
-                'input-error'
-            );
-        }
+    clearError(
+        passwordConfirmation,
+        confirmPasswordError
     );
 
 
-    terms.addEventListener('change', function () {
-        termsError.textContent = '';
-    });
+    terms.addEventListener(
+        'change',
+        function () {
+
+            termsError.textContent = '';
+
+        }
+    );
 
 
     /* =========================
        إنشاء الحساب
     ========================= */
 
-    form.addEventListener('submit', function (event) {
+    form.addEventListener(
+        'submit',
+        function (event) {
 
-        event.preventDefault();
+            event.preventDefault();
 
 
-        /* تنظيف الأخطاء */
+            /* تنظيف أخطاء JavaScript */
 
-        nameError.textContent = '';
-        emailError.textContent = '';
-        phoneError.textContent = '';
+            nameError.textContent = '';
+            emailError.textContent = '';
+            phoneError.textContent = '';
+            passwordError.textContent = '';
+            confirmPasswordError.textContent = '';
+            termsError.textContent = '';
 
-        passwordError.textContent = '';
-        confirmPasswordError.textContent = '';
-        termsError.textContent = '';
-
-        formMessage.className = 'form-message';
-        formMessage.textContent = '';
-
-
-        name.classList.remove('input-error');
-        email.classList.remove('input-error');
-        phone.classList.remove('input-error');
-        password.classList.remove('input-error');
-        passwordConfirmation.classList.remove(
-            'input-error'
-        );
-
-
-        let valid = true;
-
-
-        /* الاسم */
-
-        if (name.value.trim() === '') {
-
-            nameError.textContent =
-                'يرجى إدخال الاسم الكامل';
-
-            name.classList.add('input-error');
-
-            valid = false;
-
-        } else if (name.value.trim().length < 3) {
-
-            nameError.textContent =
-                'الاسم يجب أن يكون 3 أحرف على الأقل';
-
-            name.classList.add('input-error');
-
-            valid = false;
-        }
-
-
-        /* البريد */
-
-        if (email.value.trim() === '') {
-
-            emailError.textContent =
-                'يرجى إدخال البريد الإلكتروني';
-
-            email.classList.add('input-error');
-
-            valid = false;
-
-        } else {
-
-            const emailPattern =
-                /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-            if (
-                !emailPattern.test(
-                    email.value.trim()
-                )
-            ) {
-
-                emailError.textContent =
-                    'يرجى إدخال بريد إلكتروني صحيح';
-
-                email.classList.add('input-error');
-
-                valid = false;
-            }
-        }
-
-
-        /* الهاتف */
-
-        if (phone.value.trim() === '') {
-
-            phoneError.textContent =
-                'يرجى إدخال رقم الهاتف';
-
-            phone.classList.add('input-error');
-
-            valid = false;
-
-        } else {
-
-            const phoneClean =
-                phone.value.replace(/\s|-/g, '');
-
-            const phonePattern =
-                /^(07\d{9}|009647\d{9}|\+9647\d{9})$/;
-
-            if (!phonePattern.test(phoneClean)) {
-
-                phoneError.textContent =
-                    'يرجى إدخال رقم عراقي صحيح';
-
-                phone.classList.add('input-error');
-
-                valid = false;
-            }
-        }
-
-
-        /* كلمة المرور */
-
-        if (password.value === '') {
-
-            passwordError.textContent =
-                'يرجى إدخال كلمة المرور';
-
-            password.classList.add('input-error');
-
-            valid = false;
-
-        } else if (password.value.length < 6) {
-
-            passwordError.textContent =
-                'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
-
-            password.classList.add('input-error');
-
-            valid = false;
-        }
-
-
-        /* تأكيد كلمة المرور */
-
-        if (passwordConfirmation.value === '') {
-
-            confirmPasswordError.textContent =
-                'يرجى تأكيد كلمة المرور';
-
-            passwordConfirmation.classList.add(
-                'input-error'
-            );
-
-            valid = false;
-
-        } else if (
-            passwordConfirmation.value !== password.value
-        ) {
-
-            confirmPasswordError.textContent =
-                'كلمتا المرور غير متطابقتين';
-
-            passwordConfirmation.classList.add(
-                'input-error'
-            );
-
-            valid = false;
-        }
-
-
-        /* الشروط */
-
-        if (!terms.checked) {
-
-            termsError.textContent =
-                'يجب الموافقة على الشروط والأحكام';
-
-            valid = false;
-        }
-
-
-        /* إذا البيانات غير صحيحة */
-
-        if (!valid) {
-            return;
-        }
-
-
-        /* محاكاة إنشاء الحساب */
-
-        registerButton.classList.add('loading');
-
-
-        setTimeout(function () {
-
-            registerButton.classList.remove('loading');
 
             formMessage.className =
-                'form-message success';
+                'form-message';
 
-            formMessage.textContent =
-                'تم التحقق من البيانات تجريبيا بنجاح ويمكننا الآن ربط الحساب بقاعدة البيانات';
+            formMessage.textContent = '';
 
-        }, 1000);
 
-    });
+            name.classList.remove(
+                'input-error'
+            );
+
+            email.classList.remove(
+                'input-error'
+            );
+
+            phone.classList.remove(
+                'input-error'
+            );
+
+            password.classList.remove(
+                'input-error'
+            );
+
+            passwordConfirmation.classList.remove(
+                'input-error'
+            );
+
+
+            let valid = true;
+
+
+            /* =========================
+               الاسم
+            ========================= */
+
+            const nameValue =
+                name.value.trim();
+
+
+            if (!nameValue) {
+
+                nameError.textContent =
+                    'يرجى إدخال الاسم الكامل';
+
+                name.classList.add(
+                    'input-error'
+                );
+
+                valid = false;
+
+            } else if (nameValue.length < 3) {
+
+                nameError.textContent =
+                    'الاسم يجب أن يكون 3 أحرف على الأقل';
+
+                name.classList.add(
+                    'input-error'
+                );
+
+                valid = false;
+
+            }
+
+
+            /* =========================
+               البريد
+            ========================= */
+
+            const emailValue =
+                email.value.trim();
+
+
+            if (!emailValue) {
+
+                emailError.textContent =
+                    'يرجى إدخال البريد الإلكتروني';
+
+                email.classList.add(
+                    'input-error'
+                );
+
+                valid = false;
+
+            } else {
+
+                const emailPattern =
+                    /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+
+                if (
+                    !emailPattern.test(
+                        emailValue
+                    )
+                ) {
+
+                    emailError.textContent =
+                        'يرجى إدخال بريد إلكتروني صحيح';
+
+                    email.classList.add(
+                        'input-error'
+                    );
+
+                    valid = false;
+
+                }
+
+            }
+
+
+            /* =========================
+               الهاتف
+            ========================= */
+
+            const phoneClean =
+                phone.value
+                    .trim()
+                    .replace(/[\s-]/g, '');
+
+
+            if (!phoneClean) {
+
+                phoneError.textContent =
+                    'يرجى إدخال رقم الهاتف';
+
+                phone.classList.add(
+                    'input-error'
+                );
+
+                valid = false;
+
+            } else {
+
+                const phonePattern =
+                    /^(07\d{9}|009647\d{9}|\+9647\d{9})$/;
+
+
+                if (
+                    !phonePattern.test(
+                        phoneClean
+                    )
+                ) {
+
+                    phoneError.textContent =
+                        'يرجى إدخال رقم عراقي صحيح';
+
+                    phone.classList.add(
+                        'input-error'
+                    );
+
+                    valid = false;
+
+                }
+
+            }
+
+
+            /* =========================
+               كلمة المرور
+            ========================= */
+
+            if (!password.value) {
+
+                passwordError.textContent =
+                    'يرجى إدخال كلمة المرور';
+
+                password.classList.add(
+                    'input-error'
+                );
+
+                valid = false;
+
+            } else if (
+                password.value.length < 12
+            ) {
+
+                passwordError.textContent =
+                    'كلمة المرور يجب أن تكون 12 حرفًا على الأقل';
+
+                password.classList.add(
+                    'input-error'
+                );
+
+                valid = false;
+
+            }
+
+
+            /* =========================
+               تأكيد كلمة المرور
+            ========================= */
+
+            if (
+                !passwordConfirmation.value
+            ) {
+
+                confirmPasswordError.textContent =
+                    'يرجى تأكيد كلمة المرور';
+
+                passwordConfirmation.classList.add(
+                    'input-error'
+                );
+
+                valid = false;
+
+            } else if (
+                passwordConfirmation.value !==
+                password.value
+            ) {
+
+                confirmPasswordError.textContent =
+                    'كلمتا المرور غير متطابقتين';
+
+                passwordConfirmation.classList.add(
+                    'input-error'
+                );
+
+                valid = false;
+
+            }
+
+
+            /* =========================
+               الشروط
+            ========================= */
+
+            if (!terms.checked) {
+
+                termsError.textContent =
+                    'يجب الموافقة على الشروط والأحكام';
+
+                valid = false;
+
+            }
+
+
+            /* =========================
+               إذا البيانات غير صحيحة
+            ========================= */
+
+            if (!valid) {
+
+                formMessage.className =
+                    'form-message error';
+
+                formMessage.textContent =
+                    'راجع البيانات المطلوبة وحاول مرة ثانية.';
+
+                return;
+
+            }
+
+
+            /* =========================
+               إرسال حقيقي إلى Laravel
+            ========================= */
+
+            registerButton.classList.add(
+                'loading'
+            );
+
+            registerButton.setAttribute(
+                'disabled',
+                'disabled'
+            );
+
+
+            /*
+             * لا نخزن كلمة المرور
+             * ولا نرسلها إلى localStorage
+             * ولا sessionStorage.
+             *
+             * Laravel يستلمها
+             * ويعمل لها Hash على السيرفر.
+             */
+
+            form.submit();
+
+        }
+    );
 
 });
 

@@ -1,4 +1,3 @@
-```blade
 @extends('admin.layout')
 
 @section('title', 'إدارة المنتجات')
@@ -6,6 +5,7 @@
 @section('page-description', 'إدارة منتجات المتجر وأسعارها ومخزونها وحالتها')
 
 @section('styles')
+
 <style>
     .products-page {
         display: flex;
@@ -59,6 +59,12 @@
         background: #2a2a2a;
     }
 
+    .add-product-btn:disabled,
+    .btn:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
     .filters {
         display: grid;
         grid-template-columns: 1.5fr 1fr 1fr auto;
@@ -76,6 +82,7 @@
         font-family: inherit;
         font-size: 13px;
         outline: none;
+        box-sizing: border-box;
     }
 
     .filter-input:focus,
@@ -300,6 +307,11 @@
         transform: translateX(21px);
     }
 
+    .switch input:disabled + .slider {
+        cursor: not-allowed;
+        opacity: .6;
+    }
+
     .empty-message {
         display: none;
         text-align: center;
@@ -322,8 +334,6 @@
     .empty-description {
         font-size: 13px;
     }
-
-    /* Modal */
 
     .modal-overlay {
         position: fixed;
@@ -426,9 +436,27 @@
         box-shadow: 0 0 0 3px rgba(0,0,0,.05);
     }
 
+    .form-input.is-invalid,
+    .form-select.is-invalid,
+    .form-textarea.is-invalid {
+        border-color: #c62828;
+        box-shadow: 0 0 0 3px rgba(198,40,40,.05);
+    }
+
     .form-textarea {
         min-height: 100px;
         resize: vertical;
+    }
+
+    .field-error {
+        display: none;
+        color: #c62828;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .field-error.show {
+        display: block;
     }
 
     .image-upload {
@@ -476,6 +504,31 @@
         object-fit: cover;
         border-radius: 10px;
         border: 1px solid #eee;
+    }
+
+    .current-image {
+        display: none;
+        margin-bottom: 12px;
+    }
+
+    .current-image-label {
+        font-size: 11px;
+        color: #777;
+        margin-bottom: 7px;
+    }
+
+    .current-image img {
+        width: 130px;
+        height: 130px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #eee;
+    }
+
+    .image-note {
+        font-size: 11px;
+        color: #999;
+        margin-top: 6px;
     }
 
     .checkbox-row {
@@ -555,7 +608,6 @@
     }
 
     @media (max-width: 700px) {
-
         .admin-card {
             padding: 18px;
         }
@@ -605,6 +657,7 @@
         }
     }
 </style>
+
 @endsection
 
 
@@ -617,7 +670,9 @@
         <div class="card-header">
 
             <div>
-                <h2 class="card-title">منتجات المتجر</h2>
+                <h2 class="card-title">
+                    منتجات المتجر
+                </h2>
 
                 <p class="card-description">
                     أضف المنتجات وعدل معلوماتها وأسعارها وحالتها
@@ -648,22 +703,32 @@
                 id="categoryFilter"
                 class="filter-select"
             >
-                <option value="">كل الأقسام</option>
-                <option value="ملابس">ملابس</option>
-                <option value="إلكترونيات">إلكترونيات</option>
-                <option value="إكسسوارات">إكسسوارات</option>
-                <option value="المنزل">المنزل</option>
-                <option value="ألعاب">ألعاب</option>
-                <option value="رياضة">رياضة</option>
+                <option value="">
+                    كل الأقسام
+                </option>
+
+                @foreach($categories as $category)
+                    <option value="{{ $category->id }}">
+                        {{ $category->name }}
+                    </option>
+                @endforeach
             </select>
 
             <select
                 id="statusFilter"
                 class="filter-select"
             >
-                <option value="">كل الحالات</option>
-                <option value="active">نشط</option>
-                <option value="hidden">مخفي</option>
+                <option value="">
+                    كل الحالات
+                </option>
+
+                <option value="active">
+                    نشط
+                </option>
+
+                <option value="hidden">
+                    مخفي
+                </option>
             </select>
 
             <button
@@ -679,10 +744,13 @@
 
         <div class="products-table-wrapper">
 
-            <table class="products-table">
+            <table
+                class="products-table"
+                id="productsTable"
+                @if($products->isEmpty()) style="display:none" @endif
+            >
 
                 <thead>
-
                     <tr>
                         <th>المنتج</th>
                         <th>القسم</th>
@@ -693,896 +761,195 @@
                         <th>الظهور</th>
                         <th>الإجراءات</th>
                     </tr>
-
                 </thead>
 
 
                 <tbody id="productsTableBody">
 
-                    <tr
-                        data-id="1"
-                        data-name="سماعات لاسلكية"
-                        data-category="إلكترونيات"
-                        data-status="active"
-                    >
+                    @foreach($products as $product)
 
-                        <td>
+                        <tr
+                            data-id="{{ $product->id }}"
+                            data-name="{{ $product->name }}"
+                            data-sku="{{ $product->sku ?? '' }}"
+                            data-category-id="{{ $product->category_id }}"
+                            data-status="{{ $product->is_visible ? 'active' : 'hidden' }}"
+                            data-update-url="{{ route('admin.products.update', $product) }}"
+                            data-delete-url="{{ route('admin.products.destroy', $product) }}"
+                            data-toggle-url="{{ route('admin.products.toggle', $product) }}"
+                        >
 
-                            <div class="product-info">
+                            <td>
 
-                                <div class="product-image">
-                                    🎧
-                                </div>
+                                <div class="product-info">
 
-                                <div>
-                                    <div class="product-name">
-                                        سماعات لاسلكية
+                                    <div class="product-image">
+
+                                        @if($product->image_path)
+
+                                            <img
+                                                src="{{ asset('storage/' . ltrim($product->image_path, '/')) }}"
+                                                alt="{{ $product->name }}"
+                                                loading="lazy"
+                                            >
+
+                                        @else
+
+                                            {{ $product->icon ?: '📦' }}
+
+                                        @endif
+
                                     </div>
 
-                                    <div class="product-sku">
-                                        SKU: ELEC-001
-                                    </div>
-                                </div>
 
-                            </div>
+                                    <div>
 
-                        </td>
+                                        <div class="product-name">
+                                            {{ $product->name }}
+                                        </div>
 
-                        <td>إلكترونيات</td>
+                                        <div class="product-sku">
+                                            SKU: {{ $product->sku ?: '—' }}
+                                        </div>
 
-                        <td>
-                            <div class="price-current">
-                                35,000 د.ع
-                            </div>
-                            <div class="price-old">
-                                44,000 د.ع
-                            </div>
-                        </td>
-
-                        <td>
-                            <span class="stock-number stock-good">
-                                24
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                ● نشط
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="featured-badge">
-                                مميز
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                    checked
-                                >
-
-                                <span class="slider"></span>
-
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="1"
-                                    data-name="سماعات لاسلكية"
-                                    data-description="سماعات لاسلكية بجودة صوت عالية"
-                                    data-category="إلكترونيات"
-                                    data-price="35000"
-                                    data-old-price="44000"
-                                    data-stock="24"
-                                    data-sku="ELEC-001"
-                                    data-icon="🎧"
-                                    data-featured="true"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="1"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr
-                        data-id="2"
-                        data-name="حذاء رياضي"
-                        data-category="ملابس"
-                        data-status="active"
-                    >
-
-                        <td>
-
-                            <div class="product-info">
-
-                                <div class="product-image">
-                                    👟
-                                </div>
-
-                                <div>
-                                    <div class="product-name">
-                                        حذاء رياضي
                                     </div>
 
-                                    <div class="product-sku">
-                                        SKU: CLO-001
-                                    </div>
                                 </div>
 
-                            </div>
-
-                        </td>
-
-                        <td>ملابس</td>
-
-                        <td>
-                            <div class="price-current">
-                                45,000 د.ع
-                            </div>
-                            <div class="price-old">
-                                53,000 د.ع
-                            </div>
-                        </td>
-
-                        <td>
-                            <span class="stock-number stock-good">
-                                18
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                ● نشط
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="featured-badge">
-                                مميز
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                    checked
-                                >
-
-                                <span class="slider"></span>
-
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="2"
-                                    data-name="حذاء رياضي"
-                                    data-description="حذاء رياضي عملي ومريح"
-                                    data-category="ملابس"
-                                    data-price="45000"
-                                    data-old-price="53000"
-                                    data-stock="18"
-                                    data-sku="CLO-001"
-                                    data-icon="👟"
-                                    data-featured="true"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="2"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
+                            </td>
 
 
-                    <tr
-                        data-id="3"
-                        data-name="ساعة ذكية"
-                        data-category="إكسسوارات"
-                        data-status="active"
-                    >
+                            <td>
+                                {{ $product->category?->name ?? '—' }}
+                            </td>
 
-                        <td>
 
-                            <div class="product-info">
+                            <td>
 
-                                <div class="product-image">
-                                    ⌚
+                                <div class="price-current">
+                                    {{ number_format($product->price) }} د.ع
                                 </div>
 
-                                <div>
-                                    <div class="product-name">
-                                        ساعة ذكية
+                                @if($product->old_price !== null)
+
+                                    <div class="price-old">
+                                        {{ number_format($product->old_price) }} د.ع
                                     </div>
 
-                                    <div class="product-sku">
-                                        SKU: ACC-001
-                                    </div>
+                                @endif
+
+                            </td>
+
+
+                            <td>
+
+                                <span
+                                    class="stock-number
+                                    @if($product->stock === 0)
+                                        stock-out
+                                    @elseif($product->stock <= 7)
+                                        stock-low
+                                    @else
+                                        stock-good
+                                    @endif"
+                                >
+                                    {{ $product->stock }}
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                <span
+                                    class="status-badge
+                                    {{ $product->is_visible ? 'status-active' : 'status-hidden' }}"
+                                >
+                                    {{ $product->is_visible ? '● نشط' : '● مخفي' }}
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                @if($product->is_featured)
+
+                                    <span class="featured-badge">
+                                        مميز
+                                    </span>
+
+                                @else
+
+                                    <span class="not-featured">
+                                        —
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+
+                            <td>
+
+                                <label class="switch">
+
+                                    <input
+                                        type="checkbox"
+                                        class="visibility-toggle"
+                                        {{ $product->is_visible ? 'checked' : '' }}
+                                    >
+
+                                    <span class="slider"></span>
+
+                                </label>
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="actions">
+
+                                    <button
+                                        type="button"
+                                        class="action-btn edit-btn"
+                                        title="تعديل"
+
+                                        data-name="{{ $product->name }}"
+                                        data-description="{{ $product->description ?? '' }}"
+                                        data-category-id="{{ $product->category_id }}"
+                                        data-price="{{ $product->price }}"
+                                        data-old-price="{{ $product->old_price ?? '' }}"
+                                        data-stock="{{ $product->stock }}"
+                                        data-sku="{{ $product->sku ?? '' }}"
+                                        data-icon="{{ $product->icon ?? '' }}"
+                                        data-featured="{{ $product->is_featured ? 'true' : 'false' }}"
+                                        data-visible="{{ $product->is_visible ? 'true' : 'false' }}"
+
+                                        @if($product->image_path)
+                                            data-image-url="{{ asset('storage/' . ltrim($product->image_path, '/')) }}"
+                                        @endif
+                                    >
+                                        ✏️
+                                    </button>
+
+
+                                    <button
+                                        type="button"
+                                        class="action-btn delete delete-btn"
+                                        title="حذف"
+                                    >
+                                        🗑️
+                                    </button>
+
                                 </div>
 
-                            </div>
+                            </td>
 
-                        </td>
+                        </tr>
 
-                        <td>إكسسوارات</td>
-
-                        <td>
-                            <div class="price-current">
-                                75,000 د.ع
-                            </div>
-                            <div class="price-old">
-                                100,000 د.ع
-                            </div>
-                        </td>
-
-                        <td>
-                            <span class="stock-number stock-low">
-                                7
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                ● نشط
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="featured-badge">
-                                مميز
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                    checked
-                                >
-
-                                <span class="slider"></span>
-
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="3"
-                                    data-name="ساعة ذكية"
-                                    data-description="ساعة ذكية متعددة الاستخدامات"
-                                    data-category="إكسسوارات"
-                                    data-price="75000"
-                                    data-old-price="100000"
-                                    data-stock="7"
-                                    data-sku="ACC-001"
-                                    data-icon="⌚"
-                                    data-featured="true"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="3"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr
-                        data-id="4"
-                        data-name="حقيبة عملية"
-                        data-category="إكسسوارات"
-                        data-status="active"
-                    >
-
-                        <td>
-
-                            <div class="product-info">
-
-                                <div class="product-image">
-                                    🎒
-                                </div>
-
-                                <div>
-                                    <div class="product-name">
-                                        حقيبة عملية
-                                    </div>
-
-                                    <div class="product-sku">
-                                        SKU: ACC-002
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>إكسسوارات</td>
-
-                        <td>
-                            <div class="price-current">
-                                28,000 د.ع
-                            </div>
-                        </td>
-
-                        <td>
-                            <span class="stock-number stock-low">
-                                5
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                ● نشط
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="not-featured">
-                                —
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                    checked
-                                >
-
-                                <span class="slider"></span>
-
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="4"
-                                    data-name="حقيبة عملية"
-                                    data-description="حقيبة عملية للاستخدام اليومي"
-                                    data-category="إكسسوارات"
-                                    data-price="28000"
-                                    data-old-price=""
-                                    data-stock="5"
-                                    data-sku="ACC-002"
-                                    data-icon="🎒"
-                                    data-featured="false"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="4"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr
-                        data-id="5"
-                        data-name="حامل هاتف مكتبي"
-                        data-category="إلكترونيات"
-                        data-status="hidden"
-                    >
-
-                        <td>
-
-                            <div class="product-info">
-
-                                <div class="product-image">
-                                    📱
-                                </div>
-
-                                <div>
-                                    <div class="product-name">
-                                        حامل هاتف مكتبي
-                                    </div>
-
-                                    <div class="product-sku">
-                                        SKU: ELEC-002
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>إلكترونيات</td>
-
-                        <td>
-                            <div class="price-current">
-                                18,000 د.ع
-                            </div>
-                            <div class="price-old">
-                                20,000 د.ع
-                            </div>
-                        </td>
-
-                        <td>
-                            <span class="stock-number stock-good">
-                                32
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-hidden">
-                                ● مخفي
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="not-featured">
-                                —
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                >
-
-                                <span class="slider"></span>
-
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="5"
-                                    data-name="حامل هاتف مكتبي"
-                                    data-description="حامل هاتف مناسب للمكتب"
-                                    data-category="إلكترونيات"
-                                    data-price="18000"
-                                    data-old-price="20000"
-                                    data-stock="32"
-                                    data-sku="ELEC-002"
-                                    data-icon="📱"
-                                    data-featured="false"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="5"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr
-                        data-id="6"
-                        data-name="منتج منزلي عملي"
-                        data-category="المنزل"
-                        data-status="active"
-                    >
-
-                        <td>
-
-                            <div class="product-info">
-
-                                <div class="product-image">
-                                    🧴
-                                </div>
-
-                                <div>
-                                    <div class="product-name">
-                                        منتج منزلي عملي
-                                    </div>
-
-                                    <div class="product-sku">
-                                        SKU: HOME-001
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>المنزل</td>
-
-                        <td>
-                            <div class="price-current">
-                                22,000 د.ع
-                            </div>
-                        </td>
-
-                        <td>
-                            <span class="stock-number stock-good">
-                                14
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                ● نشط
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="not-featured">
-                                —
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                    checked
-                                >
-
-                                <span class="slider"></span>
-
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="6"
-                                    data-name="منتج منزلي عملي"
-                                    data-description="منتج عملي للاستخدام المنزلي"
-                                    data-category="المنزل"
-                                    data-price="22000"
-                                    data-old-price=""
-                                    data-stock="14"
-                                    data-sku="HOME-001"
-                                    data-icon="🧴"
-                                    data-featured="false"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="6"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr
-                        data-id="7"
-                        data-name="شاشة مكتبية"
-                        data-category="إلكترونيات"
-                        data-status="active"
-                    >
-
-                        <td>
-
-                            <div class="product-info">
-
-                                <div class="product-image">
-                                    🖥️
-                                </div>
-
-                                <div>
-                                    <div class="product-name">
-                                        شاشة مكتبية
-                                    </div>
-
-                                    <div class="product-sku">
-                                        SKU: ELEC-003
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>إلكترونيات</td>
-
-                        <td>
-                            <div class="price-current">
-                                180,000 د.ع
-                            </div>
-                            <div class="price-old">
-                                220,000 د.ع
-                            </div>
-                        </td>
-
-                        <td>
-                            <span class="stock-number stock-good">
-                                11
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                ● نشط
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="not-featured">
-                                —
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                    checked
-                                >
-
-                                <span class="slider"></span>
-
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="7"
-                                    data-name="شاشة مكتبية"
-                                    data-description="شاشة مكتبية مناسبة للعمل والدراسة"
-                                    data-category="إلكترونيات"
-                                    data-price="180000"
-                                    data-old-price="220000"
-                                    data-stock="11"
-                                    data-sku="ELEC-003"
-                                    data-icon="🖥️"
-                                    data-featured="false"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="7"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr
-                        data-id="8"
-                        data-name="تيشيرت عصري"
-                        data-category="ملابس"
-                        data-status="active"
-                    >
-
-                        <td>
-
-                            <div class="product-info">
-
-                                <div class="product-image">
-                                    👕
-                                </div>
-
-                                <div>
-                                    <div class="product-name">
-                                        تيشيرت عصري
-                                    </div>
-
-                                    <div class="product-sku">
-                                        SKU: CLO-002
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>ملابس</td>
-
-                        <td>
-                            <div class="price-current">
-                                25,000 د.ع
-                            </div>
-                        </td>
-
-                        <td>
-                            <span class="stock-number stock-good">
-                                21
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                ● نشط
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="not-featured">
-                                —
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                    checked
-                                >
-
-                                <span class="slider"></span>
-
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="8"
-                                    data-name="تيشيرت عصري"
-                                    data-description="تيشيرت عصري ومريح"
-                                    data-category="ملابس"
-                                    data-price="25000"
-                                    data-old-price=""
-                                    data-stock="21"
-                                    data-sku="CLO-002"
-                                    data-icon="👕"
-                                    data-featured="false"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="8"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
+                    @endforeach
 
                 </tbody>
 
@@ -1592,18 +959,29 @@
             <div
                 class="empty-message"
                 id="emptyMessage"
+                @if($products->isEmpty()) style="display:block" @endif
             >
 
                 <div class="empty-icon">
                     📦
                 </div>
 
-                <div class="empty-title">
-                    لا توجد منتجات
+                <div
+                    class="empty-title"
+                    id="emptyTitle"
+                >
+                    {{ $products->isEmpty()
+                        ? 'لا توجد منتجات'
+                        : 'ماكو منتجات مطابقة' }}
                 </div>
 
-                <div class="empty-description">
-                    أضف أول منتج للمتجر حتى يبدأ بالظهور هنا
+                <div
+                    class="empty-description"
+                    id="emptyDescription"
+                >
+                    {{ $products->isEmpty()
+                        ? 'أضف أول منتج للمتجر حتى يبدأ بالظهور هنا'
+                        : 'غيّر البحث أو الفلاتر حتى تظهر المنتجات' }}
                 </div>
 
             </div>
@@ -1614,8 +992,6 @@
 
 </div>
 
-
-<!-- Product Modal -->
 
 <div
     class="modal-overlay"
@@ -1652,7 +1028,13 @@
         </div>
 
 
-        <form id="productForm">
+        <form
+            id="productForm"
+            enctype="multipart/form-data"
+            novalidate
+        >
+
+            @csrf
 
             <input
                 type="hidden"
@@ -1665,7 +1047,10 @@
 
                 <div class="form-group full">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="productName"
+                    >
                         اسم المنتج
                     </label>
 
@@ -1674,15 +1059,25 @@
                         id="productName"
                         class="form-input"
                         placeholder="مثال: سماعات لاسلكية"
+                        minlength="2"
+                        maxlength="255"
                         required
                     >
+
+                    <div
+                        class="field-error"
+                        id="error-productName"
+                    ></div>
 
                 </div>
 
 
                 <div class="form-group full">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="productDescription"
+                    >
                         وصف المنتج
                     </label>
 
@@ -1690,14 +1085,23 @@
                         id="productDescription"
                         class="form-textarea"
                         placeholder="اكتب وصفا مختصرا للمنتج"
+                        maxlength="5000"
                     ></textarea>
+
+                    <div
+                        class="field-error"
+                        id="error-productDescription"
+                    ></div>
 
                 </div>
 
 
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="productCategory"
+                    >
                         القسم
                     </label>
 
@@ -1706,21 +1110,35 @@
                         class="form-select"
                         required
                     >
-                        <option value="">اختر القسم</option>
-                        <option value="ملابس">ملابس</option>
-                        <option value="إلكترونيات">إلكترونيات</option>
-                        <option value="إكسسوارات">إكسسوارات</option>
-                        <option value="المنزل">المنزل</option>
-                        <option value="ألعاب">ألعاب</option>
-                        <option value="رياضة">رياضة</option>
+
+                        <option value="">
+                            اختر القسم
+                        </option>
+
+                        @foreach($categories as $category)
+
+                            <option value="{{ $category->id }}">
+                                {{ $category->name }}
+                            </option>
+
+                        @endforeach
+
                     </select>
+
+                    <div
+                        class="field-error"
+                        id="error-productCategory"
+                    ></div>
 
                 </div>
 
 
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="productSku"
+                    >
                         SKU
                     </label>
 
@@ -1729,14 +1147,23 @@
                         id="productSku"
                         class="form-input"
                         placeholder="مثال: ELEC-001"
+                        maxlength="100"
                     >
+
+                    <div
+                        class="field-error"
+                        id="error-productSku"
+                    ></div>
 
                 </div>
 
 
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="productPrice"
+                    >
                         السعر
                     </label>
 
@@ -1746,15 +1173,24 @@
                         class="form-input"
                         placeholder="35000"
                         min="0"
+                        step="1"
                         required
                     >
+
+                    <div
+                        class="field-error"
+                        id="error-productPrice"
+                    ></div>
 
                 </div>
 
 
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="productOldPrice"
+                    >
                         السعر القديم
                     </label>
 
@@ -1764,14 +1200,23 @@
                         class="form-input"
                         placeholder="44000"
                         min="0"
+                        step="1"
                     >
+
+                    <div
+                        class="field-error"
+                        id="error-productOldPrice"
+                    ></div>
 
                 </div>
 
 
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="productStock"
+                    >
                         الكمية في المخزون
                     </label>
 
@@ -1781,15 +1226,24 @@
                         class="form-input"
                         placeholder="20"
                         min="0"
+                        step="1"
                         required
                     >
+
+                    <div
+                        class="field-error"
+                        id="error-productStock"
+                    ></div>
 
                 </div>
 
 
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="productIcon"
+                    >
                         رمز المنتج
                     </label>
 
@@ -1798,8 +1252,13 @@
                         id="productIcon"
                         class="form-input"
                         value="📦"
-                        maxlength="4"
+                        maxlength="50"
                     >
+
+                    <div
+                        class="field-error"
+                        id="error-productIcon"
+                    ></div>
 
                 </div>
 
@@ -1810,12 +1269,32 @@
                         صورة المنتج
                     </label>
 
+
+                    <div
+                        class="current-image"
+                        id="currentImageContainer"
+                    >
+
+                        <div class="current-image-label">
+                            الصورة الحالية
+                        </div>
+
+                        <img
+                            id="currentProductImage"
+                            src=""
+                            alt="الصورة الحالية"
+                        >
+
+                    </div>
+
+
                     <label class="image-upload">
 
                         <input
                             type="file"
                             id="productImage"
-                            accept="image/*"
+                            name="image"
+                            accept="image/png,image/jpeg,image/webp"
                         >
 
                         <div class="upload-icon">
@@ -1827,10 +1306,21 @@
                         </div>
 
                         <div class="upload-hint">
-                            PNG أو JPG أو WEBP
+                            PNG أو JPG أو WEBP — الحد الأقصى 5MB
                         </div>
 
                     </label>
+
+
+                    <div
+                        class="field-error"
+                        id="error-productImage"
+                    ></div>
+
+
+                    <div class="image-note">
+                        إذا كنت تعدل المنتج وما اخترت صورة جديدة تبقى الصورة الحالية
+                    </div>
 
 
                     <div
@@ -1841,7 +1331,7 @@
                         <img
                             id="productPreviewImage"
                             src=""
-                            alt="معاينة صورة المنتج"
+                            alt="معاينة الصورة الجديدة"
                         >
 
                     </div>
@@ -1907,6 +1397,7 @@
                 <button
                     type="submit"
                     class="btn btn-primary"
+                    id="saveProductBtn"
                 >
                     حفظ المنتج
                 </button>
@@ -1929,6 +1420,7 @@
 
 
 @section('scripts')
+
 <script>
 
     const productModal =
@@ -1991,11 +1483,26 @@
     const productPreviewImage =
         document.getElementById('productPreviewImage');
 
+    const currentImageContainer =
+        document.getElementById('currentImageContainer');
+
+    const currentProductImage =
+        document.getElementById('currentProductImage');
+
+    const productsTable =
+        document.getElementById('productsTable');
+
     const productsTableBody =
         document.getElementById('productsTableBody');
 
     const emptyMessage =
         document.getElementById('emptyMessage');
+
+    const emptyTitle =
+        document.getElementById('emptyTitle');
+
+    const emptyDescription =
+        document.getElementById('emptyDescription');
 
     const searchProducts =
         document.getElementById('searchProducts');
@@ -2012,44 +1519,66 @@
     const toast =
         document.getElementById('toast');
 
-
-    // Open Add Modal
-
-    addProductBtn.addEventListener('click', function () {
-
-        productForm.reset();
-
-        editingId.value = '';
-
-        modalTitle.textContent = 'إضافة منتج';
-
-        productIcon.value = '📦';
-
-        productVisible.checked = true;
-
-        productImagePreview.style.display = 'none';
-
-        productPreviewImage.src = '';
-
-        productModal.classList.add('active');
-
-        productName.focus();
-
-    });
+    const saveProductBtn =
+        document.getElementById('saveProductBtn');
 
 
-    // Close Modal
-    // يغلق فقط بزر X أو زر إلغاء
-    // لا يغلق عند الضغط خارج النافذة أو ESC
+    const csrfToken =
+        productForm.querySelector(
+            'input[name="_token"]'
+        ).value;
+
+
+    const storeUrl =
+        @json(route('admin.products.store'));
+
+
+    let isSubmitting = false;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Modal
+    |--------------------------------------------------------------------------
+    */
+
+    addProductBtn.addEventListener(
+        'click',
+        function () {
+
+            resetProductForm();
+
+            modalTitle.textContent =
+                'إضافة منتج';
+
+            productModal.classList.add(
+                'active'
+            );
+
+            productName.focus();
+
+        }
+    );
+
 
     function closeProductModal() {
-        productModal.classList.remove('active');
+
+        if (isSubmitting) {
+            return;
+        }
+
+        productModal.classList.remove(
+            'active'
+        );
+
     }
+
 
     closeModal.addEventListener(
         'click',
         closeProductModal
     );
+
 
     cancelModal.addEventListener(
         'click',
@@ -2057,27 +1586,120 @@
     );
 
 
-    // Image Preview
+    function resetProductForm() {
+
+        productForm.reset();
+
+        editingId.value =
+            '';
+
+        productIcon.value =
+            '📦';
+
+        productVisible.checked =
+            true;
+
+        productFeatured.checked =
+            false;
+
+        productImage.value =
+            '';
+
+        currentImageContainer.style.display =
+            'none';
+
+        currentProductImage.src =
+            '';
+
+        productImagePreview.style.display =
+            'none';
+
+        productPreviewImage.src =
+            '';
+
+        clearValidationErrors();
+
+        saveProductBtn.disabled =
+            false;
+
+        saveProductBtn.textContent =
+            'حفظ المنتج';
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Image
+    |--------------------------------------------------------------------------
+    */
 
     productImage.addEventListener(
         'change',
         function () {
 
-            const file = this.files[0];
+            clearImageError();
+
+
+            const file =
+                this.files[0];
+
 
             if (!file) {
 
                 productImagePreview.style.display =
                     'none';
 
-                productPreviewImage.src = '';
+                productPreviewImage.src =
+                    '';
 
                 return;
+
+            }
+
+
+            const allowedTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/webp'
+            ];
+
+
+            if (!allowedTypes.includes(file.type)) {
+
+                showImageError(
+                    'الصورة لازم تكون JPG أو JPEG أو PNG أو WEBP'
+                );
+
+                this.value =
+                    '';
+
+                return;
+
+            }
+
+
+            const maxSize =
+                5 * 1024 * 1024;
+
+
+            if (file.size > maxSize) {
+
+                showImageError(
+                    'حجم الصورة ما يصير أكثر من 5MB'
+                );
+
+                this.value =
+                    '';
+
+                return;
+
             }
 
 
             const reader =
                 new FileReader();
+
 
             reader.onload =
                 function (event) {
@@ -2090,73 +1712,101 @@
 
                 };
 
+
             reader.readAsDataURL(file);
 
         }
     );
 
 
-    // Edit Product
+    /*
+    |--------------------------------------------------------------------------
+    | Edit
+    |--------------------------------------------------------------------------
+    */
 
     document.addEventListener(
         'click',
         function (event) {
 
             const editButton =
-                event.target.closest('.edit-btn');
+                event.target.closest(
+                    '.edit-btn'
+                );
+
 
             if (!editButton) {
                 return;
             }
 
 
+            const row =
+                editButton.closest('tr');
+
+
+            if (!row) {
+                return;
+            }
+
+
+            resetProductForm();
+
+
             editingId.value =
-                editButton.dataset.id;
+                row.dataset.id;
+
 
             productName.value =
                 editButton.dataset.name || '';
 
+
             productDescription.value =
                 editButton.dataset.description || '';
 
+
             productCategory.value =
-                editButton.dataset.category || '';
+                editButton.dataset.categoryId || '';
+
 
             productSku.value =
                 editButton.dataset.sku || '';
 
+
             productPrice.value =
                 editButton.dataset.price || '';
+
 
             productOldPrice.value =
                 editButton.dataset.oldPrice || '';
 
+
             productStock.value =
                 editButton.dataset.stock || '';
 
+
             productIcon.value =
                 editButton.dataset.icon || '📦';
+
 
             productFeatured.checked =
                 editButton.dataset.featured === 'true';
 
 
-            const row =
-                document.querySelector(
-                    `tr[data-id="${editingId.value}"]`
-                );
+            productVisible.checked =
+                editButton.dataset.visible === 'true';
 
-            if (row) {
 
-                const visibleInput =
-                    row.querySelector(
-                        '.visibility-toggle'
-                    );
+            const currentImageUrl =
+                editButton.dataset.imageUrl || '';
 
-                productVisible.checked =
-                    visibleInput
-                        ? visibleInput.checked
-                        : true;
+
+            if (currentImageUrl) {
+
+                currentProductImage.src =
+                    currentImageUrl;
+
+                currentImageContainer.style.display =
+                    'block';
 
             }
 
@@ -2164,15 +1814,11 @@
             modalTitle.textContent =
                 'تعديل المنتج';
 
-            productImagePreview.style.display =
-                'none';
-
-            productPreviewImage.src =
-                '';
 
             productModal.classList.add(
                 'active'
             );
+
 
             productName.focus();
 
@@ -2180,76 +1826,43 @@
     );
 
 
-    // Save Product
+    /*
+    |--------------------------------------------------------------------------
+    | Save
+    |--------------------------------------------------------------------------
+    */
 
     productForm.addEventListener(
         'submit',
-        function (event) {
+        async function (event) {
 
             event.preventDefault();
 
 
-            const name =
-                productName.value.trim();
-
-            const category =
-                productCategory.value;
-
-            const price =
-                productPrice.value;
-
-            const stock =
-                productStock.value;
-
-
-            if (!name) {
-
-                showToast(
-                    'يرجى إدخال اسم المنتج'
-                );
-
-                productName.focus();
-
+            if (isSubmitting) {
                 return;
             }
 
 
-            if (!category) {
+            clearValidationErrors();
 
-                showToast(
-                    'يرجى اختيار القسم'
+
+            const data =
+                getFormData();
+
+
+            const validationErrors =
+                validateForm(data);
+
+
+            if (Object.keys(validationErrors).length) {
+
+                showValidationErrors(
+                    validationErrors
                 );
 
-                productCategory.focus();
-
                 return;
-            }
 
-
-            if (!price || Number(price) < 0) {
-
-                showToast(
-                    'يرجى إدخال سعر صحيح'
-                );
-
-                productPrice.focus();
-
-                return;
-            }
-
-
-            if (
-                stock === '' ||
-                Number(stock) < 0
-            ) {
-
-                showToast(
-                    'يرجى إدخال كمية المخزون'
-                );
-
-                productStock.focus();
-
-                return;
             }
 
 
@@ -2257,408 +1870,275 @@
                 editingId.value;
 
 
-            if (id) {
+            const row =
+                id
+                    ? getRowById(id)
+                    : null;
 
-                const row =
-                    document.querySelector(
-                        `tr[data-id="${id}"]`
-                    );
 
+            const url =
+                id
+                    ? row?.dataset.updateUrl
+                    : storeUrl;
 
-                if (row) {
 
-                    const productNameElement =
-                        row.querySelector(
-                            '.product-name'
-                        );
-
-                    const productImageElement =
-                        row.querySelector(
-                            '.product-image'
-                        );
-
-                    const categoryElement =
-                        row.cells[1];
-
-                    const priceElement =
-                        row.cells[2];
-
-                    const stockElement =
-                        row.querySelector(
-                            '.stock-number'
-                        );
-
-                    const statusElement =
-                        row.querySelector(
-                            '.status-badge'
-                        );
-
-                    const featuredElement =
-                        row.cells[5];
-
-
-                    productNameElement.textContent =
-                        name;
-
-                    productImageElement.textContent =
-                        productIcon.value.trim() ||
-                        '📦';
-
-                    categoryElement.textContent =
-                        category;
-
-
-                    priceElement.innerHTML = `
-                        <div class="price-current">
-                            ${formatPrice(price)} د.ع
-                        </div>
-
-                        ${
-                            productOldPrice.value
-                            ? `
-                                <div class="price-old">
-                                    ${formatPrice(productOldPrice.value)} د.ع
-                                </div>
-                            `
-                            : ''
-                        }
-                    `;
-
-
-                    stockElement.textContent =
-                        stock;
-
-                    stockElement.className =
-                        'stock-number ' +
-                        getStockClass(Number(stock));
-
-
-                    row.dataset.name =
-                        name;
-
-                    row.dataset.category =
-                        category;
-
-
-                    const visible =
-                        productVisible.checked;
-
-
-                    row.dataset.status =
-                        visible
-                        ? 'active'
-                        : 'hidden';
-
-
-                    statusElement.className =
-                        visible
-                        ? 'status-badge status-active'
-                        : 'status-badge status-hidden';
-
-
-                    statusElement.textContent =
-                        visible
-                        ? '● نشط'
-                        : '● مخفي';
-
-
-                    const visibilityInput =
-                        row.querySelector(
-                            '.visibility-toggle'
-                        );
-
-                    if (visibilityInput) {
-                        visibilityInput.checked =
-                            visible;
-                    }
-
-
-                    if (
-                        productFeatured.checked
-                    ) {
-
-                        featuredElement.innerHTML =
-                            '<span class="featured-badge">مميز</span>';
-
-                    } else {
-
-                        featuredElement.innerHTML =
-                            '<span class="not-featured">—</span>';
-
-                    }
-
-
-                    const editButton =
-                        row.querySelector(
-                            '.edit-btn'
-                        );
-
-
-                    editButton.dataset.name =
-                        name;
-
-                    editButton.dataset.description =
-                        productDescription.value.trim();
-
-                    editButton.dataset.category =
-                        category;
-
-                    editButton.dataset.price =
-                        price;
-
-                    editButton.dataset.oldPrice =
-                        productOldPrice.value;
-
-                    editButton.dataset.stock =
-                        stock;
-
-                    editButton.dataset.sku =
-                        productSku.value.trim();
-
-                    editButton.dataset.icon =
-                        productIcon.value.trim() ||
-                        '📦';
-
-                    editButton.dataset.featured =
-                        productFeatured.checked
-                        ? 'true'
-                        : 'false';
-
-
-                    showToast(
-                        'تم تعديل المنتج بنجاح'
-                    );
-
-                }
-
-            } else {
-
-                const newId =
-                    Date.now().toString();
-
-
-                const row =
-                    document.createElement('tr');
-
-                row.dataset.id =
-                    newId;
-
-                row.dataset.name =
-                    name;
-
-                row.dataset.category =
-                    category;
-
-                row.dataset.status =
-                    productVisible.checked
-                    ? 'active'
-                    : 'hidden';
-
-
-                const icon =
-                    productIcon.value.trim() ||
-                    '📦';
-
-
-                const visible =
-                    productVisible.checked;
-
-
-                const featured =
-                    productFeatured.checked;
-
-
-                row.innerHTML = `
-
-                    <td>
-
-                        <div class="product-info">
-
-                            <div class="product-image">
-                                ${escapeHtml(icon)}
-                            </div>
-
-                            <div>
-
-                                <div class="product-name">
-                                    ${escapeHtml(name)}
-                                </div>
-
-                                <div class="product-sku">
-                                    SKU:
-                                    ${escapeHtml(productSku.value.trim() || '—')}
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </td>
-
-
-                    <td>
-                        ${escapeHtml(category)}
-                    </td>
-
-
-                    <td>
-
-                        <div class="price-current">
-                            ${formatPrice(price)} د.ع
-                        </div>
-
-                        ${
-                            productOldPrice.value
-                            ? `
-                                <div class="price-old">
-                                    ${formatPrice(productOldPrice.value)} د.ع
-                                </div>
-                            `
-                            : ''
-                        }
-
-                    </td>
-
-
-                    <td>
-
-                        <span class="stock-number ${getStockClass(Number(stock))}">
-                            ${escapeHtml(stock)}
-                        </span>
-
-                    </td>
-
-
-                    <td>
-
-                        <span class="status-badge ${
-                            visible
-                            ? 'status-active'
-                            : 'status-hidden'
-                        }">
-
-                            ${
-                                visible
-                                ? '● نشط'
-                                : '● مخفي'
-                            }
-
-                        </span>
-
-                    </td>
-
-
-                    <td>
-
-                        ${
-                            featured
-                            ? '<span class="featured-badge">مميز</span>'
-                            : '<span class="not-featured">—</span>'
-                        }
-
-                    </td>
-
-
-                    <td>
-
-                        <label class="switch">
-
-                            <input
-                                type="checkbox"
-                                class="visibility-toggle"
-                                ${visible ? 'checked' : ''}
-                            >
-
-                            <span class="slider"></span>
-
-                        </label>
-
-                    </td>
-
-
-                    <td>
-
-                        <div class="actions">
-
-                            <button
-                                type="button"
-                                class="action-btn edit-btn"
-                                title="تعديل"
-
-                                data-id="${newId}"
-
-                                data-name="${escapeAttribute(name)}"
-
-                                data-description="${escapeAttribute(productDescription.value.trim())}"
-
-                                data-category="${escapeAttribute(category)}"
-
-                                data-price="${escapeAttribute(price)}"
-
-                                data-old-price="${escapeAttribute(productOldPrice.value)}"
-
-                                data-stock="${escapeAttribute(stock)}"
-
-                                data-sku="${escapeAttribute(productSku.value.trim())}"
-
-                                data-icon="${escapeAttribute(icon)}"
-
-                                data-featured="${featured}"
-                            >
-                                ✏️
-                            </button>
-
-
-                            <button
-                                type="button"
-                                class="action-btn delete delete-btn"
-                                title="حذف"
-                                data-id="${newId}"
-                            >
-                                🗑️
-                            </button>
-
-                        </div>
-
-                    </td>
-
-                `;
-
-
-                productsTableBody.appendChild(
-                    row
-                );
-
+            if (!url) {
 
                 showToast(
-                    'تمت إضافة المنتج بنجاح'
+                    'تعذر تحديد رابط العملية'
+                );
+
+                return;
+
+            }
+
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                '_token',
+                csrfToken
+            );
+
+
+            formData.append(
+                'category_id',
+                data.category_id
+            );
+
+
+            formData.append(
+                'name',
+                data.name
+            );
+
+
+            if (data.description !== null) {
+
+                formData.append(
+                    'description',
+                    data.description
                 );
 
             }
 
 
-            updateEmptyState();
+            if (data.sku !== null) {
 
-            productModal.classList.remove(
-                'active'
+                formData.append(
+                    'sku',
+                    data.sku
+                );
+
+            }
+
+
+            formData.append(
+                'price',
+                data.price
             );
 
-            applyFilters();
+
+            if (data.old_price !== null) {
+
+                formData.append(
+                    'old_price',
+                    data.old_price
+                );
+
+            }
+
+
+            formData.append(
+                'stock',
+                data.stock
+            );
+
+
+            if (data.icon !== null) {
+
+                formData.append(
+                    'icon',
+                    data.icon
+                );
+
+            }
+
+
+            formData.append(
+                'is_featured',
+                data.is_featured ? '1' : '0'
+            );
+
+
+            formData.append(
+                'is_visible',
+                data.is_visible ? '1' : '0'
+            );
+
+
+            if (productImage.files.length > 0) {
+
+                formData.append(
+                    'image',
+                    productImage.files[0]
+                );
+
+            }
+
+
+            if (id) {
+
+                formData.append(
+                    '_method',
+                    'PUT'
+                );
+
+            }
+
+
+            setSubmitting(true);
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        url,
+                        {
+                            method: 'POST',
+
+                            headers: {
+                                'Accept':
+                                    'application/json',
+
+                                'X-Requested-With':
+                                    'XMLHttpRequest'
+                            },
+
+                            body: formData
+                        }
+                    );
+
+
+                const result =
+                    await parseJsonResponse(
+                        response
+                    );
+
+
+                if (response.status === 422) {
+
+                    showValidationErrors(
+                        result.errors || {}
+                    );
+
+                    showToast(
+                        'راجع الحقول المدخلة'
+                    );
+
+                    return;
+
+                }
+
+
+                if (
+                    response.status === 401 ||
+                    response.status === 403
+                ) {
+
+                    showToast(
+                        'ما عندك صلاحية لتنفيذ العملية'
+                    );
+
+                    return;
+
+                }
+
+
+                if (response.status === 419) {
+
+                    showToast(
+                        'انتهت جلسة الصفحة حدث الصفحة وحاول مرة ثانية'
+                    );
+
+                    return;
+
+                }
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        result.message ||
+                        'حدث خطأ أثناء حفظ المنتج'
+                    );
+
+                }
+
+
+                productModal.classList.remove(
+                    'active'
+                );
+
+
+                showToast(
+                    result.message ||
+                    (
+                        id
+                            ? 'تم تعديل المنتج بنجاح'
+                            : 'تم إنشاء المنتج بنجاح'
+                    )
+                );
+
+
+                setTimeout(
+                    function () {
+                        window.location.reload();
+                    },
+                    600
+                );
+
+            } catch (error) {
+
+                console.error(
+                    'Product save error:',
+                    error
+                );
+
+
+                showToast(
+                    error.message ||
+                    'حدث خطأ أثناء حفظ المنتج'
+                );
+
+            } finally {
+
+                setSubmitting(false);
+
+            }
 
         }
     );
 
 
-    // Delete Product
+    /*
+    |--------------------------------------------------------------------------
+    | Delete
+    |--------------------------------------------------------------------------
+    */
 
     document.addEventListener(
         'click',
-        function (event) {
+        async function (event) {
 
             const deleteButton =
                 event.target.closest(
                     '.delete-btn'
                 );
+
 
             if (!deleteButton) {
                 return;
@@ -2669,10 +2149,16 @@
                 deleteButton.closest('tr');
 
 
+            if (!row) {
+                return;
+            }
+
+
             const name =
                 row.querySelector(
                     '.product-name'
-                ).textContent.trim();
+                )?.textContent.trim() ||
+                'هذا المنتج';
 
 
             if (
@@ -2684,23 +2170,133 @@
             }
 
 
-            row.remove();
+            const url =
+                row.dataset.deleteUrl;
 
-            updateEmptyState();
 
-            showToast(
-                'تم حذف المنتج'
-            );
+            if (!url) {
+
+                showToast(
+                    'تعذر تحديد رابط الحذف'
+                );
+
+                return;
+
+            }
+
+
+            deleteButton.disabled =
+                true;
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        url,
+                        {
+                            method: 'DELETE',
+
+                            headers: {
+                                'Accept':
+                                    'application/json',
+
+                                'X-CSRF-TOKEN':
+                                    csrfToken,
+
+                                'X-Requested-With':
+                                    'XMLHttpRequest'
+                            }
+                        }
+                    );
+
+
+                const result =
+                    await parseJsonResponse(
+                        response
+                    );
+
+
+                if (
+                    response.status === 401 ||
+                    response.status === 403
+                ) {
+
+                    showToast(
+                        'ما عندك صلاحية لحذف المنتج'
+                    );
+
+                    return;
+
+                }
+
+
+                if (response.status === 419) {
+
+                    showToast(
+                        'انتهت جلسة الصفحة حدث الصفحة وحاول مرة ثانية'
+                    );
+
+                    return;
+
+                }
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        result.message ||
+                        'حدث خطأ أثناء حذف المنتج'
+                    );
+
+                }
+
+
+                row.remove();
+
+                updateEmptyState();
+
+                applyFilters();
+
+
+                showToast(
+                    result.message ||
+                    'تم حذف المنتج بنجاح'
+                );
+
+            } catch (error) {
+
+                console.error(
+                    'Product delete error:',
+                    error
+                );
+
+
+                showToast(
+                    error.message ||
+                    'حدث خطأ أثناء حذف المنتج'
+                );
+
+            } finally {
+
+                deleteButton.disabled =
+                    false;
+
+            }
 
         }
     );
 
 
-    // Visibility
+    /*
+    |--------------------------------------------------------------------------
+    | Visibility Toggle
+    |--------------------------------------------------------------------------
+    */
 
     document.addEventListener(
         'change',
-        function (event) {
+        async function (event) {
 
             if (
                 !event.target.classList.contains(
@@ -2711,8 +2307,12 @@
             }
 
 
+            const input =
+                event.target;
+
+
             const row =
-                event.target.closest('tr');
+                input.closest('tr');
 
 
             if (!row) {
@@ -2720,56 +2320,195 @@
             }
 
 
-            const status =
-                row.querySelector(
-                    '.status-badge'
+            const url =
+                row.dataset.toggleUrl;
+
+
+            if (!url) {
+
+                input.checked =
+                    !input.checked;
+
+                showToast(
+                    'تعذر تحديد رابط تغيير الظهور'
                 );
 
-
-            if (
-                event.target.checked
-            ) {
-
-                status.className =
-                    'status-badge status-active';
-
-                status.textContent =
-                    '● نشط';
-
-                row.dataset.status =
-                    'active';
-
-            } else {
-
-                status.className =
-                    'status-badge status-hidden';
-
-                status.textContent =
-                    '● مخفي';
-
-                row.dataset.status =
-                    'hidden';
+                return;
 
             }
 
 
-            applyFilters();
+            const previousValue =
+                !input.checked;
+
+
+            input.disabled =
+                true;
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        url,
+                        {
+                            method: 'PATCH',
+
+                            headers: {
+                                'Accept':
+                                    'application/json',
+
+                                'X-CSRF-TOKEN':
+                                    csrfToken,
+
+                                'X-Requested-With':
+                                    'XMLHttpRequest'
+                            }
+                        }
+                    );
+
+
+                const result =
+                    await parseJsonResponse(
+                        response
+                    );
+
+
+                if (
+                    response.status === 401 ||
+                    response.status === 403
+                ) {
+
+                    input.checked =
+                        previousValue;
+
+                    showToast(
+                        'ما عندك صلاحية لتغيير ظهور المنتج'
+                    );
+
+                    return;
+
+                }
+
+
+                if (response.status === 419) {
+
+                    input.checked =
+                        previousValue;
+
+                    showToast(
+                        'انتهت جلسة الصفحة حدث الصفحة وحاول مرة ثانية'
+                    );
+
+                    return;
+
+                }
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        result.message ||
+                        'حدث خطأ أثناء تغيير ظهور المنتج'
+                    );
+
+                }
+
+
+                const isVisible =
+                    Boolean(
+                        result.is_visible
+                    );
+
+
+                input.checked =
+                    isVisible;
+
+
+                row.dataset.status =
+                    isVisible
+                        ? 'active'
+                        : 'hidden';
+
+
+                const statusBadge =
+                    row.querySelector(
+                        '.status-badge'
+                    );
+
+
+                if (statusBadge) {
+
+                    statusBadge.className =
+                        isVisible
+                            ? 'status-badge status-active'
+                            : 'status-badge status-hidden';
+
+                    statusBadge.textContent =
+                        isVisible
+                            ? '● نشط'
+                            : '● مخفي';
+
+                }
+
+
+                applyFilters();
+
+
+                showToast(
+                    result.message ||
+                    (
+                        isVisible
+                            ? 'تم إظهار المنتج'
+                            : 'تم إخفاء المنتج'
+                    )
+                );
+
+            } catch (error) {
+
+                console.error(
+                    'Product toggle error:',
+                    error
+                );
+
+
+                input.checked =
+                    previousValue;
+
+
+                showToast(
+                    error.message ||
+                    'حدث خطأ أثناء تغيير ظهور المنتج'
+                );
+
+            } finally {
+
+                input.disabled =
+                    false;
+
+            }
 
         }
     );
 
 
-    // Search
+    /*
+    |--------------------------------------------------------------------------
+    | Filters
+    |--------------------------------------------------------------------------
+    */
 
     searchProducts.addEventListener(
         'input',
         applyFilters
     );
 
+
     categoryFilter.addEventListener(
         'change',
         applyFilters
     );
+
 
     statusFilter.addEventListener(
         'change',
@@ -2777,25 +2516,24 @@
     );
 
 
-    // Reset Filters
-
     resetFilters.addEventListener(
         'click',
         function () {
 
-            searchProducts.value = '';
+            searchProducts.value =
+                '';
 
-            categoryFilter.value = '';
+            categoryFilter.value =
+                '';
 
-            statusFilter.value = '';
+            statusFilter.value =
+                '';
 
             applyFilters();
 
         }
     );
 
-
-    // Filter Products
 
     function applyFilters() {
 
@@ -2804,8 +2542,10 @@
                 .trim()
                 .toLowerCase();
 
+
         const category =
             categoryFilter.value;
+
 
         const status =
             statusFilter.value;
@@ -2819,7 +2559,8 @@
             );
 
 
-        let visibleCount = 0;
+        let visibleCount =
+            0;
 
 
         rows.forEach(
@@ -2827,19 +2568,32 @@
 
                 const name =
                     (
-                        row.dataset.name || ''
+                        row.dataset.name ||
+                        ''
                     ).toLowerCase();
 
+
+                const sku =
+                    (
+                        row.dataset.sku ||
+                        ''
+                    ).toLowerCase();
+
+
                 const rowCategory =
-                    row.dataset.category || '';
+                    row.dataset.categoryId ||
+                    '';
+
 
                 const rowStatus =
-                    row.dataset.status || '';
+                    row.dataset.status ||
+                    '';
 
 
                 const matchesSearch =
                     !search ||
-                    name.includes(search);
+                    name.includes(search) ||
+                    sku.includes(search);
 
 
                 const matchesCategory =
@@ -2852,35 +2606,57 @@
                     rowStatus === status;
 
 
-                if (
+                const visible =
                     matchesSearch &&
                     matchesCategory &&
-                    matchesStatus
-                ) {
+                    matchesStatus;
 
-                    row.style.display = '';
 
+                row.style.display =
+                    visible
+                        ? ''
+                        : 'none';
+
+
+                if (visible) {
                     visibleCount++;
-
-                } else {
-
-                    row.style.display =
-                        'none';
-
                 }
 
             }
         );
 
 
-        if (
-            visibleCount === 0
-        ) {
+        if (visibleCount === 0) {
+
+            productsTable.style.display =
+                'none';
 
             emptyMessage.style.display =
                 'block';
 
+
+            if (rows.length === 0) {
+
+                emptyTitle.textContent =
+                    'لا توجد منتجات';
+
+                emptyDescription.textContent =
+                    'أضف أول منتج للمتجر حتى يبدأ بالظهور هنا';
+
+            } else {
+
+                emptyTitle.textContent =
+                    'ماكو منتجات مطابقة';
+
+                emptyDescription.textContent =
+                    'غيّر البحث أو الفلاتر حتى تظهر المنتجات';
+
+            }
+
         } else {
+
+            productsTable.style.display =
+                'table';
 
             emptyMessage.style.display =
                 'none';
@@ -2890,7 +2666,512 @@
     }
 
 
-    // Empty State
+    /*
+    |--------------------------------------------------------------------------
+    | Form Data
+    |--------------------------------------------------------------------------
+    */
+
+    function getFormData() {
+
+        const description =
+            productDescription.value.trim();
+
+
+        const sku =
+            productSku.value.trim();
+
+
+        const icon =
+            productIcon.value.trim();
+
+
+        return {
+
+            category_id:
+                productCategory.value,
+
+            name:
+                productName.value.trim(),
+
+            description:
+                description || null,
+
+            sku:
+                sku || null,
+
+            price:
+                productPrice.value === ''
+                    ? null
+                    : Number(productPrice.value),
+
+            old_price:
+                productOldPrice.value === ''
+                    ? null
+                    : Number(productOldPrice.value),
+
+            stock:
+                productStock.value === ''
+                    ? null
+                    : Number(productStock.value),
+
+            icon:
+                icon || null,
+
+            is_featured:
+                productFeatured.checked,
+
+            is_visible:
+                productVisible.checked
+
+        };
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Frontend Validation
+    |--------------------------------------------------------------------------
+    */
+
+    function validateForm(data) {
+
+        const errors = {};
+
+
+        if (!data.name) {
+
+            errors.name =
+                ['اسم المنتج مطلوب'];
+
+        } else if (data.name.length < 2) {
+
+            errors.name =
+                ['اسم المنتج لازم يكون حرفين على الأقل'];
+
+        } else if (data.name.length > 255) {
+
+            errors.name =
+                ['اسم المنتج ما يصير أكثر من 255 حرف'];
+
+        }
+
+
+        if (
+            data.description !== null &&
+            data.description.length > 5000
+        ) {
+
+            errors.description =
+                ['وصف المنتج ما يصير أكثر من 5000 حرف'];
+
+        }
+
+
+        if (!data.category_id) {
+
+            errors.category_id =
+                ['اختار القسم'];
+
+        }
+
+
+        if (
+            data.sku !== null &&
+            data.sku.length > 100
+        ) {
+
+            errors.sku =
+                ['SKU ما يصير أكثر من 100 حرف'];
+
+        }
+
+
+        if (
+            data.price === null ||
+            !Number.isInteger(data.price) ||
+            data.price < 0
+        ) {
+
+            errors.price =
+                ['السعر لازم يكون رقم صحيح وما يقل عن صفر'];
+
+        }
+
+
+        if (data.old_price !== null) {
+
+            if (
+                !Number.isInteger(data.old_price) ||
+                data.old_price < 0
+            ) {
+
+                errors.old_price =
+                    ['السعر القديم لازم يكون رقم صحيح وما يقل عن صفر'];
+
+            } else if (
+                data.price !== null &&
+                data.old_price < data.price
+            ) {
+
+                errors.old_price =
+                    ['السعر القديم لازم يكون أكبر من أو يساوي السعر الحالي'];
+
+            }
+
+        }
+
+
+        if (
+            data.stock === null ||
+            !Number.isInteger(data.stock) ||
+            data.stock < 0
+        ) {
+
+            errors.stock =
+                ['المخزون لازم يكون رقم صحيح وما يقل عن صفر'];
+
+        }
+
+
+        if (
+            data.icon !== null &&
+            data.icon.length > 50
+        ) {
+
+            errors.icon =
+                ['رمز المنتج ما يصير أكثر من 50 حرف'];
+
+        }
+
+
+        if (productImage.files.length > 0) {
+
+            const file =
+                productImage.files[0];
+
+
+            const allowedTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/webp'
+            ];
+
+
+            if (!allowedTypes.includes(file.type)) {
+
+                errors.image =
+                    ['الصورة لازم تكون JPG أو JPEG أو PNG أو WEBP'];
+
+            }
+
+
+            if (file.size > 5 * 1024 * 1024) {
+
+                errors.image =
+                    ['حجم الصورة ما يصير أكثر من 5MB'];
+
+            }
+
+        }
+
+
+        return errors;
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Validation UI
+    |--------------------------------------------------------------------------
+    */
+
+    function clearValidationErrors() {
+
+        const fields = [
+            productName,
+            productDescription,
+            productCategory,
+            productSku,
+            productPrice,
+            productOldPrice,
+            productStock,
+            productIcon,
+            productImage
+        ];
+
+
+        fields.forEach(
+            function (field) {
+
+                field.classList.remove(
+                    'is-invalid'
+                );
+
+                field.removeAttribute(
+                    'aria-invalid'
+                );
+
+            }
+        );
+
+
+        document
+            .querySelectorAll(
+                '.field-error'
+            )
+            .forEach(
+                function (element) {
+
+                    element.textContent =
+                        '';
+
+                    element.classList.remove(
+                        'show'
+                    );
+
+                }
+            );
+
+    }
+
+
+    function showValidationErrors(errors) {
+
+        const fieldMap = {
+
+            name:
+                productName,
+
+            description:
+                productDescription,
+
+            category_id:
+                productCategory,
+
+            sku:
+                productSku,
+
+            price:
+                productPrice,
+
+            old_price:
+                productOldPrice,
+
+            stock:
+                productStock,
+
+            icon:
+                productIcon,
+
+            image:
+                productImage
+
+        };
+
+
+        let firstInvalidField =
+            null;
+
+
+        Object.entries(errors)
+            .forEach(
+                function ([field, messages]) {
+
+                    const input =
+                        fieldMap[field];
+
+
+                    if (!input) {
+                        return;
+                    }
+
+
+                    input.classList.add(
+                        'is-invalid'
+                    );
+
+
+                    input.setAttribute(
+                        'aria-invalid',
+                        'true'
+                    );
+
+
+                    const errorId =
+                        input.id === 'productImage'
+                            ? 'error-productImage'
+                            : `error-${input.id}`;
+
+
+                    const errorElement =
+                        document.getElementById(
+                            errorId
+                        );
+
+
+                    if (errorElement) {
+
+                        errorElement.textContent =
+                            Array.isArray(messages)
+                                ? messages[0]
+                                : messages;
+
+                        errorElement.classList.add(
+                            'show'
+                        );
+
+                    }
+
+
+                    if (!firstInvalidField) {
+                        firstInvalidField =
+                            input;
+                    }
+
+                }
+            );
+
+
+        if (firstInvalidField) {
+
+            firstInvalidField.focus();
+
+        }
+
+    }
+
+
+    function showImageError(message) {
+
+        productImage.classList.add(
+            'is-invalid'
+        );
+
+
+        productImage.setAttribute(
+            'aria-invalid',
+            'true'
+        );
+
+
+        const errorElement =
+            document.getElementById(
+                'error-productImage'
+            );
+
+
+        errorElement.textContent =
+            message;
+
+
+        errorElement.classList.add(
+            'show'
+        );
+
+    }
+
+
+    function clearImageError() {
+
+        productImage.classList.remove(
+            'is-invalid'
+        );
+
+
+        productImage.removeAttribute(
+            'aria-invalid'
+        );
+
+
+        const errorElement =
+            document.getElementById(
+                'error-productImage'
+            );
+
+
+        errorElement.textContent =
+            '';
+
+
+        errorElement.classList.remove(
+            'show'
+        );
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Helpers
+    |--------------------------------------------------------------------------
+    */
+
+    function getRowById(id) {
+
+        return Array.from(
+            productsTableBody.querySelectorAll(
+                'tr'
+            )
+        ).find(
+            function (row) {
+                return row.dataset.id === id;
+            }
+        ) || null;
+
+    }
+
+
+    function setSubmitting(state) {
+
+        isSubmitting =
+            state;
+
+
+        saveProductBtn.disabled =
+            state;
+
+
+        addProductBtn.disabled =
+            state;
+
+
+        saveProductBtn.textContent =
+            state
+                ? 'جاري الحفظ...'
+                : 'حفظ المنتج';
+
+    }
+
+
+    async function parseJsonResponse(response) {
+
+        const text =
+            await response.text();
+
+
+        if (!text) {
+            return {};
+        }
+
+
+        try {
+
+            return JSON.parse(text);
+
+        } catch {
+
+            return {
+                message:
+                    'الخادم رجع استجابة غير مفهومة'
+            };
+
+        }
+
+    }
+
 
     function updateEmptyState() {
 
@@ -2902,58 +3183,33 @@
 
         if (count === 0) {
 
-            productsTableBody.parentElement
-                .style.display = 'none';
+            productsTable.style.display =
+                'none';
 
             emptyMessage.style.display =
                 'block';
 
+            emptyTitle.textContent =
+                'لا توجد منتجات';
+
+            emptyDescription.textContent =
+                'أضف أول منتج للمتجر حتى يبدأ بالظهور هنا';
+
         } else {
 
-            productsTableBody.parentElement
-                .style.display = 'table';
-
-            emptyMessage.style.display =
-                'none';
+            productsTable.style.display =
+                'table';
 
         }
 
     }
 
-
-    // Format Price
-
-    function formatPrice(value) {
-
-        return Number(value || 0)
-            .toLocaleString('en-US');
-
-    }
-
-
-    // Stock Status
-
-    function getStockClass(stock) {
-
-        if (stock === 0) {
-            return 'stock-out';
-        }
-
-        if (stock <= 7) {
-            return 'stock-low';
-        }
-
-        return 'stock-good';
-
-    }
-
-
-    // Toast
 
     function showToast(message) {
 
         toast.textContent =
             message;
+
 
         toast.classList.add(
             'show'
@@ -2974,29 +3230,14 @@
     }
 
 
-    // Escape HTML
+    /*
+    |--------------------------------------------------------------------------
+    | Initial
+    |--------------------------------------------------------------------------
+    */
 
-    function escapeHtml(value) {
-
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-
-    }
-
-
-    function escapeAttribute(value) {
-
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/"/g, '&quot;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
-
-    }
+    applyFilters();
 
 </script>
+
 @endsection

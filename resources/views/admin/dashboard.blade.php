@@ -106,6 +106,7 @@
         color: #2563eb;
         font-size: 12px;
         font-weight: 700;
+        text-decoration: none;
     }
 
     .panel-body {
@@ -163,6 +164,7 @@
     .chart-label {
         color: #6b7280;
         font-size: 11px;
+        white-space: nowrap;
     }
 
     /* Orders */
@@ -240,6 +242,16 @@
         color: #16a34a;
     }
 
+    .status.cancelled {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+    .status.neutral {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+
     /* Bottom */
 
     .bottom-grid {
@@ -272,6 +284,13 @@
         align-items: center;
         justify-content: center;
         font-size: 21px;
+        overflow: hidden;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 
     .product-name {
@@ -290,6 +309,8 @@
         font-size: 12px;
         font-weight: 800;
         color: #111827;
+        text-align: left;
+        white-space: nowrap;
     }
 
     /* Inventory */
@@ -320,6 +341,7 @@
         font-size: 11px;
         font-weight: 700;
         color: #dc2626;
+        white-space: nowrap;
     }
 
     .inventory-progress {
@@ -340,6 +362,13 @@
         margin-top: 7px;
         font-size: 11px;
         color: #9ca3af;
+    }
+
+    .dashboard-empty {
+        padding: 30px 10px;
+        text-align: center;
+        color: #9ca3af;
+        font-size: 13px;
     }
 
     /* Responsive */
@@ -374,6 +403,10 @@
             width: 60%;
         }
 
+        .chart-label {
+            font-size: 10px;
+        }
+
         .panel-header {
             padding: 16px;
         }
@@ -386,6 +419,15 @@
             padding: 14px 16px;
         }
 
+        .product-row {
+            grid-template-columns: 44px 1fr;
+        }
+
+        .product-revenue {
+            grid-column: 2;
+            text-align: right;
+        }
+
     }
 
 </style>
@@ -395,9 +437,18 @@
 
 @section('content')
 
+    @php
+
+        $currency = $currency ?? 'د.ع';
+
+    @endphp
+
+
     <!-- Statistics -->
 
     <div class="dashboard-grid">
+
+        <!-- Total Sales -->
 
         <div class="stat-card">
 
@@ -410,7 +461,7 @@
                     </div>
 
                     <div class="stat-value">
-                        2,485,000
+                        {{ number_format($totalSales ?? 0) }}
                     </div>
 
                 </div>
@@ -421,12 +472,14 @@
 
             </div>
 
-            <div class="stat-change">
-                ↑ 12.5% مقارنة بالشهر السابق
+            <div class="stat-change neutral">
+                إجمالي الطلبات غير الملغاة
             </div>
 
         </div>
 
+
+        <!-- Total Orders -->
 
         <div class="stat-card">
 
@@ -439,7 +492,7 @@
                     </div>
 
                     <div class="stat-value">
-                        128
+                        {{ number_format($totalOrders ?? 0) }}
                     </div>
 
                 </div>
@@ -450,12 +503,14 @@
 
             </div>
 
-            <div class="stat-change">
-                ↑ 8.2% مقارنة بالشهر السابق
+            <div class="stat-change neutral">
+                الطلبات غير الملغاة
             </div>
 
         </div>
 
+
+        <!-- Customers -->
 
         <div class="stat-card">
 
@@ -468,7 +523,7 @@
                     </div>
 
                     <div class="stat-value">
-                        864
+                        {{ number_format($totalCustomers ?? 0) }}
                     </div>
 
                 </div>
@@ -479,12 +534,14 @@
 
             </div>
 
-            <div class="stat-change">
-                ↑ 5.4% مقارنة بالشهر السابق
+            <div class="stat-change neutral">
+                العملاء الذين لديهم طلبات
             </div>
 
         </div>
 
+
+        <!-- Products -->
 
         <div class="stat-card">
 
@@ -497,7 +554,7 @@
                     </div>
 
                     <div class="stat-value">
-                        76
+                        {{ number_format($totalProducts ?? 0) }}
                     </div>
 
                 </div>
@@ -509,7 +566,8 @@
             </div>
 
             <div class="stat-change neutral">
-                8 منتجات منخفضة المخزون
+                {{ number_format($lowStockProducts ?? 0) }}
+                منتجات منخفضة المخزون
             </div>
 
         </div>
@@ -539,7 +597,10 @@
 
                 </div>
 
-                <a href="/admin/orders" class="panel-link">
+                <a
+                    href="{{ url('/admin/orders') }}"
+                    class="panel-link"
+                >
                     عرض الطلبات
                 </a>
 
@@ -553,11 +614,12 @@
                     <div>
 
                         <div class="sales-total">
-                            785,000 د.ع
+                            {{ number_format($weeklySales ?? 0) }}
+                            {{ $currency }}
                         </div>
 
                         <div class="sales-period">
-                            إجمالي المبيعات هذا الأسبوع
+                            إجمالي المبيعات خلال آخر 7 أيام
                         </div>
 
                     </div>
@@ -567,40 +629,41 @@
 
                 <div class="chart">
 
-                    <div class="chart-column">
-                        <div class="chart-bar" style="height:45%;"></div>
-                        <div class="chart-label">السبت</div>
-                    </div>
+                    @forelse ($salesByDay ?? [] as $day)
 
-                    <div class="chart-column">
-                        <div class="chart-bar" style="height:65%;"></div>
-                        <div class="chart-label">الأحد</div>
-                    </div>
+                        @php
 
-                    <div class="chart-column">
-                        <div class="chart-bar" style="height:52%;"></div>
-                        <div class="chart-label">الاثنين</div>
-                    </div>
+                            $maxSales = $maxDailySales ?? 0;
 
-                    <div class="chart-column">
-                        <div class="chart-bar" style="height:78%;"></div>
-                        <div class="chart-label">الثلاثاء</div>
-                    </div>
+                            $height = $maxSales > 0
+                                ? ($day['sales'] / $maxSales) * 100
+                                : 0;
 
-                    <div class="chart-column">
-                        <div class="chart-bar" style="height:60%;"></div>
-                        <div class="chart-label">الأربعاء</div>
-                    </div>
+                        @endphp
 
-                    <div class="chart-column">
-                        <div class="chart-bar" style="height:88%;"></div>
-                        <div class="chart-label">الخميس</div>
-                    </div>
+                        <div class="chart-column">
 
-                    <div class="chart-column">
-                        <div class="chart-bar" style="height:72%;"></div>
-                        <div class="chart-label">الجمعة</div>
-                    </div>
+                            <div
+                                class="chart-bar"
+                                style="
+                                    height: {{ $day['sales'] > 0 ? max($height, 5) : 2 }}%;
+                                "
+                                title="{{ number_format($day['sales']) }} {{ $currency }}"
+                            ></div>
+
+                            <div class="chart-label">
+                                {{ $day['date']->translatedFormat('l') }}
+                            </div>
+
+                        </div>
+
+                    @empty
+
+                        <div class="dashboard-empty" style="width:100%;">
+                            لا توجد بيانات مبيعات حتى الآن
+                        </div>
+
+                    @endforelse
 
                 </div>
 
@@ -627,7 +690,10 @@
 
                 </div>
 
-                <a href="/admin/orders" class="panel-link">
+                <a
+                    href="{{ url('/admin/orders') }}"
+                    class="panel-link"
+                >
                     الكل
                 </a>
 
@@ -636,136 +702,87 @@
 
             <div class="order-list">
 
-                <div class="order-item">
+                @forelse ($latestOrders ?? [] as $order)
 
-                    <div>
+                    @php
 
-                        <div class="order-number">
-                            #ST-482731
+                        $statusClass = match ($order->status) {
+
+                            'new' => 'new',
+
+                            'processing' => 'processing',
+
+                            'shipping' => 'shipping',
+
+                            'delivered' => 'delivered',
+
+                            'cancelled' => 'cancelled',
+
+                            default => 'neutral',
+
+                        };
+
+
+                        $statusText = match ($order->status) {
+
+                            'new' => 'جديد',
+
+                            'processing' => 'قيد التجهيز',
+
+                            'shipping' => 'قيد التوصيل',
+
+                            'delivered' => 'تم التسليم',
+
+                            'cancelled' => 'ملغي',
+
+                            default => $order->status,
+
+                        };
+
+                    @endphp
+
+
+                    <div class="order-item">
+
+                        <div>
+
+                            <div class="order-number">
+                                #{{ $order->order_number }}
+                            </div>
+
+                            <div class="order-customer">
+                                {{ $order->user?->name ?? 'عميل' }}
+                            </div>
+
+                            <span class="status {{ $statusClass }}">
+                                {{ $statusText }}
+                            </span>
+
                         </div>
 
-                        <div class="order-customer">
-                            أحمد محمد
-                        </div>
 
-                        <span class="status new">
-                            جديد
-                        </span>
+                        <div>
 
-                    </div>
+                            <div class="order-price">
+                                {{ number_format($order->total) }}
+                                {{ $currency }}
+                            </div>
 
-                    <div>
+                            <div class="order-date">
+                                {{ $order->created_at?->diffForHumans() }}
+                            </div>
 
-                        <div class="order-price">
-                            205,000 د.ع
-                        </div>
-
-                        <div class="order-date">
-                            اليوم
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <div class="order-item">
-
-                    <div>
-
-                        <div class="order-number">
-                            #ST-391842
-                        </div>
-
-                        <div class="order-customer">
-                            علي حسن
-                        </div>
-
-                        <span class="status processing">
-                            قيد التجهيز
-                        </span>
-
-                    </div>
-
-                    <div>
-
-                        <div class="order-price">
-                            135,000 د.ع
-                        </div>
-
-                        <div class="order-date">
-                            أمس
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <div class="order-item">
-
-                    <div>
-
-                        <div class="order-number">
-                            #ST-275416
-                        </div>
-
-                        <div class="order-customer">
-                            محمد علي
-                        </div>
-
-                        <span class="status shipping">
-                            قيد التوصيل
-                        </span>
-
-                    </div>
-
-                    <div>
-
-                        <div class="order-price">
-                            320,000 د.ع
-                        </div>
-
-                        <div class="order-date">
-                            منذ يومين
                         </div>
 
                     </div>
 
-                </div>
+                @empty
 
-
-                <div class="order-item">
-
-                    <div>
-
-                        <div class="order-number">
-                            #ST-184205
-                        </div>
-
-                        <div class="order-customer">
-                            مصطفى كريم
-                        </div>
-
-                        <span class="status delivered">
-                            تم التسليم
-                        </span>
-
+                    <div class="dashboard-empty">
+                        لا توجد طلبات حتى الآن
                     </div>
 
-                    <div>
-
-                        <div class="order-price">
-                            75,000 د.ع
-                        </div>
-
-                        <div class="order-date">
-                            منذ 3 أيام
-                        </div>
-
-                    </div>
-
-                </div>
+                @endforelse
 
             </div>
 
@@ -796,7 +813,10 @@
 
                 </div>
 
-                <a href="/admin/products" class="panel-link">
+                <a
+                    href="{{ url('/admin/products') }}"
+                    class="panel-link"
+                >
                     المنتجات
                 </a>
 
@@ -805,104 +825,62 @@
 
             <div class="panel-body">
 
-                <div class="product-row">
+                @forelse ($bestSellingProducts ?? [] as $product)
 
-                    <div class="product-image">
-                        🎧
-                    </div>
+                    <div class="product-row">
 
-                    <div>
+                        <div class="product-image">
 
-                        <div class="product-name">
-                            سماعات لاسلكية
+                            @if ($product->image_path)
+
+                                <img
+                                    src="{{ asset('storage/' . $product->image_path) }}"
+                                    alt="{{ $product->name }}"
+                                >
+
+                            @else
+
+                                {{ $product->icon ?? '📦' }}
+
+                            @endif
+
                         </div>
 
-                        <div class="product-sales">
-                            42 عملية بيع
+
+                        <div>
+
+                            <div class="product-name">
+                                {{ $product->name }}
+                            </div>
+
+                            <div class="product-sales">
+
+                                {{ number_format($product->sold_quantity ?? 0) }}
+
+                                عملية بيع
+
+                            </div>
+
                         </div>
 
-                    </div>
 
-                    <div class="product-revenue">
-                        1,470,000 د.ع
-                    </div>
+                        <div class="product-revenue">
 
-                </div>
+                            {{ number_format($product->dashboard_revenue ?? 0) }}
 
+                            {{ $currency }}
 
-                <div class="product-row">
-
-                    <div class="product-image">
-                        ⌚
-                    </div>
-
-                    <div>
-
-                        <div class="product-name">
-                            ساعة ذكية
-                        </div>
-
-                        <div class="product-sales">
-                            31 عملية بيع
-                        </div>
-
-                    </div>
-
-                    <div class="product-revenue">
-                        2,325,000 د.ع
-                    </div>
-
-                </div>
-
-
-                <div class="product-row">
-
-                    <div class="product-image">
-                        👟
-                    </div>
-
-                    <div>
-
-                        <div class="product-name">
-                            حذاء رياضي
-                        </div>
-
-                        <div class="product-sales">
-                            27 عملية بيع
                         </div>
 
                     </div>
 
-                    <div class="product-revenue">
-                        1,215,000 د.ع
+                @empty
+
+                    <div class="dashboard-empty">
+                        لا توجد مبيعات حتى الآن
                     </div>
 
-                </div>
-
-
-                <div class="product-row">
-
-                    <div class="product-image">
-                        🎒
-                    </div>
-
-                    <div>
-
-                        <div class="product-name">
-                            حقيبة عملية
-                        </div>
-
-                        <div class="product-sales">
-                            19 عملية بيع
-                        </div>
-
-                    </div>
-
-                    <div class="product-revenue">
-                        532,000 د.ع
-                    </div>
-
-                </div>
+                @endforelse
 
             </div>
 
@@ -927,7 +905,10 @@
 
                 </div>
 
-                <a href="/admin/inventory" class="panel-link">
+                <a
+                    href="{{ url('/admin/inventory') }}"
+                    class="panel-link"
+                >
                     إدارة المخزون
                 </a>
 
@@ -936,104 +917,76 @@
 
             <div class="panel-body">
 
-                <div class="inventory-row">
+                @forelse ($lowStock ?? [] as $product)
 
-                    <div class="inventory-top">
+                    @php
 
-                        <div class="inventory-name">
-                            سماعات لاسلكية
+                        /*
+                         * 20 قطعة تعتبر الحد المرجعي
+                         * لحساب عرض شريط المخزون.
+                         */
+
+                        $inventoryPercentage = min(
+                            100,
+                            max(
+                                5,
+                                (($product->stock ?? 0) / 20) * 100
+                            )
+                        );
+
+                    @endphp
+
+
+                    <div class="inventory-row">
+
+                        <div class="inventory-top">
+
+                            <div class="inventory-name">
+                                {{ $product->name }}
+                            </div>
+
+                            <div class="inventory-count">
+                                {{ number_format($product->stock ?? 0) }}
+                                قطع
+                            </div>
+
                         </div>
 
-                        <div class="inventory-count">
-                            3 قطع
+
+                        <div class="inventory-progress">
+
+                            <span
+                                style="
+                                    width: {{ $inventoryPercentage }}%;
+                                "
+                            ></span>
+
                         </div>
 
-                    </div>
 
-                    <div class="inventory-progress">
-                        <span style="width:18%;"></span>
-                    </div>
+                        <div class="inventory-note">
 
-                    <div class="inventory-note">
-                        المخزون منخفض جدًا
-                    </div>
+                            @if (($product->stock ?? 0) <= 3)
 
-                </div>
+                                المخزون منخفض جدًا
 
+                            @else
 
-                <div class="inventory-row">
+                                المخزون منخفض
 
-                    <div class="inventory-top">
+                            @endif
 
-                        <div class="inventory-name">
-                            ساعة ذكية
-                        </div>
-
-                        <div class="inventory-count">
-                            7 قطع
-                        </div>
-
-                    </div>
-
-                    <div class="inventory-progress">
-                        <span style="width:35%;"></span>
-                    </div>
-
-                    <div class="inventory-note">
-                        المخزون منخفض
-                    </div>
-
-                </div>
-
-
-                <div class="inventory-row">
-
-                    <div class="inventory-top">
-
-                        <div class="inventory-name">
-                            حامل هاتف مكتبي
-                        </div>
-
-                        <div class="inventory-count">
-                            9 قطع
-                        </div>
-
-                    </div>
-
-                    <div class="inventory-progress">
-                        <span style="width:42%;"></span>
-                    </div>
-
-                    <div class="inventory-note">
-                        المخزون منخفض
-                    </div>
-
-                </div>
-
-
-                <div class="inventory-row">
-
-                    <div class="inventory-top">
-
-                        <div class="inventory-name">
-                            حقيبة عملية
-                        </div>
-
-                        <div class="inventory-count">
-                            5 قطع
                         </div>
 
                     </div>
 
-                    <div class="inventory-progress">
-                        <span style="width:25%;"></span>
+                @empty
+
+                    <div class="dashboard-empty">
+                        لا توجد منتجات منخفضة المخزون
                     </div>
 
-                    <div class="inventory-note">
-                        المخزون منخفض جدًا
-                    </div>
-
-                </div>
+                @endforelse
 
             </div>
 

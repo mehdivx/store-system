@@ -4,6 +4,15 @@
 
 @section('content')
 
+@php
+    $store = \App\Models\Store::query()->first();
+
+    $storeAcceptingOrders =
+        $store &&
+        $store->is_active &&
+        $store->accept_orders;
+@endphp
+
 <style>
     /* =========================
        HERO
@@ -253,7 +262,8 @@
     }
 
     @keyframes heroFloat {
-        0%, 100% {
+        0%,
+        100% {
             transform: translateY(0);
         }
 
@@ -394,7 +404,8 @@
     }
 
     @keyframes floatingOne {
-        0%, 100% {
+        0%,
+        100% {
             transform: translateY(0);
         }
 
@@ -404,7 +415,8 @@
     }
 
     @keyframes floatingTwo {
-        0%, 100% {
+        0%,
+        100% {
             transform: translateY(0);
         }
 
@@ -548,133 +560,341 @@
     ========================= */
 
     .product-card {
-        flex: 0 0 250px;
-        background: white;
-        border: 1px solid #e5e7eb;
-        border-radius: 18px;
+        flex: 0 0 270px;
+        background: #ffffff;
+        border: 1px solid #e8eaf0;
+        border-radius: 22px;
         overflow: hidden;
         position: relative;
         direction: rtl;
         transition:
-            transform 0.2s ease,
-            box-shadow 0.2s ease;
+            transform 0.25s ease,
+            box-shadow 0.25s ease,
+            border-color 0.25s ease;
     }
 
     .product-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08);
+        transform: translateY(-7px);
+        box-shadow:
+            0 20px 45px rgba(15, 23, 42, 0.10),
+            0 5px 15px rgba(15, 23, 42, 0.04);
+        border-color: #dfe3ea;
     }
 
+    /* =========================
+       PRODUCT IMAGE
+    ========================= */
+
     .product-image {
-        height: 245px;
-        background: #f3f4f6;
+        height: 285px;
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 55px;
-        position: relative;
+        overflow: hidden;
         cursor: pointer;
+        background:
+            radial-gradient(
+                circle at center,
+                rgba(99, 102, 241, 0.07),
+                transparent 58%
+            ),
+            linear-gradient(
+                145deg,
+                #fafafa 0%,
+                #f3f4f6 100%
+            );
     }
 
-    .product-discount {
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: contain;
+        object-position: center;
+        padding: 22px;
+        transition:
+            transform 0.35s ease,
+            filter 0.35s ease;
+    }
+
+    .product-card:hover .product-image img {
+        transform: scale(1.055);
+        filter: brightness(1.02);
+    }
+
+    .product-image::after {
+        content: "";
         position: absolute;
-        top: 12px;
-        right: 12px;
-        background: #ef4444;
-        color: white;
-        padding: 6px 10px;
-        border-radius: 15px;
-        font-size: 12px;
-        font-weight: 700;
+        inset: 0;
+        background:
+            linear-gradient(
+                120deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.35) 50%,
+                transparent 70%
+            );
+        transform: translateX(120%);
+        transition: transform 0.6s ease;
         pointer-events: none;
     }
 
+    .product-card:hover .product-image::after {
+        transform: translateX(-120%);
+    }
+
+    /* =========================
+       FALLBACK ICON
+    ========================= */
+
+    .product-image-icon {
+        font-size: 70px;
+        filter: drop-shadow(
+            0 15px 20px rgba(15, 23, 42, 0.12)
+        );
+    }
+
+    /* =========================
+       DISCOUNT BADGE
+    ========================= */
+
+    .product-discount {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: #ef4444;
+        color: #ffffff;
+        padding: 6px 11px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1;
+        box-shadow:
+            0 6px 15px rgba(239, 68, 68, 0.20);
+        z-index: 4;
+        pointer-events: none;
+    }
+
+    /* =========================
+       FAVORITE
+    ========================= */
+
     .favorite-btn {
         position: absolute;
-        top: 12px;
-        left: 12px;
-        width: 36px;
-        height: 36px;
+        top: 14px;
+        left: 14px;
+        width: 38px;
+        height: 38px;
         border-radius: 50%;
-        border: none;
-        background: white;
+        border: 1px solid rgba(229, 231, 235, 0.9);
+        background: rgba(255, 255, 255, 0.94);
         color: #6b7280;
         cursor: pointer;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-        font-size: 17px;
-        transition: 0.2s ease;
-        z-index: 3;
+        box-shadow:
+            0 7px 18px rgba(15, 23, 42, 0.09);
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+            transform 0.2s ease,
+            color 0.2s ease,
+            background 0.2s ease;
+        z-index: 5;
     }
 
     .favorite-btn:hover {
         color: #ef4444;
-        transform: scale(1.05);
+        background: #ffffff;
+        transform: scale(1.08);
     }
 
+    .favorite-btn.active {
+        color: #ef4444;
+    }
+
+    .favorite-btn.loading {
+        opacity: 0.55;
+        pointer-events: none;
+        transform: scale(0.96);
+    }
+
+    /* =========================
+       PRODUCT CONTENT
+    ========================= */
+
     .product-content {
-        padding: 18px;
+        padding: 18px 18px 19px;
+        display: flex;
+        flex-direction: column;
     }
 
     .product-category {
-        font-size: 12px;
+        font-size: 11px;
         color: #9ca3af;
         margin-bottom: 7px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .product-title {
-        font-size: 17px;
+        font-size: 16px;
         color: #111827;
-        margin: 0 0 9px;
-        font-weight: 700;
-        line-height: 1.5;
-    }
-
-    .product-rating {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        color: #f59e0b;
-        font-size: 13px;
-        margin-bottom: 12px;
-    }
-
-    .product-rating span {
-        color: #9ca3af;
+        margin: 0 0 12px;
+        font-weight: 800;
+        line-height: 1.55;
+        min-height: 50px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 
     .product-price {
         display: flex;
-        align-items: center;
+        align-items: baseline;
         gap: 9px;
-        margin-bottom: 15px;
+        min-height: 31px;
+        margin-bottom: 16px;
     }
 
     .new-price {
-        font-size: 20px;
-        font-weight: 800;
+        font-size: 21px;
+        font-weight: 900;
         color: #111827;
+        white-space: nowrap;
     }
 
     .old-price {
         font-size: 13px;
         color: #9ca3af;
         text-decoration: line-through;
+        white-space: nowrap;
     }
+
+    /* =========================
+       ADD TO CART
+    ========================= */
 
     .add-cart-btn {
         width: 100%;
         border: none;
         background: #111827;
-        color: white;
-        padding: 12px;
-        border-radius: 10px;
+        color: #ffffff;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 12px;
         cursor: pointer;
-        font-weight: 700;
-        transition: 0.2s ease;
+        font-size: 13px;
+        font-weight: 800;
+        transition:
+            background 0.2s ease,
+            transform 0.2s ease,
+            box-shadow 0.2s ease;
     }
 
     .add-cart-btn:hover {
         background: #1f2937;
+        transform: translateY(-1px);
+        box-shadow:
+            0 8px 18px rgba(17, 24, 39, 0.15);
+    }
+
+    .add-cart-btn:active {
+        transform: translateY(0);
+    }
+
+    .add-cart-btn:disabled {
+        background: #e5e7eb;
+        color: #9ca3af;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .add-cart-btn:disabled:hover {
+        background: #e5e7eb;
+        transform: none;
+        box-shadow: none;
+    }
+
+    /* =========================
+       RESPONSIVE PRODUCTS
+    ========================= */
+
+    @media (max-width: 1000px) {
+        .product-card {
+            flex-basis: 245px;
+        }
+
+        .product-image {
+            height: 265px;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .product-card {
+            flex-basis: 225px;
+            border-radius: 19px;
+        }
+
+        .product-image {
+            height: 235px;
+        }
+
+        .product-image img {
+            padding: 18px;
+        }
+
+        .product-content {
+            padding: 16px;
+        }
+
+        .product-title {
+            font-size: 15px;
+        }
+
+        .new-price {
+            font-size: 19px;
+        }
+    }
+
+    @media (max-width: 450px) {
+        .product-card {
+            flex-basis: 205px;
+        }
+
+        .product-image {
+            height: 215px;
+        }
+
+        .product-image img {
+            padding: 15px;
+        }
+
+        .product-content {
+            padding: 14px;
+        }
+
+        .product-title {
+            font-size: 14px;
+            min-height: 44px;
+        }
+
+        .product-category {
+            font-size: 10px;
+        }
+
+        .new-price {
+            font-size: 18px;
+        }
+
+        .add-cart-btn {
+            min-height: 42px;
+            font-size: 12px;
+        }
     }
 
     /* =========================
@@ -903,26 +1123,45 @@
     }
 </style>
 
-
 {{-- =========================
-     TOAST
+TOAST
 ========================= --}}
 
 <div class="store-toast" id="storeToast">
-    <div class="store-toast-icon" id="storeToastIcon">✓</div>
+    <div class="store-toast-icon" id="storeToastIcon">
+        ✓
+    </div>
 
     <div class="store-toast-text" id="storeToastText">
         تمت العملية بنجاح
     </div>
 </div>
 
+{{-- =========================
+SESSION SUCCESS MESSAGE
+========================= --}}
+
+@if (session('status'))
+    <div
+        id="serverStatusMessage"
+        data-message="{{ session('status') }}"
+        hidden
+    ></div>
+@endif
+
+@if (session('verified'))
+    <div
+        id="emailVerifiedMessage"
+        data-message="تم تأكيد بريدك الإلكتروني بنجاح."
+        hidden
+    ></div>
+@endif
 
 {{-- =========================
-     HERO
+HERO
 ========================= --}}
 
 <section class="hero">
-
     <div class="hero-container">
 
         <div class="hero-content">
@@ -935,7 +1174,6 @@
             <h1>
                 تسوق بطريقة
                 <br>
-
                 <span class="hero-title-highlight">
                     أسهل وأذكى
                 </span>
@@ -948,14 +1186,26 @@
 
             <div class="hero-buttons">
 
-                <a href="/products" class="hero-btn hero-btn-primary">
+                <a
+                    href="/products"
+                    class="hero-btn hero-btn-primary"
+                >
                     تسوق الآن
-                    <span class="hero-btn-arrow">←</span>
+
+                    <span class="hero-btn-arrow">
+                        ←
+                    </span>
                 </a>
 
-                <a href="/categories" class="hero-btn hero-btn-secondary">
+                <a
+                    href="/categories"
+                    class="hero-btn hero-btn-secondary"
+                >
                     استكشف الأقسام
-                    <span class="hero-btn-arrow">←</span>
+
+                    <span class="hero-btn-arrow">
+                        ←
+                    </span>
                 </a>
 
             </div>
@@ -963,24 +1213,29 @@
             <div class="hero-benefits">
 
                 <div class="hero-benefit">
-                    <div class="hero-benefit-icon">✓</div>
+                    <div class="hero-benefit-icon">
+                        ✓
+                    </div>
                     منتجات مضمونة
                 </div>
 
                 <div class="hero-benefit">
-                    <div class="hero-benefit-icon">✓</div>
+                    <div class="hero-benefit-icon">
+                        ✓
+                    </div>
                     أسعار منافسة
                 </div>
 
                 <div class="hero-benefit">
-                    <div class="hero-benefit-icon">✓</div>
+                    <div class="hero-benefit-icon">
+                        ✓
+                    </div>
                     توصيل سريع
                 </div>
 
             </div>
 
         </div>
-
 
         <div class="hero-showcase">
 
@@ -1021,9 +1276,7 @@
 
             </div>
 
-
             <div class="floating-card">
-
                 <div class="floating-icon">
                     🛡️
                 </div>
@@ -1031,12 +1284,9 @@
                 <span>
                     جودة مضمونة
                 </span>
-
             </div>
 
-
             <div class="floating-card">
-
                 <div class="floating-icon">
                     📦
                 </div>
@@ -1044,18 +1294,15 @@
                 <span>
                     تشكيلة متنوعة
                 </span>
-
             </div>
 
         </div>
 
     </div>
-
 </section>
 
-
 {{-- =========================
-     CATEGORIES
+CATEGORIES
 ========================= --}}
 
 <section class="store-section" id="categories">
@@ -1068,12 +1315,14 @@
                 تصفح الأقسام
             </h2>
 
-            <a href="/categories" class="view-all">
+            <a
+                href="/categories"
+                class="view-all"
+            >
                 عرض الكل
             </a>
 
         </div>
-
 
         <div class="slider-wrapper">
 
@@ -1082,194 +1331,65 @@
                 class="slider-arrow slider-arrow-prev"
                 data-target="categoriesSlider"
                 data-direction="prev"
+                aria-label="السابق"
             >
                 ❮
             </button>
 
+            <div
+                class="slider"
+                id="categoriesSlider"
+            >
 
-            <div class="slider" id="categoriesSlider">
+                @forelse ($categories as $category)
 
-                <a href="/products?category=ملابس" class="category-card">
+                    <a
+                        href="/products?category={{ urlencode($category->slug) }}"
+                        class="category-card"
+                    >
 
-                    <div class="category-info">
+                        <div class="category-info">
 
-                        <div class="category-icon">
-                            👕
-                        </div>
+                            <div class="category-icon">
+                                {{ $category->icon ?? '📦' }}
+                            </div>
 
-                        <div class="category-text">
+                            <div class="category-text">
 
-                            <h3>
-                                ملابس
-                            </h3>
+                                <h3>
+                                    {{ $category->name }}
+                                </h3>
 
-                            <span>
-                                32 منتج
-                            </span>
+                                <span>
+                                    {{ $category->products_count }} منتج
+                                </span>
 
-                        </div>
-
-                    </div>
-
-                    <div class="category-arrow">
-                        ←
-                    </div>
-
-                </a>
-
-
-                <a href="/products?category=إلكترونيات" class="category-card">
-
-                    <div class="category-info">
-
-                        <div class="category-icon">
-                            💻
-                        </div>
-
-                        <div class="category-text">
-
-                            <h3>
-                                إلكترونيات
-                            </h3>
-
-                            <span>
-                                45 منتج
-                            </span>
+                            </div>
 
                         </div>
 
-                    </div>
-
-                    <div class="category-arrow">
-                        ←
-                    </div>
-
-                </a>
-
-
-                <a href="/products?category=إكسسوارات" class="category-card">
-
-                    <div class="category-info">
-
-                        <div class="category-icon">
-                            🕶️
+                        <div class="category-arrow">
+                            ←
                         </div>
 
-                        <div class="category-text">
+                    </a>
 
-                            <h3>
-                                إكسسوارات
-                            </h3>
+                @empty
 
-                            <span>
-                                27 منتج
-                            </span>
-
-                        </div>
-
+                    <div>
+                        لا توجد أقسام حالياً
                     </div>
 
-                    <div class="category-arrow">
-                        ←
-                    </div>
-
-                </a>
-
-
-                <a href="/products?category=المنزل" class="category-card">
-
-                    <div class="category-info">
-
-                        <div class="category-icon">
-                            🏠
-                        </div>
-
-                        <div class="category-text">
-
-                            <h3>
-                                المنزل
-                            </h3>
-
-                            <span>
-                                38 منتج
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    <div class="category-arrow">
-                        ←
-                    </div>
-
-                </a>
-
-
-                <a href="/products?category=ألعاب" class="category-card">
-
-                    <div class="category-info">
-
-                        <div class="category-icon">
-                            🎮
-                        </div>
-
-                        <div class="category-text">
-
-                            <h3>
-                                ألعاب
-                            </h3>
-
-                            <span>
-                                21 منتج
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    <div class="category-arrow">
-                        ←
-                    </div>
-
-                </a>
-
-
-                <a href="/products?category=رياضة" class="category-card">
-
-                    <div class="category-info">
-
-                        <div class="category-icon">
-                            ⚽
-                        </div>
-
-                        <div class="category-text">
-
-                            <h3>
-                                رياضة
-                            </h3>
-
-                            <span>
-                                19 منتج
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    <div class="category-arrow">
-                        ←
-                    </div>
-
-                </a>
+                @endforelse
 
             </div>
-
 
             <button
                 type="button"
                 class="slider-arrow slider-arrow-next"
                 data-target="categoriesSlider"
                 data-direction="next"
+                aria-label="التالي"
             >
                 ❯
             </button>
@@ -1280,9 +1400,8 @@
 
 </section>
 
-
 {{-- =========================
-     PRODUCTS
+PRODUCTS
 ========================= --}}
 
 <section class="store-section">
@@ -1295,12 +1414,14 @@
                 المنتجات
             </h2>
 
-            <a href="/products" class="view-all">
+            <a
+                href="/products"
+                class="view-all"
+            >
                 عرض الكل
             </a>
 
         </div>
-
 
         <div class="slider-wrapper">
 
@@ -1309,501 +1430,164 @@
                 class="slider-arrow slider-arrow-prev"
                 data-target="productsSlider"
                 data-direction="prev"
+                aria-label="السابق"
             >
                 ❮
             </button>
 
+            <div
+                class="slider"
+                id="productsSlider"
+            >
 
-            <div class="slider" id="productsSlider">
+                @forelse ($products as $product)
 
+                    @php
+                        $discount = $product->activeDiscount;
 
-                {{-- Product 1 --}}
+                        $finalPrice = $discount
+                            ? $discount->discountedPrice()
+                            : $product->price;
 
-                <div class="product-card">
+                        $oldPrice = $discount
+                            ? $product->price
+                            : $product->old_price;
 
-                    <div
-                        class="product-image product-link"
-                        data-product-id="1"
-                    >
-                        🎧
+                        $isFavorite =
+                            isset($favoriteProductIds[$product->id])
+                            && $favoriteProductIds[$product->id];
+                    @endphp
 
-                        <div class="product-discount">
-                            -20%
+                    <div class="product-card">
+
+                        <div
+                            class="product-image product-link"
+                            data-product-id="{{ $product->id }}"
+                            role="link"
+                            tabindex="0"
+                            aria-label="عرض تفاصيل {{ $product->name }}"
+                        >
+
+                            @if ($product->image_path)
+
+                                <img
+                                    src="{{ asset('storage/' . $product->image_path) }}"
+                                    alt="{{ $product->name }}"
+                                    loading="lazy"
+                                >
+
+                            @else
+
+                                <span class="product-image-icon">
+                                    {{ $product->icon ?? '🛍️' }}
+                                </span>
+
+                            @endif
+
+                            @if ($discount)
+
+                                <div class="product-discount">
+
+                                    @if ($discount->type === 'percentage')
+
+                                        -{{ number_format($discount->value) }}%
+
+                                    @else
+
+                                        -{{ number_format($discount->value) }} د.ع
+
+                                    @endif
+
+                                </div>
+
+                            @endif
+
+                            <button
+                                type="button"
+                                class="favorite-btn {{ $isFavorite ? 'active' : '' }}"
+                                data-product-id="{{ $product->id }}"
+                                data-store-url="{{ route('favorites.store', $product) }}"
+                                data-destroy-url="{{ route('favorites.destroy', $product) }}"
+                                data-login-url="{{ route('login') }}"
+                                aria-label="{{ $isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة' }}"
+                            >
+                                {{ $isFavorite ? '♥' : '♡' }}
+                            </button>
+
                         </div>
 
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
+                        <div class="product-content">
+
+                            <div class="product-category">
+                                {{ $product->category?->name ?? 'بدون قسم' }}
+                            </div>
+
+                            <h3 class="product-title">
+                                {{ $product->name }}
+                            </h3>
+
+                            <div class="product-price">
+
+                                <span class="new-price">
+                                    {{ number_format($finalPrice) }} د.ع
+                                </span>
+
+                                @if ($oldPrice)
+
+                                    <span class="old-price">
+                                        {{ number_format($oldPrice) }} د.ع
+                                    </span>
+
+                                @endif
+
+                            </div>
+
+                            <button
+                                type="button"
+                                class="add-cart-btn"
+                                data-add-to-cart
+                                data-product="{{ $product->name }}"
+                                data-product-id="{{ $product->id }}"
+                                data-quantity="{{ $product->stock > 0 && $storeAcceptingOrders ? 1 : 0 }}"
+                                @disabled($product->stock <= 0 || ! $storeAcceptingOrders)
+                            >
+
+                                @if (! $storeAcceptingOrders)
+
+                                    المتجر متوقف حالياً
+
+                                @elseif ($product->stock > 0)
+
+                                    أضف للسلة
+
+                                @else
+
+                                    غير متوفر
+
+                                @endif
+
+                            </button>
+
+                        </div>
 
                     </div>
 
-                    <div class="product-content">
+                @empty
 
-                        <div class="product-category">
-                            إلكترونيات
-                        </div>
-
-                        <h3 class="product-title">
-                            سماعات لاسلكية
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>4.8</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                35,000 د.ع
-                            </span>
-
-                            <span class="old-price">
-                                44,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="سماعات لاسلكية"
-                        >
-                            أضف للسلة
-                        </button>
-
+                    <div>
+                        لا توجد منتجات حالياً
                     </div>
 
-                </div>
-
-
-                {{-- Product 2 --}}
-
-                <div class="product-card">
-
-                    <div
-                        class="product-image product-link"
-                        data-product-id="2"
-                    >
-                        👟
-
-                        <div class="product-discount">
-                            -15%
-                        </div>
-
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
-
-                    </div>
-
-                    <div class="product-content">
-
-                        <div class="product-category">
-                            ملابس
-                        </div>
-
-                        <h3 class="product-title">
-                            حذاء رياضي
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>4.7</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                45,000 د.ع
-                            </span>
-
-                            <span class="old-price">
-                                53,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="حذاء رياضي"
-                        >
-                            أضف للسلة
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Product 3 --}}
-
-                <div class="product-card">
-
-                    <div
-                        class="product-image product-link"
-                        data-product-id="3"
-                    >
-                        ⌚
-
-                        <div class="product-discount">
-                            -25%
-                        </div>
-
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
-
-                    </div>
-
-                    <div class="product-content">
-
-                        <div class="product-category">
-                            إكسسوارات
-                        </div>
-
-                        <h3 class="product-title">
-                            ساعة ذكية
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>4.9</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                75,000 د.ع
-                            </span>
-
-                            <span class="old-price">
-                                100,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="ساعة ذكية"
-                        >
-                            أضف للسلة
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Product 4 --}}
-
-                <div class="product-card">
-
-                    <div
-                        class="product-image product-link"
-                        data-product-id="4"
-                    >
-                        🎒
-
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
-
-                    </div>
-
-                    <div class="product-content">
-
-                        <div class="product-category">
-                            إكسسوارات
-                        </div>
-
-                        <h3 class="product-title">
-                            حقيبة عملية
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★☆
-                            <span>4.5</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                28,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="حقيبة عملية"
-                        >
-                            أضف للسلة
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Product 5 --}}
-
-                <div class="product-card">
-
-                    <div
-                        class="product-image product-link"
-                        data-product-id="5"
-                    >
-                        📱
-
-                        <div class="product-discount">
-                            -10%
-                        </div>
-
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
-
-                    </div>
-
-                    <div class="product-content">
-
-                        <div class="product-category">
-                            إلكترونيات
-                        </div>
-
-                        <h3 class="product-title">
-                            حامل هاتف مكتبي
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>4.6</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                18,000 د.ع
-                            </span>
-
-                            <span class="old-price">
-                                20,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="حامل هاتف مكتبي"
-                        >
-                            أضف للسلة
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Product 6 --}}
-
-                <div class="product-card">
-
-                    <div
-                        class="product-image product-link"
-                        data-product-id="6"
-                    >
-                        🧴
-
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
-
-                    </div>
-
-                    <div class="product-content">
-
-                        <div class="product-category">
-                            المنزل
-                        </div>
-
-                        <h3 class="product-title">
-                            منتج منزلي عملي
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★☆
-                            <span>4.4</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                22,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="منتج منزلي عملي"
-                        >
-                            أضف للسلة
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Product 7 --}}
-
-                <div class="product-card">
-
-                    <div
-                        class="product-image product-link"
-                        data-product-id="7"
-                    >
-                        🖥️
-
-                        <div class="product-discount">
-                            -18%
-                        </div>
-
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
-
-                    </div>
-
-                    <div class="product-content">
-
-                        <div class="product-category">
-                            إلكترونيات
-                        </div>
-
-                        <h3 class="product-title">
-                            شاشة مكتبية
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>4.8</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                180,000 د.ع
-                            </span>
-
-                            <span class="old-price">
-                                220,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="شاشة مكتبية"
-                        >
-                            أضف للسلة
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Product 8 --}}
-
-                <div class="product-card">
-
-                    <div
-                        class="product-image product-link"
-                        data-product-id="8"
-                    >
-                        👕
-
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
-
-                    </div>
-
-                    <div class="product-content">
-
-                        <div class="product-category">
-                            ملابس
-                        </div>
-
-                        <h3 class="product-title">
-                            تيشيرت عصري
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>4.7</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                25,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="تيشيرت عصري"
-                        >
-                            أضف للسلة
-                        </button>
-
-                    </div>
-
-                </div>
+                @endforelse
 
             </div>
-
 
             <button
                 type="button"
                 class="slider-arrow slider-arrow-next"
                 data-target="productsSlider"
                 data-direction="next"
+                aria-label="التالي"
             >
                 ❯
             </button>
@@ -1814,9 +1598,8 @@
 
 </section>
 
-
 {{-- =========================
-     FEATURED PRODUCTS
+FEATURED PRODUCTS
 ========================= --}}
 
 <section class="store-section">
@@ -1829,12 +1612,14 @@
                 المنتجات المميزة
             </h2>
 
-            <a href="/products" class="view-all">
+            <a
+                href="/products"
+                class="view-all"
+            >
                 عرض الكل
             </a>
 
         </div>
-
 
         <div class="slider-wrapper">
 
@@ -1843,391 +1628,164 @@
                 class="slider-arrow slider-arrow-prev"
                 data-target="featuredSlider"
                 data-direction="prev"
+                aria-label="السابق"
             >
                 ❮
             </button>
 
+            <div
+                class="slider"
+                id="featuredSlider"
+            >
 
-            <div class="slider" id="featuredSlider">
+                @forelse ($featuredProducts as $product)
 
+                    @php
+                        $discount = $product->activeDiscount;
 
-                {{-- Featured 1 --}}
+                        $finalPrice = $discount
+                            ? $discount->discountedPrice()
+                            : $product->price;
 
-                <div class="product-card">
+                        $oldPrice = $discount
+                            ? $product->price
+                            : $product->old_price;
 
-                    <div
-                        class="product-image product-link"
-                        data-product-id="9"
-                    >
-                        🎧
+                        $isFavorite =
+                            isset($favoriteProductIds[$product->id])
+                            && $favoriteProductIds[$product->id];
+                    @endphp
 
-                        <div class="product-discount">
-                            -30%
+                    <div class="product-card">
+
+                        <div
+                            class="product-image product-link"
+                            data-product-id="{{ $product->id }}"
+                            role="link"
+                            tabindex="0"
+                            aria-label="عرض تفاصيل {{ $product->name }}"
+                        >
+
+                            @if ($product->image_path)
+
+                                <img
+                                    src="{{ asset('storage/' . $product->image_path) }}"
+                                    alt="{{ $product->name }}"
+                                    loading="lazy"
+                                >
+
+                            @else
+
+                                <span class="product-image-icon">
+                                    {{ $product->icon ?? '🛍️' }}
+                                </span>
+
+                            @endif
+
+                            @if ($discount)
+
+                                <div class="product-discount">
+
+                                    @if ($discount->type === 'percentage')
+
+                                        -{{ number_format($discount->value) }}%
+
+                                    @else
+
+                                        -{{ number_format($discount->value) }} د.ع
+
+                                    @endif
+
+                                </div>
+
+                            @endif
+
+                            <button
+                                type="button"
+                                class="favorite-btn {{ $isFavorite ? 'active' : '' }}"
+                                data-product-id="{{ $product->id }}"
+                                data-store-url="{{ route('favorites.store', $product) }}"
+                                data-destroy-url="{{ route('favorites.destroy', $product) }}"
+                                data-login-url="{{ route('login') }}"
+                                aria-label="{{ $isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة' }}"
+                            >
+                                {{ $isFavorite ? '♥' : '♡' }}
+                            </button>
+
                         </div>
 
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
+                        <div class="product-content">
+
+                            <div class="product-category">
+                                {{ $product->category?->name ?? 'بدون قسم' }}
+                            </div>
+
+                            <h3 class="product-title">
+                                {{ $product->name }}
+                            </h3>
+
+                            <div class="product-price">
+
+                                <span class="new-price">
+                                    {{ number_format($finalPrice) }} د.ع
+                                </span>
+
+                                @if ($oldPrice)
+
+                                    <span class="old-price">
+                                        {{ number_format($oldPrice) }} د.ع
+                                    </span>
+
+                                @endif
+
+                            </div>
+
+                            <button
+                                type="button"
+                                class="add-cart-btn"
+                                data-add-to-cart
+                                data-product="{{ $product->name }}"
+                                data-product-id="{{ $product->id }}"
+                                data-quantity="{{ $product->stock > 0 && $storeAcceptingOrders ? 1 : 0 }}"
+                                @disabled($product->stock <= 0 || ! $storeAcceptingOrders)
+                            >
+
+                                @if (! $storeAcceptingOrders)
+
+                                    المتجر متوقف حالياً
+
+                                @elseif ($product->stock > 0)
+
+                                    أضف للسلة
+
+                                @else
+
+                                    غير متوفر
+
+                                @endif
+
+                            </button>
+
+                        </div>
 
                     </div>
 
-                    <div class="product-content">
+                @empty
 
-                        <div class="product-category">
-                            إلكترونيات
-                        </div>
-
-                        <h3 class="product-title">
-                            سماعة احترافية
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>4.9</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                55,000 د.ع
-                            </span>
-
-                            <span class="old-price">
-                                79,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="سماعة احترافية"
-                        >
-                            أضف للسلة
-                        </button>
-
+                    <div>
+                        لا توجد منتجات مميزة حالياً
                     </div>
 
-                </div>
-
-
-                {{-- Featured 2 --}}
-
-                <div class="product-card">
-
-                    <div
-                        class="product-image product-link"
-                        data-product-id="10"
-                    >
-                        ⌚
-
-                        <div class="product-discount">
-                            -20%
-                        </div>
-
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
-
-                    </div>
-
-                    <div class="product-content">
-
-                        <div class="product-category">
-                            إكسسوارات
-                        </div>
-
-                        <h3 class="product-title">
-                            ساعة ذكية متطورة
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>4.9</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                95,000 د.ع
-                            </span>
-
-                            <span class="old-price">
-                                120,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="ساعة ذكية متطورة"
-                        >
-                            أضف للسلة
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Featured 3 --}}
-
-                <div class="product-card">
-
-                    <div
-                        class="product-image product-link"
-                        data-product-id="11"
-                    >
-                        👟
-
-                        <div class="product-discount">
-                            -15%
-                        </div>
-
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
-
-                    </div>
-
-                    <div class="product-content">
-
-                        <div class="product-category">
-                            ملابس
-                        </div>
-
-                        <h3 class="product-title">
-                            حذاء رياضي فاخر
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>4.8</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                65,000 د.ع
-                            </span>
-
-                            <span class="old-price">
-                                76,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="حذاء رياضي فاخر"
-                        >
-                            أضف للسلة
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Featured 4 --}}
-
-                <div class="product-card">
-
-                    <div
-                        class="product-image product-link"
-                        data-product-id="12"
-                    >
-                        💻
-
-                        <div class="product-discount">
-                            -12%
-                        </div>
-
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
-
-                    </div>
-
-                    <div class="product-content">
-
-                        <div class="product-category">
-                            إلكترونيات
-                        </div>
-
-                        <h3 class="product-title">
-                            لابتوب للعمل والدراسة
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>4.9</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                850,000 د.ع
-                            </span>
-
-                            <span class="old-price">
-                                970,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="لابتوب للعمل والدراسة"
-                        >
-                            أضف للسلة
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Featured 5 --}}
-
-                <div class="product-card">
-
-                    <div
-                        class="product-image product-link"
-                        data-product-id="13"
-                    >
-                        🎮
-
-                        <div class="product-discount">
-                            -10%
-                        </div>
-
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
-
-                    </div>
-
-                    <div class="product-content">
-
-                        <div class="product-category">
-                            ألعاب
-                        </div>
-
-                        <h3 class="product-title">
-                            يد تحكم لاسلكية
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>4.7</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                48,000 د.ع
-                            </span>
-
-                            <span class="old-price">
-                                53,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="يد تحكم لاسلكية"
-                        >
-                            أضف للسلة
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Featured 6 --}}
-
-                <div class="product-card">
-
-                    <div
-                        class="product-image product-link"
-                        data-product-id="14"
-                    >
-                        🏠
-
-                        <button
-                            type="button"
-                            class="favorite-btn"
-                        >
-                            ♡
-                        </button>
-
-                    </div>
-
-                    <div class="product-content">
-
-                        <div class="product-category">
-                            المنزل
-                        </div>
-
-                        <h3 class="product-title">
-                            جهاز منزلي ذكي
-                        </h3>
-
-                        <div class="product-rating">
-                            ★★★★☆
-                            <span>4.5</span>
-                        </div>
-
-                        <div class="product-price">
-
-                            <span class="new-price">
-                                70,000 د.ع
-                            </span>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            class="add-cart-btn"
-                            data-product="جهاز منزلي ذكي"
-                        >
-                            أضف للسلة
-                        </button>
-
-                    </div>
-
-                </div>
+                @endforelse
 
             </div>
-
 
             <button
                 type="button"
                 class="slider-arrow slider-arrow-next"
                 data-target="featuredSlider"
                 data-direction="next"
+                aria-label="التالي"
             >
                 ❯
             </button>
@@ -2238,8 +1796,21 @@
 
 </section>
 
-
 <script>
+    /* ============================================
+       LARAVEL CSRF TOKEN
+    ============================================ */
+
+    const csrfToken = document
+        .querySelector('meta[name="csrf-token"]')
+        ?.getAttribute('content');
+
+    /* ============================================
+       AUTH STATE
+    ============================================ */
+
+    const userIsAuthenticated =
+        @json(auth()->check() && auth()->user()->hasVerifiedEmail());
 
     /* ============================================
        TOAST
@@ -2248,10 +1819,18 @@
     let toastTimer;
 
     function showStoreToast(message, type = 'success') {
+        const toast =
+            document.getElementById('storeToast');
 
-        const toast = document.getElementById('storeToast');
-        const icon = document.getElementById('storeToastIcon');
-        const text = document.getElementById('storeToastText');
+        const icon =
+            document.getElementById('storeToastIcon');
+
+        const text =
+            document.getElementById('storeToastText');
+
+        if (!toast || !icon || !text) {
+            return;
+        }
 
         clearTimeout(toastTimer);
 
@@ -2270,27 +1849,45 @@
 
         toastTimer = setTimeout(function () {
             toast.classList.remove('show');
-        }, 2500);
+        }, 3500);
     }
 
+    /* ============================================
+       LARAVEL SESSION MESSAGES
+    ============================================ */
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const serverStatus =
+            document.getElementById('serverStatusMessage');
+
+        const emailVerified =
+            document.getElementById('emailVerifiedMessage');
+
+        if (serverStatus) {
+            const message =
+                serverStatus.dataset.message;
+
+            if (message) {
+                showStoreToast(message);
+            }
+        } else if (emailVerified) {
+            const message =
+                emailVerified.dataset.message;
+
+            if (message) {
+                showStoreToast(message);
+            }
+        }
+    });
 
     /* ============================================
        PRODUCT IMAGE -> PRODUCT DETAILS
     ============================================ */
 
     document.querySelectorAll('.product-link').forEach(function (image) {
-
-        image.addEventListener('click', function (e) {
-
-            /*
-             * إذا الضغط كان على المفضلة
-             * لا ننتقل للتفاصيل
-             */
-            if (e.target.closest('.favorite-btn')) {
-                return;
-            }
-
-            const productId = this.dataset.productId;
+        function openProduct() {
+            const productId =
+                this.dataset.productId;
 
             if (!productId) {
                 showStoreToast(
@@ -2301,94 +1898,210 @@
                 return;
             }
 
-            window.location.href = '/products/' + productId;
+            window.location.href =
+                '/products/' + encodeURIComponent(productId);
+        }
 
+        image.addEventListener('click', function (e) {
+            if (e.target.closest('.favorite-btn')) {
+                return;
+            }
+
+            openProduct.call(this);
         });
 
-    });
+        image.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
 
-
-    /* ============================================
-       ADD TO CART
-    ============================================ */
-
-    document.querySelectorAll('.add-cart-btn').forEach(function (button) {
-
-        button.addEventListener('click', function (e) {
-
-            e.preventDefault();
-            e.stopPropagation();
-
-            const productName =
-                this.dataset.product || 'المنتج';
-
-            /*
-             * Frontend فقط حاليا
-             * لاحقا هنا راح يصير منطق السلة الحقيقي
-             */
-            showStoreToast(
-                'تمت إضافة ' + productName + ' إلى السلة بنجاح'
-            );
-
+                openProduct.call(this);
+            }
         });
-
     });
 
+    /*
+    |--------------------------------------------------------------------------
+    | ADD TO CART
+    |--------------------------------------------------------------------------
+    |
+    | الإضافة للسلة تتم من خلال النظام المركزي الموجود في layouts.app
+    | عن طريق data-add-to-cart.
+    |
+    | لا يوجد هنا fetch مستقل للإضافة للسلة.
+    |
+    |--------------------------------------------------------------------------
+    */
 
     /* ============================================
        FAVORITES
     ============================================ */
 
     document.querySelectorAll('.favorite-btn').forEach(function (button) {
-
-        button.addEventListener('click', function (e) {
-
+        button.addEventListener('click', async function (e) {
             e.preventDefault();
             e.stopPropagation();
+
+            if (!userIsAuthenticated) {
+                const loginUrl =
+                    this.dataset.loginUrl || '/login';
+
+                window.location.href =
+                    loginUrl;
+
+                return;
+            }
+
+            if (this.classList.contains('loading')) {
+                return;
+            }
 
             const isFavorite =
                 this.classList.contains('active');
 
-            if (!isFavorite) {
+            const storeUrl =
+                this.dataset.storeUrl;
 
-                this.classList.add('active');
+            const destroyUrl =
+                this.dataset.destroyUrl;
 
-                this.textContent = '♥';
-                this.style.color = '#ef4444';
-
+            if (!storeUrl || !destroyUrl) {
                 showStoreToast(
-                    'تمت إضافة المنتج إلى المفضلة'
+                    'تعذر تنفيذ عملية المفضلة',
+                    'error'
                 );
 
-            } else {
-
-                this.classList.remove('active');
-
-                this.textContent = '♡';
-                this.style.color = '#6b7280';
-
-                showStoreToast(
-                    'تمت إزالة المنتج من المفضلة'
-                );
-
+                return;
             }
 
+            const url =
+                isFavorite
+                    ? destroyUrl
+                    : storeUrl;
+
+            const method =
+                isFavorite
+                    ? 'DELETE'
+                    : 'POST';
+
+            this.classList.add('loading');
+
+            try {
+                const response =
+                    await fetch(url, {
+                        method: method,
+
+                        headers: {
+                            'X-CSRF-TOKEN':
+                                csrfToken,
+
+                            'Accept':
+                                'application/json',
+
+                            'Content-Type':
+                                'application/json',
+
+                            'X-Requested-With':
+                                'XMLHttpRequest'
+                        },
+
+                        credentials: 'same-origin'
+                    });
+
+                if (response.status === 401) {
+                    window.location.href =
+                        this.dataset.loginUrl || '/login';
+
+                    return;
+                }
+
+                if (!response.ok) {
+                    let errorMessage =
+                        'تعذر تنفيذ العملية. حاول مرة أخرى.';
+
+                    try {
+                        const errorData =
+                            await response.json();
+
+                        if (errorData.message) {
+                            errorMessage =
+                                errorData.message;
+                        }
+                    } catch (error) {
+                        // تجاهل خطأ قراءة JSON
+                    }
+
+                    showStoreToast(
+                        errorMessage,
+                        'error'
+                    );
+
+                    return;
+                }
+
+                const data =
+                    await response.json();
+
+                if (data.favorited === true) {
+                    this.classList.add('active');
+
+                    this.textContent = '♥';
+
+                    this.setAttribute(
+                        'aria-label',
+                        'إزالة من المفضلة'
+                    );
+                } else {
+                    this.classList.remove('active');
+
+                    this.textContent = '♡';
+
+                    this.setAttribute(
+                        'aria-label',
+                        'إضافة إلى المفضلة'
+                    );
+                }
+
+                if (
+                    typeof data.favorite_count !== 'undefined' &&
+                    typeof window.updateFavoriteCount === 'function'
+                ) {
+                    window.updateFavoriteCount(
+                        data.favorite_count
+                    );
+                }
+
+                if (data.message) {
+                    showStoreToast(
+                        data.message
+                    );
+                }
+
+            } catch (error) {
+                showStoreToast(
+                    'تعذر الاتصال بالخادم. حاول مرة أخرى.',
+                    'error'
+                );
+
+            } finally {
+                this.classList.remove('loading');
+            }
         });
-
     });
-
 
     /* ============================================
        SLIDER ARROWS
     ============================================ */
 
     document.querySelectorAll('.slider-arrow').forEach(function (button) {
-
         button.addEventListener('click', function () {
+            const targetId =
+                this.dataset.target;
 
-            const targetId = this.dataset.target;
-            const direction = this.dataset.direction;
-            const slider = document.getElementById(targetId);
+            const direction =
+                this.dataset.direction;
+
+            const slider =
+                document.getElementById(targetId);
 
             if (!slider) {
                 return;
@@ -2397,38 +2110,29 @@
             const amount = 530;
 
             if (direction === 'next') {
-
                 slider.scrollBy({
                     left: -amount,
                     behavior: 'smooth'
                 });
-
             } else {
-
                 slider.scrollBy({
                     left: amount,
                     behavior: 'smooth'
                 });
-
             }
-
         });
-
     });
-
 
     /* ============================================
        MOUSE DRAG
     ============================================ */
 
     document.querySelectorAll('.slider').forEach(function (slider) {
-
         let isDown = false;
         let startX;
         let scrollLeft;
 
         slider.addEventListener('mousedown', function (e) {
-
             isDown = true;
 
             slider.classList.add('dragging');
@@ -2438,30 +2142,21 @@
 
             scrollLeft =
                 slider.scrollLeft;
-
         });
-
 
         slider.addEventListener('mouseleave', function () {
-
             isDown = false;
 
             slider.classList.remove('dragging');
-
         });
-
 
         slider.addEventListener('mouseup', function () {
-
             isDown = false;
 
             slider.classList.remove('dragging');
-
         });
 
-
         slider.addEventListener('mousemove', function (e) {
-
             if (!isDown) {
                 return;
             }
@@ -2476,11 +2171,8 @@
 
             slider.scrollLeft =
                 scrollLeft - walk;
-
         });
-
     });
-
 </script>
 
 @endsection

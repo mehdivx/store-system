@@ -1,278 +1,8 @@
 @extends('layouts.app')
 
+@section('title', 'السلة')
+
 @section('content')
-
-<div class="cart-page">
-
-    <!-- Page Header -->
-    <section class="cart-header">
-        <div>
-            <span class="cart-badge">🛒 سلة التسوق</span>
-            <h1>سلة مشترياتك</h1>
-            <p>راجع منتجاتك وكمياتها قبل إتمام الطلب</p>
-        </div>
-
-        <a href="/products" class="continue-top">
-            ← متابعة التسوق
-        </a>
-    </section>
-
-
-    <!-- Cart Content -->
-    <section class="cart-layout">
-
-        <!-- Products -->
-        <div class="cart-products">
-
-            <div class="cart-products-header">
-                <div>
-                    <h2>المنتجات</h2>
-                    <span id="items-count">4 منتجات</span>
-                </div>
-
-                <button type="button" class="clear-cart" id="clear-cart">
-                    حذف الكل
-                </button>
-            </div>
-
-
-            <!-- Product 1 -->
-            <div class="cart-item" data-price="35000">
-
-                <div class="product-image">
-                    <img
-                        src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=300&q=80"
-                        alt="سماعات لاسلكية"
-                    >
-                </div>
-
-                <div class="product-info">
-                    <span class="product-category">إلكترونيات</span>
-
-                    <h3>سماعات لاسلكية</h3>
-
-                    <div class="product-rating">
-                        ★ 4.8
-                    </div>
-
-                    <div class="mobile-price">
-                        35,000 د.ع
-                    </div>
-                </div>
-
-                <div class="quantity-box">
-                    <button type="button" class="quantity-btn decrease">−</button>
-                    <span class="quantity">1</span>
-                    <button type="button" class="quantity-btn increase">+</button>
-                </div>
-
-                <div class="item-total">
-                    <strong>35,000 د.ع</strong>
-                </div>
-
-                <button type="button" class="delete-item" aria-label="حذف المنتج">
-                    ×
-                </button>
-
-            </div>
-
-
-            <!-- Product 2 -->
-            <div class="cart-item" data-price="45000">
-
-                <div class="product-image">
-                    <img
-                        src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=300&q=80"
-                        alt="حذاء رياضي"
-                    >
-                </div>
-
-                <div class="product-info">
-                    <span class="product-category">ملابس</span>
-
-                    <h3>حذاء رياضي</h3>
-
-                    <div class="product-rating">
-                        ★ 4.7
-                    </div>
-
-                    <div class="mobile-price">
-                        45,000 د.ع
-                    </div>
-                </div>
-
-                <div class="quantity-box">
-                    <button type="button" class="quantity-btn decrease">−</button>
-                    <span class="quantity">2</span>
-                    <button type="button" class="quantity-btn increase">+</button>
-                </div>
-
-                <div class="item-total">
-                    <strong>90,000 د.ع</strong>
-                </div>
-
-                <button type="button" class="delete-item" aria-label="حذف المنتج">
-                    ×
-                </button>
-
-            </div>
-
-
-            <!-- Product 3 -->
-            <div class="cart-item" data-price="75000">
-
-                <div class="product-image">
-                    <img
-                        src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=300&q=80"
-                        alt="ساعة ذكية"
-                    >
-                </div>
-
-                <div class="product-info">
-                    <span class="product-category">إكسسوارات</span>
-
-                    <h3>ساعة ذكية</h3>
-
-                    <div class="product-rating">
-                        ★ 4.9
-                    </div>
-
-                    <div class="mobile-price">
-                        75,000 د.ع
-                    </div>
-                </div>
-
-                <div class="quantity-box">
-                    <button type="button" class="quantity-btn decrease">−</button>
-                    <span class="quantity">1</span>
-                    <button type="button" class="quantity-btn increase">+</button>
-                </div>
-
-                <div class="item-total">
-                    <strong>75,000 د.ع</strong>
-                </div>
-
-                <button type="button" class="delete-item" aria-label="حذف المنتج">
-                    ×
-                </button>
-
-            </div>
-
-
-            <!-- Empty State -->
-            <div class="empty-cart" id="empty-cart">
-
-                <div class="empty-icon">
-                    🛒
-                </div>
-
-                <h2>السلة فارغة</h2>
-
-                <p>
-                    ما عندك منتجات بالسلة حاليا
-                </p>
-
-                <a href="/products" class="shop-btn">
-                    ابدأ التسوق
-                </a>
-
-            </div>
-
-        </div>
-
-
-        <!-- Summary -->
-        <aside class="cart-summary">
-
-            <h2>ملخص الطلب</h2>
-
-
-            <div class="summary-row">
-                <span>عدد المنتجات</span>
-                <strong id="summary-count">4</strong>
-            </div>
-
-            <div class="summary-row">
-                <span>المجموع الفرعي</span>
-                <strong id="subtotal">200,000 د.ع</strong>
-            </div>
-
-            <div class="summary-row">
-                <span>التوصيل</span>
-                <strong id="shipping">5,000 د.ع</strong>
-            </div>
-
-
-            <div class="divider"></div>
-
-
-            <!-- Coupon -->
-            <div class="coupon-box">
-
-                <label for="coupon">
-                    هل عندك كوبون خصم؟
-                </label>
-
-                <div class="coupon-input">
-                    <input
-                        type="text"
-                        id="coupon"
-                        placeholder="أدخل رمز الكوبون"
-                    >
-
-                    <button type="button" id="apply-coupon">
-                        تطبيق
-                    </button>
-                </div>
-
-                <small id="coupon-message"></small>
-
-            </div>
-
-
-            <div class="summary-row discount-row" id="discount-row">
-                <span>الخصم</span>
-                <strong id="discount">0 د.ع</strong>
-            </div>
-
-
-            <div class="divider"></div>
-
-
-            <div class="total-row">
-                <span>الإجمالي</span>
-                <strong id="grand-total">
-                    205,000 د.ع
-                </strong>
-            </div>
-
-
-            <button type="button" class="checkout-btn" id="checkout-btn">
-                متابعة إلى الدفع
-                <span>←</span>
-            </button>
-
-
-            <a href="/products" class="continue-shopping">
-                ← متابعة التسوق
-            </a>
-
-
-            <div class="secure-box">
-                <div class="secure-icon">🔒</div>
-
-                <div>
-                    <strong>تسوق بأمان</strong>
-                    <p>بيانات طلبك محمية وآمنة</p>
-                </div>
-            </div>
-
-        </aside>
-
-    </section>
-
-</div>
-
 
 <style>
 
@@ -287,8 +17,9 @@
         color: #111827;
     }
 
-
-    /* Header */
+    /* =========================
+       HEADER
+    ========================= */
 
     .cart-header {
         display: flex;
@@ -330,8 +61,9 @@
         white-space: nowrap;
     }
 
-
-    /* Layout */
+    /* =========================
+       LAYOUT
+    ========================= */
 
     .cart-layout {
         display: grid;
@@ -340,8 +72,9 @@
         align-items: start;
     }
 
-
-    /* Products */
+    /* =========================
+       PRODUCTS
+    ========================= */
 
     .cart-products {
         background: #ffffff;
@@ -375,10 +108,16 @@
         cursor: pointer;
         font-size: 13px;
         font-weight: 700;
+        font-family: inherit;
     }
 
+    .clear-cart:hover {
+        color: #dc2626;
+    }
 
-    /* Cart Item */
+    /* =========================
+       CART ITEM
+    ========================= */
 
     .cart-item {
         display: grid;
@@ -394,12 +133,23 @@
         background: #fafafa;
     }
 
+    .cart-item:last-child {
+        border-bottom: 0;
+    }
+
+    .cart-item.unavailable {
+        opacity: 0.72;
+    }
+
     .product-image {
         width: 100px;
         height: 100px;
         border-radius: 16px;
         overflow: hidden;
         background: #f3f4f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .product-image img {
@@ -407,6 +157,13 @@
         height: 100%;
         object-fit: cover;
         display: block;
+    }
+
+    .no-image {
+        color: #9ca3af;
+        font-size: 11px;
+        text-align: center;
+        padding: 8px;
     }
 
     .product-category {
@@ -423,20 +180,29 @@
     .product-info h3 {
         margin: 0 0 7px;
         font-size: 16px;
+        line-height: 1.5;
     }
 
-    .product-rating {
-        color: #f59e0b;
-        font-size: 13px;
+    .product-sku {
+        color: #9ca3af;
+        font-size: 11px;
+        margin-bottom: 5px;
+    }
+
+    .unavailable-message {
+        color: #dc2626;
+        font-size: 11px;
         font-weight: 700;
+        margin-top: 5px;
     }
 
     .mobile-price {
         display: none;
     }
 
-
-    /* Quantity */
+    /* =========================
+       QUANTITY
+    ========================= */
 
     .quantity-box {
         display: flex;
@@ -457,11 +223,17 @@
         font-size: 19px;
         color: #374151;
         transition: 0.2s;
+        font-family: inherit;
     }
 
-    .quantity-btn:hover {
+    .quantity-btn:hover:not(:disabled) {
         background: #eef2ff;
         color: #4f46e5;
+    }
+
+    .quantity-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
     }
 
     .quantity {
@@ -471,8 +243,9 @@
         font-weight: 800;
     }
 
-
-    /* Item Total */
+    /* =========================
+       ITEM TOTAL
+    ========================= */
 
     .item-total {
         text-align: center;
@@ -483,8 +256,9 @@
         white-space: nowrap;
     }
 
-
-    /* Delete */
+    /* =========================
+       DELETE
+    ========================= */
 
     .delete-item {
         width: 34px;
@@ -497,6 +271,7 @@
         font-size: 22px;
         line-height: 1;
         transition: 0.2s;
+        font-family: inherit;
     }
 
     .delete-item:hover {
@@ -504,8 +279,15 @@
         transform: scale(1.05);
     }
 
+    .delete-item:disabled,
+    .clear-cart:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
 
-    /* Summary */
+    /* =========================
+       SUMMARY
+    ========================= */
 
     .cart-summary {
         position: sticky;
@@ -537,20 +319,38 @@
         white-space: nowrap;
     }
 
+    .discount-row {
+        display: none;
+    }
+
+    .discount-row strong {
+        color: #16a34a;
+    }
+
     .divider {
         height: 1px;
         background: #eef0f3;
         margin: 20px 0;
     }
 
+    /* =========================
+       COUPON
+    ========================= */
 
-    /* Coupon */
+    .coupon-box {
+        margin: 22px 0 4px;
+        padding: 15px;
+        background: #f8fafc;
+        border: 1px solid #eef0f3;
+        border-radius: 14px;
+    }
 
     .coupon-box label {
         display: block;
         margin-bottom: 10px;
         font-size: 13px;
         font-weight: 800;
+        color: #111827;
     }
 
     .coupon-input {
@@ -561,18 +361,29 @@
     .coupon-input input {
         width: 100%;
         min-width: 0;
+        height: 43px;
         border: 1px solid #e5e7eb;
         border-radius: 10px;
-        padding: 12px;
+        padding: 0 12px;
         outline: none;
         font-family: inherit;
+        font-size: 13px;
+        background: #fff;
+        text-transform: uppercase;
     }
 
     .coupon-input input:focus {
         border-color: #6366f1;
     }
 
+    .coupon-input input::placeholder {
+        text-transform: none;
+        color: #9ca3af;
+    }
+
     .coupon-input button {
+        flex-shrink: 0;
+        height: 43px;
         border: 0;
         border-radius: 10px;
         background: #111827;
@@ -581,28 +392,37 @@
         cursor: pointer;
         font-family: inherit;
         font-weight: 700;
+        transition: 0.2s;
+    }
+
+    .coupon-input button:hover:not(:disabled) {
+        background: #1f2937;
+    }
+
+    .coupon-input button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
     }
 
     #coupon-message {
         display: block;
         margin-top: 8px;
         font-size: 12px;
+        line-height: 1.6;
+        min-height: 18px;
     }
 
-
-    /* Discount */
-
-    .discount-row {
-        margin-top: 18px;
-        display: none;
-    }
-
-    .discount-row strong {
+    .coupon-success {
         color: #16a34a;
     }
 
+    .coupon-error {
+        color: #dc2626;
+    }
 
-    /* Total */
+    /* =========================
+       TOTAL
+    ========================= */
 
     .total-row {
         display: flex;
@@ -623,8 +443,9 @@
         white-space: nowrap;
     }
 
-
-    /* Checkout */
+    /* =========================
+       CHECKOUT
+    ========================= */
 
     .checkout-btn {
         width: 100%;
@@ -642,6 +463,7 @@
         align-items: center;
         gap: 12px;
         transition: 0.2s;
+        text-decoration: none;
     }
 
     .checkout-btn:hover {
@@ -659,8 +481,13 @@
         font-weight: 700;
     }
 
+    .continue-shopping:hover {
+        color: #4f46e5;
+    }
 
-    /* Secure */
+    /* =========================
+       SECURE
+    ========================= */
 
     .secure-box {
         display: flex;
@@ -680,6 +507,7 @@
         justify-content: center;
         background: white;
         border-radius: 10px;
+        flex-shrink: 0;
     }
 
     .secure-box strong {
@@ -694,11 +522,11 @@
         font-size: 11px;
     }
 
-
-    /* Empty */
+    /* =========================
+       EMPTY
+    ========================= */
 
     .empty-cart {
-        display: none;
         padding: 70px 25px;
         text-align: center;
     }
@@ -735,8 +563,9 @@
         font-weight: 700;
     }
 
-
-    /* Responsive */
+    /* =========================
+       RESPONSIVE
+    ========================= */
 
     @media (max-width: 1000px) {
 
@@ -749,7 +578,6 @@
         }
 
     }
-
 
     @media (max-width: 700px) {
 
@@ -809,221 +637,1173 @@
             padding: 18px 15px;
         }
 
+        .cart-summary {
+            padding: 20px;
+        }
+
+        .coupon-input {
+            flex-direction: column;
+        }
+
+        .coupon-input button {
+            width: 100%;
+        }
+
     }
 
 </style>
+
+
+<div class="cart-page">
+
+    {{-- =========================
+         HEADER
+    ========================= --}}
+
+    <section class="cart-header">
+
+        <div>
+
+            <span class="cart-badge">
+                🛒 سلة التسوق
+            </span>
+
+            <h1>
+                سلة مشترياتك
+            </h1>
+
+            <p>
+                راجع منتجاتك وكمياتها قبل إتمام الطلب
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url('/products') }}"
+            class="continue-top"
+        >
+            ← متابعة التسوق
+        </a>
+
+    </section>
+
+
+    {{-- =========================
+         CART
+    ========================= --}}
+
+    <section class="cart-layout">
+
+        <div class="cart-products">
+
+            <div class="cart-products-header">
+
+                <div>
+
+                    <h2>
+                        المنتجات
+                    </h2>
+
+                    <span>
+                        {{ $cartItems->sum('quantity') }} منتجات
+                    </span>
+
+                </div>
+
+                @if($cartItems->isNotEmpty())
+
+                    <button
+                        type="button"
+                        class="clear-cart"
+                        id="clear-cart"
+                    >
+                        حذف الكل
+                    </button>
+
+                @endif
+
+            </div>
+
+
+            @forelse($cartItems as $item)
+
+                @php
+
+                    $product = $item->product;
+
+                    $available =
+                        $product &&
+                        $product->is_visible &&
+                        (int) $product->stock > 0;
+
+                    $price = $product
+                        ? app(\App\Services\CartPricingService::class)
+                            ->currentUnitPrice($product)
+                        : 0;
+
+                    $quantity = (int) $item->quantity;
+
+                    $lineTotal =
+                        $price * $quantity;
+
+                @endphp
+
+
+                <div
+                    class="cart-item {{ !$available ? 'unavailable' : '' }}"
+                    data-cart-item-id="{{ $item->id }}"
+                    data-price="{{ $price }}"
+                    data-stock="{{ $product?->stock ?? 0 }}"
+                >
+
+                    {{-- IMAGE --}}
+
+                    <div class="product-image">
+
+                        @if($product?->image_path)
+
+                            <img
+                                src="{{ \Illuminate\Support\Facades\Storage::url($product->image_path) }}"
+                                alt="{{ $product->name }}"
+                            >
+
+                        @else
+
+                            <div class="no-image">
+                                لا توجد صورة
+                            </div>
+
+                        @endif
+
+                    </div>
+
+
+                    {{-- INFO --}}
+
+                    <div class="product-info">
+
+                        @if($product?->category)
+
+                            <span class="product-category">
+                                {{ $product->category->name }}
+                            </span>
+
+                        @endif
+
+                        <h3>
+                            {{ $product?->name ?? 'منتج غير متوفر' }}
+                        </h3>
+
+                        @if($product?->sku)
+
+                            <div class="product-sku">
+                                SKU:
+                                {{ $product->sku }}
+                            </div>
+
+                        @endif
+
+                        @if(!$available)
+
+                            <div class="unavailable-message">
+                                هذا المنتج غير متوفر حالياً
+                            </div>
+
+                        @endif
+
+                        <div class="mobile-price">
+                            {{ number_format($price) }}
+                            د.ع
+                        </div>
+
+                    </div>
+
+
+                    {{-- QUANTITY --}}
+
+                    <div class="quantity-box">
+
+                        <button
+                            type="button"
+                            class="quantity-btn decrease"
+                            {{ !$available ? 'disabled' : '' }}
+                        >
+                            −
+                        </button>
+
+                        <span class="quantity">
+                            {{ $quantity }}
+                        </span>
+
+                        <button
+                            type="button"
+                            class="quantity-btn increase"
+                            {{ !$available ? 'disabled' : '' }}
+                        >
+                            +
+                        </button>
+
+                    </div>
+
+
+                    {{-- ITEM TOTAL --}}
+
+                    <div class="item-total">
+
+                        <strong>
+                            {{ number_format($lineTotal) }}
+                            د.ع
+                        </strong>
+
+                    </div>
+
+
+                    {{-- DELETE --}}
+
+                    <button
+                        type="button"
+                        class="delete-item"
+                        aria-label="حذف المنتج"
+                    >
+                        ×
+                    </button>
+
+                </div>
+
+            @empty
+
+                <div class="empty-cart">
+
+                    <div class="empty-icon">
+                        🛒
+                    </div>
+
+                    <h2>
+                        السلة فارغة
+                    </h2>
+
+                    <p>
+                        ما عندك منتجات بالسلة حالياً
+                    </p>
+
+                    <a
+                        href="{{ url('/products') }}"
+                        class="shop-btn"
+                    >
+                        ابدأ التسوق
+                    </a>
+
+                </div>
+
+            @endforelse
+
+        </div>
+
+
+        {{-- =========================
+             SUMMARY
+        ========================= --}}
+
+        @if($cartItems->isNotEmpty())
+
+            <aside class="cart-summary">
+
+                <h2>
+                    ملخص الطلب
+                </h2>
+
+
+                {{-- COUNT --}}
+
+                <div class="summary-row">
+
+                    <span>
+                        عدد المنتجات
+                    </span>
+
+                    <strong id="summary-count">
+                        {{ $cartItems->sum('quantity') }}
+                    </strong>
+
+                </div>
+
+
+                {{-- SUBTOTAL --}}
+
+                <div class="summary-row">
+
+                    <span>
+                        المجموع الفرعي
+                    </span>
+
+                    <strong id="subtotal">
+                        {{ number_format($subtotal) }}
+                        د.ع
+                    </strong>
+
+                </div>
+
+
+                {{-- SHIPPING --}}
+
+                <div class="summary-row">
+
+                    <span>
+                        التوصيل
+                    </span>
+
+                    <strong id="shipping">
+                        {{ number_format($shipping) }}
+                        د.ع
+                    </strong>
+
+                </div>
+
+
+                {{-- COUPON --}}
+
+                <div class="coupon-box">
+
+                    <label for="coupon_code">
+                        لديك كوبون خصم؟
+                    </label>
+
+                    <div class="coupon-input">
+
+                        <input
+                            type="text"
+                            id="coupon_code"
+                            name="coupon_code"
+                            placeholder="أدخل كود الخصم"
+                            maxlength="30"
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+
+                        <button
+                            type="button"
+                            id="apply-coupon"
+                        >
+                            تطبيق
+                        </button>
+
+                    </div>
+
+                    <span
+                        id="coupon-message"
+                        aria-live="polite"
+                    ></span>
+
+                </div>
+
+
+                {{-- DISCOUNT --}}
+
+                <div
+                    class="summary-row discount-row"
+                    id="discount-row"
+                >
+
+                    <span>
+                        الخصم
+                    </span>
+
+                    <strong id="discount">
+                        0 د.ع
+                    </strong>
+
+                </div>
+
+
+                <div class="divider"></div>
+
+
+                {{-- TOTAL --}}
+
+                <div class="total-row">
+
+                    <span>
+                        الإجمالي
+                    </span>
+
+                    <strong id="grand-total">
+                        {{ number_format($subtotal + $shipping) }}
+                        د.ع
+                    </strong>
+
+                </div>
+
+
+                {{-- CHECKOUT --}}
+
+                <a
+                    href="{{ route('checkout.index') }}"
+                    class="checkout-btn"
+                    id="checkout-link"
+                >
+                    متابعة إلى إتمام الطلب
+
+                    <span>
+                        ←
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="{{ url('/products') }}"
+                    class="continue-shopping"
+                >
+                    ← متابعة التسوق
+                </a>
+
+
+                {{-- SECURITY --}}
+
+                <div class="secure-box">
+
+                    <div class="secure-icon">
+                        🔒
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            تسوق بأمان
+                        </strong>
+
+                        <p>
+                            بيانات طلبك محمية وآمنة
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        @endif
+
+    </section>
+
+</div>
 
 
 <script>
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    const cartItems = document.querySelectorAll('.cart-item');
-    const subtotalElement = document.getElementById('subtotal');
-    const grandTotalElement = document.getElementById('grand-total');
-    const summaryCountElement = document.getElementById('summary-count');
-    const itemsCountElement = document.getElementById('items-count');
-    const shippingElement = document.getElementById('shipping');
-    const emptyCart = document.getElementById('empty-cart');
-    const clearCartButton = document.getElementById('clear-cart');
-
-    let discountAmount = 0;
+    const csrf =
+        document
+            .querySelector('meta[name="csrf-token"]')
+            ?.getAttribute('content');
 
 
-    function formatPrice(number) {
-        return number.toLocaleString('en-US') + ' د.ع';
-    }
+    /*
+    |--------------------------------------------------------------------------
+    | Helpers
+    |--------------------------------------------------------------------------
+    */
 
+    function formatPrice(value) {
 
-    function updateCart() {
-
-        const items = document.querySelectorAll('.cart-item');
-
-        let subtotal = 0;
-        let totalQuantity = 0;
-
-        items.forEach(function (item) {
-
-            const price = Number(item.dataset.price);
-            const quantityElement = item.querySelector('.quantity');
-            const itemTotalElement = item.querySelector('.item-total strong');
-
-            const quantity = Number(quantityElement.textContent);
-
-            const itemTotal = price * quantity;
-
-            subtotal += itemTotal;
-            totalQuantity += quantity;
-
-            itemTotalElement.textContent = formatPrice(itemTotal);
-
-        });
-
-
-        const shipping = subtotal > 0 ? 5000 : 0;
-
-        let grandTotal = subtotal + shipping - discountAmount;
-
-        if (grandTotal < 0) {
-            grandTotal = 0;
-        }
-
-
-        subtotalElement.textContent = formatPrice(subtotal);
-        shippingElement.textContent = formatPrice(shipping);
-        grandTotalElement.textContent = formatPrice(grandTotal);
-
-        summaryCountElement.textContent = totalQuantity;
-        itemsCountElement.textContent = totalQuantity + ' منتجات';
-
-
-        if (items.length === 0) {
-
-            emptyCart.style.display = 'block';
-            clearCartButton.style.display = 'none';
-
-        } else {
-
-            emptyCart.style.display = 'none';
-            clearCartButton.style.display = 'block';
-
-        }
+        return Number(value).toLocaleString('en-US') + ' د.ع';
 
     }
 
 
-    /* Increase */
+    async function sendRequest(
+        url,
+        method,
+        body = null
+    ) {
 
-    document.querySelectorAll('.increase').forEach(function (button) {
+        const options = {
 
-        button.addEventListener('click', function () {
+            method,
 
-            const item = this.closest('.cart-item');
-            const quantityElement = item.querySelector('.quantity');
+            headers: {
 
-            let quantity = Number(quantityElement.textContent);
+                'X-CSRF-TOKEN': csrf,
 
-            quantity++;
+                'Accept': 'application/json',
 
-            quantityElement.textContent = quantity;
+            },
 
-            updateCart();
+        };
+
+
+        if (body !== null) {
+
+            options.headers['Content-Type'] =
+                'application/json';
+
+            options.body =
+                JSON.stringify(body);
+
+        }
+
+
+        const response =
+            await fetch(url, options);
+
+
+        let data = {};
+
+        try {
+
+            data = await response.json();
+
+        } catch (error) {
+
+            data = {};
+
+        }
+
+
+        if (!response.ok) {
+
+            throw new Error(
+
+                data.message ||
+
+                data.errors?.quantity?.[0] ||
+
+                data.errors?.coupon_code?.[0] ||
+
+                'حدث خطأ أثناء تنفيذ العملية.'
+
+            );
+
+        }
+
+
+        return data;
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Quantity Increase
+    |--------------------------------------------------------------------------
+    */
+
+    document
+        .querySelectorAll('.increase')
+        .forEach(function (button) {
+
+            button.addEventListener(
+                'click',
+                async function () {
+
+                    const item =
+                        this.closest('.cart-item');
+
+                    const quantityElement =
+                        item.querySelector('.quantity');
+
+                    const current =
+                        Number(
+                            quantityElement.textContent.trim()
+                        );
+
+                    const stock =
+                        Number(
+                            item.dataset.stock
+                        );
+
+
+                    if (
+                        stock > 0 &&
+                        current >= stock
+                    ) {
+
+                        alert(
+                            'الكمية المطلوبة غير متوفرة بهذا العدد.'
+                        );
+
+                        return;
+
+                    }
+
+
+                    this.disabled = true;
+
+
+                    try {
+
+                        await sendRequest(
+
+                            `/cart/items/${item.dataset.cartItemId}`,
+
+                            'PATCH',
+
+                            {
+                                quantity:
+                                    current + 1
+                            }
+
+                        );
+
+                        window.location.reload();
+
+                    } catch (error) {
+
+                        alert(error.message);
+
+                        this.disabled = false;
+
+                    }
+
+                }
+            );
 
         });
 
-    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Quantity Decrease
+    |--------------------------------------------------------------------------
+    */
+
+    document
+        .querySelectorAll('.decrease')
+        .forEach(function (button) {
+
+            button.addEventListener(
+                'click',
+                async function () {
+
+                    const item =
+                        this.closest('.cart-item');
+
+                    const quantityElement =
+                        item.querySelector('.quantity');
+
+                    const current =
+                        Number(
+                            quantityElement.textContent.trim()
+                        );
 
 
-    /* Decrease */
+                    if (current <= 1) {
+                        return;
+                    }
 
-    document.querySelectorAll('.decrease').forEach(function (button) {
 
-        button.addEventListener('click', function () {
+                    this.disabled = true;
 
-            const item = this.closest('.cart-item');
-            const quantityElement = item.querySelector('.quantity');
 
-            let quantity = Number(quantityElement.textContent);
+                    try {
 
-            if (quantity > 1) {
-                quantity--;
-                quantityElement.textContent = quantity;
-                updateCart();
+                        await sendRequest(
+
+                            `/cart/items/${item.dataset.cartItemId}`,
+
+                            'PATCH',
+
+                            {
+                                quantity:
+                                    current - 1
+                            }
+
+                        );
+
+                        window.location.reload();
+
+                    } catch (error) {
+
+                        alert(error.message);
+
+                        this.disabled = false;
+
+                    }
+
+                }
+            );
+
+        });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Delete Item
+    |--------------------------------------------------------------------------
+    */
+
+    document
+        .querySelectorAll('.delete-item')
+        .forEach(function (button) {
+
+            button.addEventListener(
+                'click',
+                async function () {
+
+                    const item =
+                        this.closest('.cart-item');
+
+
+                    this.disabled = true;
+
+
+                    try {
+
+                        await sendRequest(
+
+                            `/cart/items/${item.dataset.cartItemId}`,
+
+                            'DELETE'
+
+                        );
+
+                        window.location.reload();
+
+                    } catch (error) {
+
+                        alert(error.message);
+
+                        this.disabled = false;
+
+                    }
+
+                }
+            );
+
+        });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Clear Cart
+    |--------------------------------------------------------------------------
+    */
+
+    const clearButton =
+        document.getElementById('clear-cart');
+
+
+    if (clearButton) {
+
+        clearButton.addEventListener(
+            'click',
+            async function () {
+
+                const confirmed =
+                    confirm(
+                        'متأكد تريد تحذف كل المنتجات من السلة؟'
+                    );
+
+
+                if (!confirmed) {
+                    return;
+                }
+
+
+                this.disabled = true;
+
+
+                try {
+
+                    await sendRequest(
+                        '/cart',
+                        'DELETE'
+                    );
+
+                    window.location.reload();
+
+                } catch (error) {
+
+                    alert(error.message);
+
+                    this.disabled = false;
+
+                }
+
             }
+        );
 
-        });
-
-    });
-
-
-    /* Delete */
-
-    document.querySelectorAll('.delete-item').forEach(function (button) {
-
-        button.addEventListener('click', function () {
-
-            const item = this.closest('.cart-item');
-
-            item.remove();
-
-            updateCart();
-
-        });
-
-    });
+    }
 
 
-    /* Clear Cart */
+    /*
+    |--------------------------------------------------------------------------
+    | Coupon Preview
+    |--------------------------------------------------------------------------
+    |
+    | هذا فقط يتحقق من الكوبون ويعرض الخصم.
+    |
+    | ما يستهلك الكوبون هنا.
+    |
+    | الاستهلاك الحقيقي يصير بالـ Checkout داخل Transaction.
+    |
+    */
 
-    clearCartButton.addEventListener('click', function () {
+    const couponInput =
+        document.getElementById('coupon_code');
 
-        document.querySelectorAll('.cart-item').forEach(function (item) {
-            item.remove();
-        });
+    const couponButton =
+        document.getElementById('apply-coupon');
 
-        updateCart();
+    const couponMessage =
+        document.getElementById('coupon-message');
 
-    });
+    const discountRow =
+        document.getElementById('discount-row');
 
+    const discountElement =
+        document.getElementById('discount');
 
-    /* Coupon */
+    const grandTotalElement =
+        document.getElementById('grand-total');
 
-    document.getElementById('apply-coupon').addEventListener('click', function () {
-
-        const couponInput = document.getElementById('coupon');
-        const couponMessage = document.getElementById('coupon-message');
-        const discountRow = document.getElementById('discount-row');
-        const discountElement = document.getElementById('discount');
-
-        const code = couponInput.value.trim().toUpperCase();
+    const checkoutLink =
+        document.getElementById('checkout-link');
 
 
-        if (code === 'WELCOME10') {
+    const originalSubtotal =
+        {{ (int) $subtotal }};
 
-            discountAmount = 20000;
+    const originalShipping =
+        {{ (int) $shipping }};
 
-            discountElement.textContent = formatPrice(discountAmount);
 
-            discountRow.style.display = 'flex';
+    let appliedCouponCode = null;
 
-            couponMessage.textContent = 'تم تطبيق الكوبون بنجاح';
-            couponMessage.style.color = '#16a34a';
 
-            updateCart();
+    /*
+    |--------------------------------------------------------------------------
+    | Reset Coupon Display
+    |--------------------------------------------------------------------------
+    */
 
-        } else {
+    function resetCouponDisplay() {
 
-            discountAmount = 0;
+        appliedCouponCode = null;
 
-            discountRow.style.display = 'none';
 
-            couponMessage.textContent = 'رمز الكوبون غير صحيح';
-            couponMessage.style.color = '#ef4444';
+        if (discountRow) {
 
-            updateCart();
+            discountRow.style.display =
+                'none';
 
         }
 
-    });
 
+        if (discountElement) {
 
-    /* Checkout */
+            discountElement.textContent =
+                '0 د.ع';
 
-    document.getElementById('checkout-btn').addEventListener('click', function () {
-
-        const items = document.querySelectorAll('.cart-item');
-
-        if (items.length === 0) {
-            alert('السلة فارغة');
-            return;
         }
 
-        window.location.href = '/checkout';
 
-    });
+        if (grandTotalElement) {
+
+            grandTotalElement.textContent =
+                formatPrice(
+                    originalSubtotal +
+                    originalShipping
+                );
+
+        }
 
 
-    updateCart();
+        if (checkoutLink) {
+
+            checkoutLink.href =
+                "{{ route('checkout.index') }}";
+
+        }
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Coupon Error
+    |--------------------------------------------------------------------------
+    */
+
+    function showCouponError(message) {
+
+        if (couponMessage) {
+
+            couponMessage.className =
+                'coupon-error';
+
+            couponMessage.textContent =
+                message;
+
+        }
+
+
+        resetCouponDisplay();
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Coupon Success
+    |--------------------------------------------------------------------------
+    */
+
+    function showCouponSuccess(
+        code,
+        discount,
+        total
+    ) {
+
+        appliedCouponCode = code;
+
+
+        if (couponMessage) {
+
+            couponMessage.className =
+                'coupon-success';
+
+            couponMessage.textContent =
+                `تم تطبيق الكوبون ${code} — الخصم ${formatPrice(discount)}`;
+
+        }
+
+
+        if (discountRow) {
+
+            discountRow.style.display =
+                'flex';
+
+        }
+
+
+        if (discountElement) {
+
+            discountElement.textContent =
+                formatPrice(discount);
+
+        }
+
+
+        if (grandTotalElement) {
+
+            grandTotalElement.textContent =
+                formatPrice(total);
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | تمرير الكود إلى Checkout
+        |--------------------------------------------------------------------------
+        |
+        | الكود موجود بالـ URL فقط.
+        |
+        | لا نعتمد عليه كحقيقة نهائية.
+        |
+        | Checkout يعيد التحقق منه من السيرفر.
+        |
+        */
+
+        if (checkoutLink) {
+
+            const checkoutUrl =
+                new URL(
+                    "{{ route('checkout.index') }}",
+                    window.location.origin
+                );
+
+
+            checkoutUrl.searchParams.set(
+                'coupon_code',
+                code
+            );
+
+
+            checkoutLink.href =
+                checkoutUrl.toString();
+
+        }
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Coupon Validation
+    |--------------------------------------------------------------------------
+    */
+
+    if (
+        couponInput &&
+        couponButton
+    ) {
+
+        couponButton.addEventListener(
+            'click',
+            async function () {
+
+                const code =
+                    couponInput.value
+                        .trim()
+                        .toUpperCase();
+
+
+                if (!code) {
+
+                    showCouponError(
+                        'اكتب كود الخصم أولاً.'
+                    );
+
+                    return;
+
+                }
+
+
+                const couponPattern =
+                    /^[A-Z0-9_-]{3,30}$/;
+
+
+                if (!couponPattern.test(code)) {
+
+                    showCouponError(
+                        'صيغة كود الخصم غير صحيحة.'
+                    );
+
+                    return;
+
+                }
+
+
+                couponButton.disabled = true;
+
+                couponButton.textContent =
+                    'جارٍ التحقق...';
+
+
+                couponMessage.className = '';
+
+                couponMessage.textContent =
+                    '';
+
+
+                try {
+
+                    const data =
+                        await sendRequest(
+
+                            "{{ route('checkout.coupon.validate') }}",
+
+                            'POST',
+
+                            {
+                                coupon_code: code
+                            }
+
+                        );
+
+
+                    if (!data.valid) {
+
+                        showCouponError(
+                            data.message ||
+                            'كود الخصم غير صالح.'
+                        );
+
+                        return;
+
+                    }
+
+
+                    showCouponSuccess(
+
+                        data.code,
+
+                        Number(data.discount),
+
+                        Number(data.total)
+
+                    );
+
+
+                } catch (error) {
+
+                    showCouponError(
+                        error.message
+                    );
+
+                } finally {
+
+                    couponButton.disabled =
+                        false;
+
+                    couponButton.textContent =
+                        'تطبيق';
+
+                }
+
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Enter Key
+        |--------------------------------------------------------------------------
+        */
+
+        couponInput.addEventListener(
+            'keydown',
+            function (event) {
+
+                if (event.key === 'Enter') {
+
+                    event.preventDefault();
+
+                    couponButton.click();
+
+                }
+
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Remove Previous Result When Code Changes
+        |--------------------------------------------------------------------------
+        */
+
+        couponInput.addEventListener(
+            'input',
+            function () {
+
+                const currentCode =
+                    this.value
+                        .trim()
+                        .toUpperCase();
+
+
+                if (
+                    appliedCouponCode &&
+                    currentCode !== appliedCouponCode
+                ) {
+
+                    couponMessage.className = '';
+
+                    couponMessage.textContent =
+                        '';
+
+                    resetCouponDisplay();
+
+                }
+
+            }
+        );
+
+    }
 
 });
 

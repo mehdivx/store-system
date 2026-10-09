@@ -95,7 +95,7 @@
         gap: 12px;
     }
 
-    .category-image {
+    .category-icon {
         width: 52px;
         height: 52px;
         border-radius: 11px;
@@ -105,13 +105,6 @@
         justify-content: center;
         font-size: 25px;
         flex-shrink: 0;
-        overflow: hidden;
-    }
-
-    .category-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
     }
 
     .category-name {
@@ -362,53 +355,6 @@
         resize: vertical;
     }
 
-    .image-upload {
-        border: 2px dashed #ddd;
-        border-radius: 12px;
-        padding: 18px;
-        text-align: center;
-        cursor: pointer;
-        transition: .2s;
-    }
-
-    .image-upload:hover {
-        border-color: #999;
-    }
-
-    .image-upload input {
-        display: none;
-    }
-
-    .upload-icon {
-        font-size: 28px;
-        margin-bottom: 6px;
-    }
-
-    .upload-text {
-        font-size: 13px;
-        font-weight: 700;
-        color: #333;
-    }
-
-    .upload-hint {
-        font-size: 11px;
-        color: #999;
-        margin-top: 4px;
-    }
-
-    .image-preview {
-        display: none;
-        margin-top: 12px;
-    }
-
-    .image-preview img {
-        width: 100%;
-        height: 150px;
-        object-fit: cover;
-        border-radius: 10px;
-        border: 1px solid #eee;
-    }
-
     .modal-actions {
         display: flex;
         justify-content: flex-end;
@@ -438,6 +384,11 @@
         color: #222;
     }
 
+    .btn:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
     .toast {
         position: fixed;
         bottom: 25px;
@@ -461,7 +412,6 @@
     }
 
     @media (max-width: 700px) {
-
         .admin-card {
             padding: 18px;
         }
@@ -550,508 +500,121 @@
 
                 <tbody id="categoriesTableBody">
 
-                    <tr data-id="1">
+                    @foreach ($categories as $category)
 
-                        <td>
+                        <tr data-id="{{ $category->id }}">
 
-                            <div class="category-info">
+                            <td>
 
-                                <div class="category-image">
-                                    👕
-                                </div>
+                                <div class="category-info">
 
-                                <div>
-                                    <div class="category-name">
-                                        ملابس
+                                    <div class="category-icon">
+                                        {{ $category->icon ?: '📦' }}
                                     </div>
 
-                                    <div class="category-id">
-                                        ID: CAT-001
-                                    </div>
-                                </div>
+                                    <div>
 
-                            </div>
+                                        <div class="category-name">
+                                            {{ $category->name }}
+                                        </div>
 
-                        </td>
+                                        <div class="category-id">
+                                            ID: {{ $category->id }}
+                                        </div>
 
-                        <td>
-                            <span class="product-count">32</span>
-                        </td>
-
-                        <td>
-                            <span class="order-number">1</span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                ● نشط
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                    checked
-                                >
-                                <span class="slider"></span>
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="1"
-                                    data-name="ملابس"
-                                    data-description="قسم الملابس"
-                                    data-icon="👕"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="1"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr data-id="2">
-
-                        <td>
-
-                            <div class="category-info">
-
-                                <div class="category-image">
-                                    💻
-                                </div>
-
-                                <div>
-                                    <div class="category-name">
-                                        إلكترونيات
                                     </div>
 
-                                    <div class="category-id">
-                                        ID: CAT-002
-                                    </div>
                                 </div>
 
-                            </div>
+                            </td>
 
-                        </td>
+                            <td>
+                                <span class="product-count">0</span>
+                            </td>
 
-                        <td>
-                            <span class="product-count">45</span>
-                        </td>
+                            <td>
+                                <span class="order-number">
+                                    {{ $category->sort_order }}
+                                </span>
+                            </td>
 
-                        <td>
-                            <span class="order-number">2</span>
-                        </td>
+                            <td>
 
-                        <td>
-                            <span class="status-badge status-active">
-                                ● نشط
-                            </span>
-                        </td>
+                                @if ($category->is_visible)
 
-                        <td>
+                                    <span class="status-badge status-active">
+                                        ● نشط
+                                    </span>
 
-                            <label class="switch">
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                    checked
-                                >
-                                <span class="slider"></span>
-                            </label>
+                                @else
 
-                        </td>
+                                    <span class="status-badge status-hidden">
+                                        ● مخفي
+                                    </span>
 
-                        <td>
+                                @endif
 
-                            <div class="actions">
+                            </td>
 
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="2"
-                                    data-name="إلكترونيات"
-                                    data-description="قسم الإلكترونيات"
-                                    data-icon="💻"
-                                >
-                                    ✏️
-                                </button>
+                            <td>
 
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="2"
-                                >
-                                    🗑️
-                                </button>
+                                <label class="switch">
 
-                            </div>
+                                    <input
+                                        type="checkbox"
+                                        class="visibility-toggle"
+                                        {{ $category->is_visible ? 'checked' : '' }}
+                                    >
 
-                        </td>
+                                    <span class="slider"></span>
 
-                    </tr>
+                                </label>
 
+                            </td>
 
-                    <tr data-id="3">
+                            <td>
 
-                        <td>
+                                <div class="actions">
 
-                            <div class="category-info">
+                                    <button
+                                        type="button"
+                                        class="action-btn edit-btn"
+                                        title="تعديل"
+                                        data-id="{{ $category->id }}"
+                                        data-name="{{ $category->name }}"
+                                        data-description="{{ $category->description }}"
+                                        data-icon="{{ $category->icon }}"
+                                    >
+                                        ✏️
+                                    </button>
 
-                                <div class="category-image">
-                                    🕶️
+                                    <button
+                                        type="button"
+                                        class="action-btn delete delete-btn"
+                                        title="حذف"
+                                        data-id="{{ $category->id }}"
+                                    >
+                                        🗑️
+                                    </button>
+
                                 </div>
 
-                                <div>
-                                    <div class="category-name">
-                                        إكسسوارات
-                                    </div>
+                            </td>
 
-                                    <div class="category-id">
-                                        ID: CAT-003
-                                    </div>
-                                </div>
+                        </tr>
 
-                            </div>
-
-                        </td>
-
-                        <td>
-                            <span class="product-count">27</span>
-                        </td>
-
-                        <td>
-                            <span class="order-number">3</span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                ● نشط
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                    checked
-                                >
-                                <span class="slider"></span>
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="3"
-                                    data-name="إكسسوارات"
-                                    data-description="قسم الإكسسوارات"
-                                    data-icon="🕶️"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="3"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr data-id="4">
-
-                        <td>
-
-                            <div class="category-info">
-
-                                <div class="category-image">
-                                    🏠
-                                </div>
-
-                                <div>
-                                    <div class="category-name">
-                                        المنزل
-                                    </div>
-
-                                    <div class="category-id">
-                                        ID: CAT-004
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>
-                            <span class="product-count">38</span>
-                        </td>
-
-                        <td>
-                            <span class="order-number">4</span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                ● نشط
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                    checked
-                                >
-                                <span class="slider"></span>
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="4"
-                                    data-name="المنزل"
-                                    data-description="منتجات المنزل"
-                                    data-icon="🏠"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="4"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr data-id="5">
-
-                        <td>
-
-                            <div class="category-info">
-
-                                <div class="category-image">
-                                    🎮
-                                </div>
-
-                                <div>
-                                    <div class="category-name">
-                                        ألعاب
-                                    </div>
-
-                                    <div class="category-id">
-                                        ID: CAT-005
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>
-                            <span class="product-count">21</span>
-                        </td>
-
-                        <td>
-                            <span class="order-number">5</span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                ● نشط
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                    checked
-                                >
-                                <span class="slider"></span>
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="5"
-                                    data-name="ألعاب"
-                                    data-description="ألعاب وإكسسوارات الألعاب"
-                                    data-icon="🎮"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="5"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr data-id="6">
-
-                        <td>
-
-                            <div class="category-info">
-
-                                <div class="category-image">
-                                    ⚽
-                                </div>
-
-                                <div>
-                                    <div class="category-name">
-                                        رياضة
-                                    </div>
-
-                                    <div class="category-id">
-                                        ID: CAT-006
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>
-                            <span class="product-count">19</span>
-                        </td>
-
-                        <td>
-                            <span class="order-number">6</span>
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-hidden">
-                                ● مخفي
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <label class="switch">
-                                <input
-                                    type="checkbox"
-                                    class="visibility-toggle"
-                                >
-                                <span class="slider"></span>
-                            </label>
-
-                        </td>
-
-                        <td>
-
-                            <div class="actions">
-
-                                <button
-                                    type="button"
-                                    class="action-btn edit-btn"
-                                    title="تعديل"
-                                    data-id="6"
-                                    data-name="رياضة"
-                                    data-description="منتجات رياضية"
-                                    data-icon="⚽"
-                                >
-                                    ✏️
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="action-btn delete delete-btn"
-                                    title="حذف"
-                                    data-id="6"
-                                >
-                                    🗑️
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
+                    @endforeach
 
                 </tbody>
 
             </table>
 
 
-            <div class="empty-message" id="emptyMessage">
+            <div
+                class="empty-message"
+                id="emptyMessage"
+                style="{{ $categories->isEmpty() ? 'display:block;' : '' }}"
+            >
 
                 <div class="empty-icon">
                     📂
@@ -1083,13 +646,18 @@
         <div class="modal-header">
 
             <div>
-                <h2 class="modal-title" id="modalTitle">
+
+                <h2
+                    class="modal-title"
+                    id="modalTitle"
+                >
                     إضافة قسم
                 </h2>
 
                 <p class="modal-description">
                     أدخل معلومات القسم الأساسية
                 </p>
+
             </div>
 
             <button
@@ -1105,6 +673,8 @@
 
         <form id="categoryForm">
 
+            @csrf
+
             <input
                 type="hidden"
                 id="editingId"
@@ -1115,7 +685,10 @@
 
                 <div class="form-group full">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="categoryName"
+                    >
                         اسم القسم
                     </label>
 
@@ -1132,7 +705,10 @@
 
                 <div class="form-group full">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="categoryDescription"
+                    >
                         وصف القسم
                     </label>
 
@@ -1147,7 +723,10 @@
 
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="categoryOrder"
+                    >
                         ترتيب القسم
                     </label>
 
@@ -1155,8 +734,9 @@
                         type="number"
                         id="categoryOrder"
                         class="form-input"
-                        value="7"
+                        value="1"
                         min="1"
+                        max="1000000"
                     >
 
                 </div>
@@ -1164,7 +744,10 @@
 
                 <div class="form-group">
 
-                    <label class="form-label">
+                    <label
+                        class="form-label"
+                        for="categoryIcon"
+                    >
                         رمز القسم
                     </label>
 
@@ -1173,53 +756,8 @@
                         id="categoryIcon"
                         class="form-input"
                         value="📦"
-                        maxlength="4"
+                        maxlength="20"
                     >
-
-                </div>
-
-
-                <div class="form-group full">
-
-                    <label class="form-label">
-                        صورة القسم
-                    </label>
-
-                    <label class="image-upload">
-
-                        <input
-                            type="file"
-                            id="categoryImage"
-                            accept="image/*"
-                        >
-
-                        <div class="upload-icon">
-                            🖼️
-                        </div>
-
-                        <div class="upload-text">
-                            اضغط لاختيار صورة
-                        </div>
-
-                        <div class="upload-hint">
-                            PNG أو JPG أو WEBP
-                        </div>
-
-                    </label>
-
-
-                    <div
-                        class="image-preview"
-                        id="categoryImagePreview"
-                    >
-
-                        <img
-                            id="categoryPreviewImage"
-                            src=""
-                            alt="معاينة صورة القسم"
-                        >
-
-                    </div>
 
                 </div>
 
@@ -1239,6 +777,7 @@
                 <button
                     type="submit"
                     class="btn btn-primary"
+                    id="saveCategoryBtn"
                 >
                     حفظ القسم
                 </button>
@@ -1252,7 +791,10 @@
 </div>
 
 
-<div class="toast" id="toast"></div>
+<div
+    class="toast"
+    id="toast"
+></div>
 
 @endsection
 
@@ -1260,459 +802,1074 @@
 @section('scripts')
 <script>
 
-    const modal = document.getElementById('categoryModal');
-    const addCategoryBtn = document.getElementById('addCategoryBtn');
-    const closeModal = document.getElementById('closeModal');
-    const cancelModal = document.getElementById('cancelModal');
+    const modal =
+        document.getElementById('categoryModal');
 
-    const categoryForm = document.getElementById('categoryForm');
-    const modalTitle = document.getElementById('modalTitle');
+    const addCategoryBtn =
+        document.getElementById('addCategoryBtn');
 
-    const editingId = document.getElementById('editingId');
-    const categoryName = document.getElementById('categoryName');
-    const categoryDescription = document.getElementById('categoryDescription');
-    const categoryOrder = document.getElementById('categoryOrder');
-    const categoryIcon = document.getElementById('categoryIcon');
+    const closeModal =
+        document.getElementById('closeModal');
 
-    const categoryImage = document.getElementById('categoryImage');
-    const categoryImagePreview = document.getElementById('categoryImagePreview');
-    const categoryPreviewImage = document.getElementById('categoryPreviewImage');
+    const cancelModal =
+        document.getElementById('cancelModal');
 
-    const tableBody = document.getElementById('categoriesTableBody');
-    const emptyMessage = document.getElementById('emptyMessage');
-    const toast = document.getElementById('toast');
+    const categoryForm =
+        document.getElementById('categoryForm');
+
+    const modalTitle =
+        document.getElementById('modalTitle');
+
+    const editingId =
+        document.getElementById('editingId');
+
+    const categoryName =
+        document.getElementById('categoryName');
+
+    const categoryDescription =
+        document.getElementById('categoryDescription');
+
+    const categoryOrder =
+        document.getElementById('categoryOrder');
+
+    const categoryIcon =
+        document.getElementById('categoryIcon');
+
+    const tableBody =
+        document.getElementById('categoriesTableBody');
+
+    const emptyMessage =
+        document.getElementById('emptyMessage');
+
+    const toast =
+        document.getElementById('toast');
+
+    const saveCategoryBtn =
+        document.getElementById('saveCategoryBtn');
 
 
+    // ============================================================
+    // Routes
+    // ============================================================
+
+    const storeUrl =
+        @json(route('admin.categories.store'));
+
+    const updateUrlTemplate =
+        @json(route('admin.categories.update', ['category' => '__ID__']));
+
+    const deleteUrlTemplate =
+        @json(route('admin.categories.destroy', ['category' => '__ID__']));
+
+    const toggleUrlTemplate =
+        @json(route('admin.categories.toggle', ['category' => '__ID__']));
+
+
+    // ============================================================
     // Open modal
+    // ============================================================
 
     addCategoryBtn.addEventListener('click', function () {
 
         categoryForm.reset();
 
         editingId.value = '';
-        categoryOrder.value = tableBody.children.length + 1;
+
+        categoryOrder.value =
+            tableBody.children.length + 1;
+
         categoryIcon.value = '📦';
 
-        modalTitle.textContent = 'إضافة قسم';
+        modalTitle.textContent =
+            'إضافة قسم';
 
-        categoryImagePreview.style.display = 'none';
-        categoryPreviewImage.src = '';
+        saveCategoryBtn.textContent =
+            'حفظ القسم';
 
         modal.classList.add('active');
 
         categoryName.focus();
+
     });
 
 
+    // ============================================================
     // Close modal
+    // ============================================================
 
     function closeCategoryModal() {
+
         modal.classList.remove('active');
+
     }
 
-    closeModal.addEventListener('click', closeCategoryModal);
-    cancelModal.addEventListener('click', closeCategoryModal);
+    closeModal.addEventListener(
+        'click',
+        closeCategoryModal
+    );
+
+    cancelModal.addEventListener(
+        'click',
+        closeCategoryModal
+    );
 
 
-  
+    // ============================================================
+    // API request helper
+    // ============================================================
 
+    async function sendCategoryRequest(
+        url,
+        method,
+        formData
+    ) {
 
-    // Image preview
+        formData.append(
+            '_method',
+            method
+        );
 
-    categoryImage.addEventListener('change', function () {
+        const response =
+            await fetch(url, {
 
-        const file = this.files[0];
+                method: 'POST',
 
-        if (!file) {
-            categoryImagePreview.style.display = 'none';
-            categoryPreviewImage.src = '';
-            return;
+                headers: {
+                    'Accept': 'application/json'
+                },
+
+                body: formData
+
+            });
+
+        let data = null;
+
+        try {
+
+            data =
+                await response.json();
+
+        } catch (error) {
+
+            data = null;
+
         }
 
-        const reader = new FileReader();
+        if (!response.ok) {
 
-        reader.onload = function (event) {
+            const validationMessage =
+                data?.errors
+                    ? Object.values(data.errors)
+                        .flat()
+                        .join(' ')
+                    : null;
 
-            categoryPreviewImage.src = event.target.result;
-
-            categoryImagePreview.style.display = 'block';
-
-        };
-
-        reader.readAsDataURL(file);
-
-    });
-
-
-    // Add / Edit category
-
-    categoryForm.addEventListener('submit', function (event) {
-
-        event.preventDefault();
-
-        const name = categoryName.value.trim();
-
-        if (!name) {
-            showToast('يرجى إدخال اسم القسم');
-            categoryName.focus();
-            return;
-        }
-
-
-        const id = editingId.value;
-
-
-        if (id) {
-
-            const row = document.querySelector(
-                `tr[data-id="${id}"]`
+            throw new Error(
+                validationMessage ||
+                data?.message ||
+                'حدث خطأ غير متوقع.'
             );
 
-            if (row) {
+        }
 
-                const nameElement = row.querySelector('.category-name');
-                const iconElement = row.querySelector('.category-image');
+        return data;
 
-                nameElement.textContent = name;
+    }
 
-                iconElement.textContent =
-                    categoryIcon.value.trim() || '📦';
 
-                const editButton = row.querySelector('.edit-btn');
+    // ============================================================
+    // Add / Edit category
+    // ============================================================
 
-                editButton.dataset.name = name;
-                editButton.dataset.description =
-                    categoryDescription.value.trim();
+    categoryForm.addEventListener(
+        'submit',
+        async function (event) {
 
-                editButton.dataset.icon =
-                    categoryIcon.value.trim() || '📦';
+            event.preventDefault();
 
-                showToast('تم تعديل القسم بنجاح');
+            const name =
+                categoryName.value.trim();
+
+            if (!name) {
+
+                showToast(
+                    'يرجى إدخال اسم القسم'
+                );
+
+                categoryName.focus();
+
+                return;
+            }
+
+
+            const id =
+                editingId.value;
+
+
+            const formData =
+                new FormData(categoryForm);
+
+
+            formData.append(
+                'name',
+                name
+            );
+
+            formData.append(
+                'description',
+                categoryDescription.value.trim()
+            );
+
+            formData.append(
+                'sort_order',
+                categoryOrder.value || '1'
+            );
+
+            formData.append(
+                'icon',
+                categoryIcon.value.trim() || '📦'
+            );
+
+            formData.append(
+                'is_visible',
+                '1'
+            );
+
+
+            saveCategoryBtn.disabled =
+                true;
+
+            saveCategoryBtn.textContent =
+                id
+                    ? 'جارٍ التعديل...'
+                    : 'جارٍ الحفظ...';
+
+
+            try {
+
+                let data;
+
+                if (id) {
+
+                    const url =
+                        updateUrlTemplate.replace(
+                            '__ID__',
+                            encodeURIComponent(id)
+                        );
+
+                    data =
+                        await sendCategoryRequest(
+                            url,
+                            'PUT',
+                            formData
+                        );
+
+                    updateCategoryRow(
+                        data.category
+                    );
+
+                    showToast(
+                        data.message ||
+                        'تم تعديل القسم بنجاح'
+                    );
+
+                } else {
+
+                    data =
+                        await sendCategoryRequest(
+                            storeUrl,
+                            'POST',
+                            formData
+                        );
+
+                    addCategoryRow(
+                        data.category
+                    );
+
+                    showToast(
+                        data.message ||
+                        'تمت إضافة القسم بنجاح'
+                    );
+
+                }
+
+
+                updateEmptyState();
+
+                closeCategoryModal();
+
+            } catch (error) {
+
+                console.error(
+                    'Category request failed:',
+                    error
+                );
+
+                showToast(
+                    error.message ||
+                    'حدث خطأ غير متوقع.'
+                );
+
+            } finally {
+
+                saveCategoryBtn.disabled =
+                    false;
+
+                saveCategoryBtn.textContent =
+                    id
+                        ? 'حفظ التعديل'
+                        : 'حفظ القسم';
 
             }
 
-        } else {
-
-            const newId =
-                Date.now().toString();
-
-            const order =
-                categoryOrder.value || tableBody.children.length + 1;
-
-            const icon =
-                categoryIcon.value.trim() || '📦';
-
-
-            const row = document.createElement('tr');
-
-            row.dataset.id = newId;
-
-            row.innerHTML = `
-
-                <td>
-
-                    <div class="category-info">
-
-                        <div class="category-image">
-                            ${icon}
-                        </div>
-
-                        <div>
-
-                            <div class="category-name">
-                                ${escapeHtml(name)}
-                            </div>
-
-                            <div class="category-id">
-                                ID: CAT-${newId.slice(-3)}
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </td>
-
-
-                <td>
-                    <span class="product-count">0</span>
-                </td>
-
-
-                <td>
-                    <span class="order-number">
-                        ${escapeHtml(order)}
-                    </span>
-                </td>
-
-
-                <td>
-                    <span class="status-badge status-active">
-                        ● نشط
-                    </span>
-                </td>
-
-
-                <td>
-
-                    <label class="switch">
-
-                        <input
-                            type="checkbox"
-                            class="visibility-toggle"
-                            checked
-                        >
-
-                        <span class="slider"></span>
-
-                    </label>
-
-                </td>
-
-
-                <td>
-
-                    <div class="actions">
-
-                        <button
-                            type="button"
-                            class="action-btn edit-btn"
-                            title="تعديل"
-                            data-id="${newId}"
-                            data-name="${escapeAttribute(name)}"
-                            data-description="${escapeAttribute(categoryDescription.value.trim())}"
-                            data-icon="${escapeAttribute(icon)}"
-                        >
-                            ✏️
-                        </button>
-
-
-                        <button
-                            type="button"
-                            class="action-btn delete delete-btn"
-                            title="حذف"
-                            data-id="${newId}"
-                        >
-                            🗑️
-                        </button>
-
-                    </div>
-
-                </td>
-
-            `;
-
-
-            tableBody.appendChild(row);
-
-            showToast('تمت إضافة القسم بنجاح');
-
         }
+    );
 
 
-        updateEmptyState();
+    // ============================================================
+    // Add row
+    // ============================================================
 
-        closeCategoryModal();
+    function addCategoryRow(category) {
 
-    });
+        const row =
+            document.createElement('tr');
+
+        row.dataset.id =
+            category.id;
 
 
-    // Edit button
+        const tdCategory =
+            document.createElement('td');
 
-    document.addEventListener('click', function (event) {
+        const categoryInfo =
+            document.createElement('div');
+
+        categoryInfo.className =
+            'category-info';
+
+
+        const iconContainer =
+            document.createElement('div');
+
+        iconContainer.className =
+            'category-icon';
+
+        iconContainer.textContent =
+            category.icon || '📦';
+
+
+        const textContainer =
+            document.createElement('div');
+
+
+        const nameElement =
+            document.createElement('div');
+
+        nameElement.className =
+            'category-name';
+
+        nameElement.textContent =
+            category.name;
+
+
+        const idElement =
+            document.createElement('div');
+
+        idElement.className =
+            'category-id';
+
+        idElement.textContent =
+            'ID: ' + category.id;
+
+
+        textContainer.appendChild(
+            nameElement
+        );
+
+        textContainer.appendChild(
+            idElement
+        );
+
+
+        categoryInfo.appendChild(
+            iconContainer
+        );
+
+        categoryInfo.appendChild(
+            textContainer
+        );
+
+        tdCategory.appendChild(
+            categoryInfo
+        );
+
+
+        // Product count
+
+        const tdProducts =
+            document.createElement('td');
+
+        const productCount =
+            document.createElement('span');
+
+        productCount.className =
+            'product-count';
+
+        productCount.textContent =
+            '0';
+
+        tdProducts.appendChild(
+            productCount
+        );
+
+
+        // Sort order
+
+        const tdOrder =
+            document.createElement('td');
+
+        const orderElement =
+            document.createElement('span');
+
+        orderElement.className =
+            'order-number';
+
+        orderElement.textContent =
+            category.sort_order;
+
+        tdOrder.appendChild(
+            orderElement
+        );
+
+
+        // Status
+
+        const tdStatus =
+            document.createElement('td');
+
+        const status =
+            document.createElement('span');
+
+        status.className =
+            category.is_visible
+                ? 'status-badge status-active'
+                : 'status-badge status-hidden';
+
+        status.textContent =
+            category.is_visible
+                ? '● نشط'
+                : '● مخفي';
+
+        tdStatus.appendChild(
+            status
+        );
+
+
+        // Visibility
+
+        const tdVisibility =
+            document.createElement('td');
+
+        const switchLabel =
+            document.createElement('label');
+
+        switchLabel.className =
+            'switch';
+
+
+        const checkbox =
+            document.createElement('input');
+
+        checkbox.type =
+            'checkbox';
+
+        checkbox.className =
+            'visibility-toggle';
+
+        checkbox.checked =
+            Boolean(category.is_visible);
+
+
+        const slider =
+            document.createElement('span');
+
+        slider.className =
+            'slider';
+
+
+        switchLabel.appendChild(
+            checkbox
+        );
+
+        switchLabel.appendChild(
+            slider
+        );
+
+        tdVisibility.appendChild(
+            switchLabel
+        );
+
+
+        // Actions
+
+        const tdActions =
+            document.createElement('td');
+
+        const actions =
+            document.createElement('div');
+
+        actions.className =
+            'actions';
+
 
         const editButton =
-            event.target.closest('.edit-btn');
+            document.createElement('button');
 
-        if (!editButton) {
-            return;
-        }
+        editButton.type =
+            'button';
+
+        editButton.className =
+            'action-btn edit-btn';
+
+        editButton.title =
+            'تعديل';
+
+        editButton.dataset.id =
+            category.id;
+
+        editButton.dataset.name =
+            category.name || '';
+
+        editButton.dataset.description =
+            category.description || '';
+
+        editButton.dataset.icon =
+            category.icon || '';
+
+        editButton.textContent =
+            '✏️';
 
 
-        editingId.value =
-            editButton.dataset.id;
+        const deleteButton =
+            document.createElement('button');
 
-        categoryName.value =
-            editButton.dataset.name || '';
+        deleteButton.type =
+            'button';
 
-        categoryDescription.value =
-            editButton.dataset.description || '';
+        deleteButton.className =
+            'action-btn delete delete-btn';
 
-        categoryIcon.value =
-            editButton.dataset.icon || '📦';
+        deleteButton.title =
+            'حذف';
 
+        deleteButton.dataset.id =
+            category.id;
+
+        deleteButton.textContent =
+            '🗑️';
+
+
+        actions.appendChild(
+            editButton
+        );
+
+        actions.appendChild(
+            deleteButton
+        );
+
+        tdActions.appendChild(
+            actions
+        );
+
+
+        row.appendChild(
+            tdCategory
+        );
+
+        row.appendChild(
+            tdProducts
+        );
+
+        row.appendChild(
+            tdOrder
+        );
+
+        row.appendChild(
+            tdStatus
+        );
+
+        row.appendChild(
+            tdVisibility
+        );
+
+        row.appendChild(
+            tdActions
+        );
+
+
+        tableBody.appendChild(
+            row
+        );
+
+    }
+
+
+    // ============================================================
+    // Update row
+    // ============================================================
+
+    function updateCategoryRow(category) {
 
         const row =
             document.querySelector(
-                `tr[data-id="${editingId.value}"]`
+                `tr[data-id="${category.id}"]`
             );
-
-        if (row) {
-
-            const orderElement =
-                row.querySelector('.order-number');
-
-            categoryOrder.value =
-                orderElement
-                    ? orderElement.textContent.trim()
-                    : '';
-
-        }
-
-
-        modalTitle.textContent = 'تعديل القسم';
-
-        categoryImagePreview.style.display = 'none';
-        categoryPreviewImage.src = '';
-
-        modal.classList.add('active');
-
-        categoryName.focus();
-
-    });
-
-
-    // Delete button
-
-    document.addEventListener('click', function (event) {
-
-        const deleteButton =
-            event.target.closest('.delete-btn');
-
-        if (!deleteButton) {
-            return;
-        }
-
-
-        const row =
-            deleteButton.closest('tr');
-
-        const name =
-            row.querySelector('.category-name').textContent.trim();
-
-
-        if (!confirm(
-            `هل أنت متأكد من حذف قسم "${name}"؟`
-        )) {
-            return;
-        }
-
-
-        row.remove();
-
-        updateEmptyState();
-
-        showToast('تم حذف القسم');
-
-    });
-
-
-    // Visibility
-
-    document.addEventListener('change', function (event) {
-
-        if (!event.target.classList.contains('visibility-toggle')) {
-            return;
-        }
-
-
-        const row =
-            event.target.closest('tr');
 
         if (!row) {
             return;
         }
 
 
+        const nameElement =
+            row.querySelector('.category-name');
+
+        const orderElement =
+            row.querySelector('.order-number');
+
         const status =
             row.querySelector('.status-badge');
 
+        const checkbox =
+            row.querySelector('.visibility-toggle');
 
-        if (event.target.checked) {
+        const iconContainer =
+            row.querySelector('.category-icon');
 
-            status.className =
-                'status-badge status-active';
+        const editButton =
+            row.querySelector('.edit-btn');
 
-            status.textContent =
-                '● نشط';
 
-        } else {
+        if (nameElement) {
 
-            status.className =
-                'status-badge status-hidden';
-
-            status.textContent =
-                '● مخفي';
+            nameElement.textContent =
+                category.name;
 
         }
 
-    });
+
+        if (orderElement) {
+
+            orderElement.textContent =
+                category.sort_order;
+
+        }
 
 
+        if (status) {
+
+            status.className =
+                category.is_visible
+                    ? 'status-badge status-active'
+                    : 'status-badge status-hidden';
+
+            status.textContent =
+                category.is_visible
+                    ? '● نشط'
+                    : '● مخفي';
+
+        }
+
+
+        if (checkbox) {
+
+            checkbox.checked =
+                Boolean(category.is_visible);
+
+        }
+
+
+        if (iconContainer) {
+
+            iconContainer.textContent =
+                category.icon || '📦';
+
+        }
+
+
+        if (editButton) {
+
+            editButton.dataset.name =
+                category.name || '';
+
+            editButton.dataset.description =
+                category.description || '';
+
+            editButton.dataset.icon =
+                category.icon || '';
+
+        }
+
+    }
+
+
+    // ============================================================
+    // Edit button
+    // ============================================================
+
+    document.addEventListener(
+        'click',
+        function (event) {
+
+            const editButton =
+                event.target.closest(
+                    '.edit-btn'
+                );
+
+            if (!editButton) {
+                return;
+            }
+
+
+            editingId.value =
+                editButton.dataset.id || '';
+
+
+            categoryName.value =
+                editButton.dataset.name || '';
+
+
+            categoryDescription.value =
+                editButton.dataset.description || '';
+
+
+            categoryIcon.value =
+                editButton.dataset.icon || '📦';
+
+
+            const row =
+                document.querySelector(
+                    `tr[data-id="${editingId.value}"]`
+                );
+
+
+            if (row) {
+
+                const orderElement =
+                    row.querySelector(
+                        '.order-number'
+                    );
+
+                categoryOrder.value =
+                    orderElement
+                        ? orderElement.textContent.trim()
+                        : '1';
+
+            }
+
+
+            modalTitle.textContent =
+                'تعديل القسم';
+
+            saveCategoryBtn.textContent =
+                'حفظ التعديل';
+
+
+            modal.classList.add(
+                'active'
+            );
+
+            categoryName.focus();
+
+        }
+    );
+
+
+    // ============================================================
+    // Delete button
+    // ============================================================
+
+    document.addEventListener(
+        'click',
+        async function (event) {
+
+            const deleteButton =
+                event.target.closest(
+                    '.delete-btn'
+                );
+
+            if (!deleteButton) {
+                return;
+            }
+
+
+            const id =
+                deleteButton.dataset.id;
+
+            const row =
+                deleteButton.closest('tr');
+
+            if (!row) {
+                return;
+            }
+
+
+            const name =
+                row.querySelector(
+                    '.category-name'
+                )?.textContent.trim() || 'هذا القسم';
+
+
+            if (!confirm(
+                `هل أنت متأكد من حذف قسم "${name}"؟`
+            )) {
+                return;
+            }
+
+
+            try {
+
+                const formData =
+                    new FormData(categoryForm);
+
+
+                const url =
+                    deleteUrlTemplate.replace(
+                        '__ID__',
+                        encodeURIComponent(id)
+                    );
+
+
+                await sendCategoryRequest(
+                    url,
+                    'DELETE',
+                    formData
+                );
+
+
+                row.remove();
+
+                updateEmptyState();
+
+                showToast(
+                    'تم حذف القسم بنجاح'
+                );
+
+            } catch (error) {
+
+                console.error(
+                    'Category delete failed:',
+                    error
+                );
+
+                showToast(
+                    error.message ||
+                    'تعذر حذف القسم.'
+                );
+
+            }
+
+        }
+    );
+
+
+    // ============================================================
+    // Visibility
+    // ============================================================
+
+    document.addEventListener(
+        'change',
+        async function (event) {
+
+            if (
+                !event.target.classList.contains(
+                    'visibility-toggle'
+                )
+            ) {
+                return;
+            }
+
+
+            const checkbox =
+                event.target;
+
+            const row =
+                checkbox.closest('tr');
+
+            if (!row) {
+                return;
+            }
+
+
+            const id =
+                row.dataset.id;
+
+            const status =
+                row.querySelector(
+                    '.status-badge'
+                );
+
+
+            const previousState =
+                !checkbox.checked;
+
+
+            checkbox.disabled =
+                true;
+
+
+            try {
+
+                const formData =
+                    new FormData(categoryForm);
+
+
+                const url =
+                    toggleUrlTemplate.replace(
+                        '__ID__',
+                        encodeURIComponent(id)
+                    );
+
+
+                const data =
+                    await sendCategoryRequest(
+                        url,
+                        'PATCH',
+                        formData
+                    );
+
+
+                checkbox.checked =
+                    Boolean(data.is_visible);
+
+
+                if (status) {
+
+                    status.className =
+                        data.is_visible
+                            ? 'status-badge status-active'
+                            : 'status-badge status-hidden';
+
+                    status.textContent =
+                        data.is_visible
+                            ? '● نشط'
+                            : '● مخفي';
+
+                }
+
+
+                showToast(
+                    data.message ||
+                    'تم تحديث الظهور'
+                );
+
+            } catch (error) {
+
+                checkbox.checked =
+                    previousState;
+
+                console.error(
+                    'Category toggle failed:',
+                    error
+                );
+
+                showToast(
+                    error.message ||
+                    'تعذر تحديث الظهور.'
+                );
+
+            } finally {
+
+                checkbox.disabled =
+                    false;
+
+            }
+
+        }
+    );
+
+
+    // ============================================================
     // Empty state
+    // ============================================================
 
     function updateEmptyState() {
 
-        if (tableBody.children.length === 0) {
+        if (
+            tableBody.children.length === 0
+        ) {
 
-            tableBody.parentElement.style.display = 'none';
+            tableBody.parentElement.style.display =
+                'none';
 
-            emptyMessage.style.display = 'block';
+            emptyMessage.style.display =
+                'block';
 
         } else {
 
-            tableBody.parentElement.style.display = 'table';
+            tableBody.parentElement.style.display =
+                'table';
 
-            emptyMessage.style.display = 'none';
+            emptyMessage.style.display =
+                'none';
 
         }
 
     }
 
 
+    // ============================================================
     // Toast
+    // ============================================================
 
     function showToast(message) {
 
-        toast.textContent = message;
+        toast.textContent =
+            message;
 
-        toast.classList.add('show');
+        toast.classList.add(
+            'show'
+        );
 
-        setTimeout(function () {
-            toast.classList.remove('show');
-        }, 2500);
+        setTimeout(
+            function () {
 
-    }
+                toast.classList.remove(
+                    'show'
+                );
 
-
-    // Prevent HTML injection in dynamic text
-
-    function escapeHtml(value) {
-
-        return value
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
+            },
+            2500
+        );
 
     }
 
 
-    function escapeAttribute(value) {
-
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/"/g, '&quot;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
-
-    }
-
-
+    // ============================================================
     // ESC closes modal
+    // ============================================================
+
+    document.addEventListener(
+        'keydown',
+        function (event) {
+
+            if (
+                event.key === 'Escape'
+            ) {
+
+                closeCategoryModal();
+
+            }
+
+        }
+    );
 
 
+    // ============================================================
+    // Initial state
+    // ============================================================
+
+    updateEmptyState();
 
 </script>
 @endsection

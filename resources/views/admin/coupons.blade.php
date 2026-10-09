@@ -5,6 +5,7 @@
 @section('page-description', 'إدارة أكواد الخصم الخاصة بالمتجر')
 
 @section('styles')
+
 <style>
     .coupon-page {
         direction: rtl;
@@ -60,7 +61,6 @@
         border-radius: 14px;
         padding: 16px;
         margin-bottom: 18px;
-
         display: flex;
         align-items: center;
         gap: 10px;
@@ -163,7 +163,7 @@
     .coupon-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 950px;
+        min-width: 1050px;
     }
 
     .coupon-table th {
@@ -224,6 +224,11 @@
         color: #888;
     }
 
+    .coupon-period {
+        direction: rtl;
+        white-space: nowrap;
+    }
+
     .status-badge {
         display: inline-flex;
         align-items: center;
@@ -255,10 +260,21 @@
         color: #b42318;
     }
 
+    .status-exhausted {
+        background: #f1ecff;
+        color: #6842c2;
+    }
+
     .coupon-actions {
         display: flex;
         align-items: center;
         gap: 6px;
+    }
+
+    .coupon-action,
+    .coupon-action-form {
+        margin: 0;
+        padding: 0;
     }
 
     .coupon-action {
@@ -270,6 +286,9 @@
         cursor: pointer;
         font-family: inherit;
         font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .coupon-action:hover {
@@ -282,6 +301,115 @@
         background: #fff7f7;
     }
 
+    .coupon-action.toggle:hover {
+        color: #168043;
+        border-color: #ccebd8;
+        background: #f4fff7;
+    }
+
+    .coupon-action.view:hover {
+        color: #555;
+    }
+
+    /* Pagination */
+
+    .coupon-pagination {
+        padding: 16px 20px;
+        border-top: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .coupon-pagination-info {
+        font-size: 10px;
+        color: #888;
+    }
+
+    .coupon-pagination-links {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .coupon-pagination-links a,
+    .coupon-pagination-links span {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 9px;
+        border: 1px solid #e2e2e2;
+        border-radius: 8px;
+        background: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        text-decoration: none;
+        color: #333;
+    }
+
+    .coupon-pagination-links span[aria-current="page"] {
+        background: #171717;
+        border-color: #171717;
+        color: #fff;
+    }
+
+    .coupon-pagination-links span[aria-disabled="true"] {
+        opacity: .45;
+    }
+
+    /* Empty */
+
+    .coupon-empty {
+        text-align: center;
+        padding: 55px 20px;
+        color: #888;
+    }
+
+    .coupon-empty-icon {
+        font-size: 35px;
+        margin-bottom: 10px;
+    }
+
+    .coupon-empty-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .coupon-empty-text {
+        font-size: 10px;
+    }
+
+    /* Validation */
+
+    .coupon-form-error {
+        color: #b42318;
+        font-size: 9px;
+        line-height: 1.5;
+    }
+
+    .coupon-input.has-error,
+    .coupon-form-select.has-error {
+        border-color: #d92d20;
+        background: #fffafa;
+    }
+
+    .coupon-general-error {
+        margin-bottom: 16px;
+        padding: 11px 13px;
+        border-radius: 9px;
+        background: #fff1f1;
+        border: 1px solid #f3caca;
+        color: #b42318;
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
     /* Modal */
 
     .coupon-modal-overlay {
@@ -289,11 +417,9 @@
         inset: 0;
         background: rgba(0,0,0,.45);
         z-index: 9999;
-
         display: none;
         align-items: center;
         justify-content: center;
-
         padding: 20px;
     }
 
@@ -314,7 +440,6 @@
     .coupon-modal-header {
         padding: 18px 20px;
         border-bottom: 1px solid #eee;
-
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -381,11 +506,19 @@
         font-family: inherit;
         font-size: 12px;
         background: #fff;
+        box-sizing: border-box;
     }
 
     .coupon-input:focus,
     .coupon-form-select:focus {
         border-color: #999;
+    }
+
+    .coupon-input:disabled,
+    .coupon-form-select:disabled {
+        background: #f5f5f5;
+        color: #888;
+        cursor: not-allowed;
     }
 
     .coupon-help {
@@ -397,7 +530,6 @@
     .coupon-modal-footer {
         padding: 16px 20px;
         border-top: 1px solid #eee;
-
         display: flex;
         justify-content: flex-start;
         gap: 8px;
@@ -421,32 +553,51 @@
         cursor: not-allowed;
     }
 
+    .coupon-cancel-btn {
+        height: 40px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 9px;
+        background: #f5f5f5;
+        color: #333;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    /* Toast */
+
     .coupon-toast {
         position: fixed;
         left: 24px;
         bottom: 24px;
         z-index: 10000;
-
         background: #171717;
         color: #fff;
-
         padding: 13px 18px;
         border-radius: 10px;
-
         font-size: 11px;
         font-weight: 700;
-
         box-shadow: 0 10px 30px rgba(0,0,0,.18);
-
         opacity: 0;
         transform: translateY(15px);
         pointer-events: none;
         transition: .25s;
+        max-width: 350px;
     }
 
     .coupon-toast.show {
         opacity: 1;
         transform: translateY(0);
+    }
+
+    .coupon-toast.error {
+        background: #b42318;
+    }
+
+    .coupon-toast.success {
+        background: #171717;
     }
 
     @media (max-width: 900px) {
@@ -489,707 +640,606 @@
         .coupon-modal {
             max-height: 95vh;
         }
+
+        .coupon-pagination {
+            align-items: stretch;
+            flex-direction: column;
+        }
     }
 </style>
-@endsection
 
+@endsection
 
 @section('content')
 
 <div class="coupon-page">
 
-    <!-- الإحصائيات -->
+```
+{{-- الإحصائيات --}}
 
-    <div class="coupon-stats">
+<div class="coupon-stats">
 
-        <div class="coupon-stat">
-            <div class="coupon-stat-top">
-                <span class="coupon-stat-label">إجمالي الأكواد</span>
-                <div class="coupon-stat-icon">🏷️</div>
-            </div>
+    <div class="coupon-stat">
+        <div class="coupon-stat-top">
+            <span class="coupon-stat-label">
+                إجمالي الأكواد
+            </span>
 
-            <div class="coupon-stat-value" id="totalCoupons">
-                6
-            </div>
-        </div>
-
-
-        <div class="coupon-stat">
-            <div class="coupon-stat-top">
-                <span class="coupon-stat-label">الأكواد الفعالة</span>
-                <div class="coupon-stat-icon">✓</div>
-            </div>
-
-            <div class="coupon-stat-value" id="activeCoupons">
-                3
+            <div class="coupon-stat-icon">
+                🏷️
             </div>
         </div>
 
-
-        <div class="coupon-stat">
-            <div class="coupon-stat-top">
-                <span class="coupon-stat-label">الأكواد المجدولة</span>
-                <div class="coupon-stat-icon">◷</div>
-            </div>
-
-            <div class="coupon-stat-value" id="scheduledCoupons">
-                1
-            </div>
+        <div class="coupon-stat-value">
+            {{ number_format($stats['total']) }}
         </div>
-
-
-        <div class="coupon-stat">
-            <div class="coupon-stat-top">
-                <span class="coupon-stat-label">إجمالي الاستخدام</span>
-                <div class="coupon-stat-icon">↗</div>
-            </div>
-
-            <div class="coupon-stat-value" id="totalUsage">
-                218
-            </div>
-        </div>
-
     </div>
 
 
-    <!-- شريط الأدوات -->
+    <div class="coupon-stat">
+        <div class="coupon-stat-top">
+            <span class="coupon-stat-label">
+                الأكواد الفعالة
+            </span>
 
-    <div class="coupon-toolbar">
-
-        <div class="coupon-search">
-            <span>⌕</span>
-
-            <input
-                type="text"
-                id="couponSearch"
-                placeholder="ابحث عن كود الخصم..."
-            >
+            <div class="coupon-stat-icon">
+                ✓
+            </div>
         </div>
 
-
-        <select id="couponStatusFilter" class="coupon-select">
-
-            <option value="">كل الحالات</option>
-            <option value="active">فعال</option>
-            <option value="scheduled">مجدول</option>
-            <option value="expired">منتهي</option>
-            <option value="disabled">معطل</option>
-
-        </select>
-
-
-        <button
-            type="button"
-            class="coupon-btn coupon-btn-secondary"
-            onclick="resetCouponFilters()"
-        >
-            إعادة ضبط
-        </button>
-
-
-        <button
-            type="button"
-            class="coupon-btn coupon-btn-primary"
-            onclick="openCouponModal()"
-        >
-            + إضافة كود خصم
-        </button>
-
+        <div class="coupon-stat-value">
+            {{ number_format($stats['active']) }}
+        </div>
     </div>
 
 
-    <!-- الجدول -->
+    <div class="coupon-stat">
+        <div class="coupon-stat-top">
+            <span class="coupon-stat-label">
+                الأكواد المجدولة
+            </span>
 
-    <div class="coupon-table-wrap">
-
-        <div class="coupon-table-header">
-
-            <div class="coupon-table-title">
-                أكواد الخصم
+            <div class="coupon-stat-icon">
+                ◷
             </div>
-
-            <div class="coupon-table-count">
-                <span id="visibleCouponCount">6</span>
-                كود
-            </div>
-
         </div>
 
-
-        <div class="coupon-table-scroll">
-
-            <table class="coupon-table">
-
-                <thead>
-
-                    <tr>
-
-                        <th>الكود</th>
-
-                        <th>الخصم</th>
-
-                        <th>الحد الأدنى</th>
-
-                        <th>الاستخدام</th>
-
-                        <th>الفترة</th>
-
-                        <th>الحالة</th>
-
-                        <th>الإجراءات</th>
-
-                    </tr>
-
-                </thead>
-
-
-                <tbody id="couponTableBody">
-
-                    <tr
-                        data-id="1"
-                        data-code="WELCOME10"
-                        data-type="percentage"
-                        data-value="10"
-                        data-min="50000"
-                        data-limit="100"
-                        data-customer-limit="1"
-                        data-start="2026-09-10"
-                        data-end="2026-09-30"
-                        data-used="42"
-                        data-status="active"
-                    >
-
-                        <td>
-                            <span class="coupon-code">
-                                WELCOME10
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="discount-value">
-                                10%
-                            </span>
-                        </td>
-
-                        <td>
-                            50,000 د.ع
-                        </td>
-
-                        <td>
-
-                            <div class="usage-info">
-
-                                <div class="usage-main">
-                                    42 / 100
-                                </div>
-
-                                <div class="usage-sub">
-                                    لكل عميل: 1 مرة
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>
-                            10 سبتمبر – 30 سبتمبر
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                فعال
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <div class="coupon-actions">
-
-                                <button
-                                    type="button"
-                                    class="coupon-action"
-                                    onclick="editCoupon(this)"
-                                >
-                                    ✎
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="coupon-action delete"
-                                    onclick="deleteCoupon(this)"
-                                >
-                                    ×
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr
-                        data-id="2"
-                        data-code="SAVE20"
-                        data-type="percentage"
-                        data-value="20"
-                        data-min="100000"
-                        data-limit="50"
-                        data-customer-limit="2"
-                        data-start="2026-09-05"
-                        data-end="2026-09-25"
-                        data-used="18"
-                        data-status="active"
-                    >
-
-                        <td>
-                            <span class="coupon-code">
-                                SAVE20
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="discount-value">
-                                20%
-                            </span>
-                        </td>
-
-                        <td>
-                            100,000 د.ع
-                        </td>
-
-                        <td>
-
-                            <div class="usage-info">
-
-                                <div class="usage-main">
-                                    18 / 50
-                                </div>
-
-                                <div class="usage-sub">
-                                    لكل عميل: مرتان
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>
-                            5 سبتمبر – 25 سبتمبر
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                فعال
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <div class="coupon-actions">
-
-                                <button
-                                    type="button"
-                                    class="coupon-action"
-                                    onclick="editCoupon(this)"
-                                >
-                                    ✎
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="coupon-action delete"
-                                    onclick="deleteCoupon(this)"
-                                >
-                                    ×
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr
-                        data-id="3"
-                        data-code="BASRA5000"
-                        data-type="fixed"
-                        data-value="5000"
-                        data-min="75000"
-                        data-limit="100"
-                        data-customer-limit="1"
-                        data-start="2026-09-01"
-                        data-end="2026-09-20"
-                        data-used="67"
-                        data-status="active"
-                    >
-
-                        <td>
-                            <span class="coupon-code">
-                                BASRA5000
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="discount-value">
-                                5,000 د.ع
-                            </span>
-                        </td>
-
-                        <td>
-                            75,000 د.ع
-                        </td>
-
-                        <td>
-
-                            <div class="usage-info">
-
-                                <div class="usage-main">
-                                    67 / 100
-                                </div>
-
-                                <div class="usage-sub">
-                                    لكل عميل: 1 مرة
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>
-                            1 سبتمبر – 20 سبتمبر
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-active">
-                                فعال
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <div class="coupon-actions">
-
-                                <button
-                                    type="button"
-                                    class="coupon-action"
-                                    onclick="editCoupon(this)"
-                                >
-                                    ✎
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="coupon-action delete"
-                                    onclick="deleteCoupon(this)"
-                                >
-                                    ×
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr
-                        data-id="4"
-                        data-code="NEWSTORE15"
-                        data-type="percentage"
-                        data-value="15"
-                        data-min="0"
-                        data-limit="200"
-                        data-customer-limit="1"
-                        data-start="2026-09-20"
-                        data-end="2026-10-20"
-                        data-used="0"
-                        data-status="scheduled"
-                    >
-
-                        <td>
-                            <span class="coupon-code">
-                                NEWSTORE15
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="discount-value">
-                                15%
-                            </span>
-                        </td>
-
-                        <td>
-                            بدون حد أدنى
-                        </td>
-
-                        <td>
-
-                            <div class="usage-info">
-
-                                <div class="usage-main">
-                                    0 / 200
-                                </div>
-
-                                <div class="usage-sub">
-                                    لكل عميل: 1 مرة
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>
-                            20 سبتمبر – 20 أكتوبر
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-scheduled">
-                                مجدول
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <div class="coupon-actions">
-
-                                <button
-                                    type="button"
-                                    class="coupon-action"
-                                    onclick="editCoupon(this)"
-                                >
-                                    ✎
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="coupon-action delete"
-                                    onclick="deleteCoupon(this)"
-                                >
-                                    ×
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr
-                        data-id="5"
-                        data-code="SUMMER25"
-                        data-type="percentage"
-                        data-value="25"
-                        data-min="100000"
-                        data-limit="80"
-                        data-customer-limit="1"
-                        data-start="2026-08-01"
-                        data-end="2026-08-31"
-                        data-used="80"
-                        data-status="expired"
-                    >
-
-                        <td>
-                            <span class="coupon-code">
-                                SUMMER25
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="discount-value">
-                                25%
-                            </span>
-                        </td>
-
-                        <td>
-                            100,000 د.ع
-                        </td>
-
-                        <td>
-
-                            <div class="usage-info">
-
-                                <div class="usage-main">
-                                    80 / 80
-                                </div>
-
-                                <div class="usage-sub">
-                                    لكل عميل: 1 مرة
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>
-                            1 أغسطس – 31 أغسطس
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-expired">
-                                منتهي
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <div class="coupon-actions">
-
-                                <button
-                                    type="button"
-                                    class="coupon-action"
-                                    onclick="editCoupon(this)"
-                                >
-                                    ✎
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="coupon-action delete"
-                                    onclick="deleteCoupon(this)"
-                                >
-                                    ×
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr
-                        data-id="6"
-                        data-code="VIP10"
-                        data-type="percentage"
-                        data-value="10"
-                        data-min="150000"
-                        data-limit="50"
-                        data-customer-limit="3"
-                        data-start="2026-09-01"
-                        data-end="2026-09-30"
-                        data-used="11"
-                        data-status="disabled"
-                    >
-
-                        <td>
-                            <span class="coupon-code">
-                                VIP10
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="discount-value">
-                                10%
-                            </span>
-                        </td>
-
-                        <td>
-                            150,000 د.ع
-                        </td>
-
-                        <td>
-
-                            <div class="usage-info">
-
-                                <div class="usage-main">
-                                    11 / 50
-                                </div>
-
-                                <div class="usage-sub">
-                                    لكل عميل: 3 مرات
-                                </div>
-
-                            </div>
-
-                        </td>
-
-                        <td>
-                            1 سبتمبر – 30 سبتمبر
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-disabled">
-                                معطل
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <div class="coupon-actions">
-
-                                <button
-                                    type="button"
-                                    class="coupon-action"
-                                    onclick="editCoupon(this)"
-                                >
-                                    ✎
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="coupon-action delete"
-                                    onclick="deleteCoupon(this)"
-                                >
-                                    ×
-                                </button>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-                </tbody>
-
-            </table>
-
+        <div class="coupon-stat-value">
+            {{ number_format($stats['scheduled']) }}
+        </div>
+    </div>
+
+
+    <div class="coupon-stat">
+        <div class="coupon-stat-top">
+            <span class="coupon-stat-label">
+                إجمالي الاستخدام
+            </span>
+
+            <div class="coupon-stat-icon">
+                ↗
+            </div>
         </div>
 
+        <div class="coupon-stat-value">
+            {{ number_format($stats['usages']) }}
+        </div>
     </div>
 
 </div>
 
 
-<!-- Modal -->
+{{-- شريط الأدوات --}}
+
+<form
+    method="GET"
+    action="{{ route('admin.coupons.index') }}"
+    class="coupon-toolbar"
+>
+
+    <div class="coupon-search">
+
+        <span>⌕</span>
+
+        <input
+            type="text"
+            name="search"
+            value="{{ $search }}"
+            placeholder="ابحث عن كود الخصم..."
+            maxlength="30"
+            autocomplete="off"
+        >
+
+    </div>
+
+
+    <select
+        name="status"
+        class="coupon-select"
+    >
+
+        <option value="">
+            كل الحالات
+        </option>
+
+        <option
+            value="active"
+            @selected($status === 'active')
+        >
+            فعال
+        </option>
+
+        <option
+            value="scheduled"
+            @selected($status === 'scheduled')
+        >
+            مجدول
+        </option>
+
+        <option
+            value="expired"
+            @selected($status === 'expired')
+        >
+            منتهي
+        </option>
+
+        <option
+            value="disabled"
+            @selected($status === 'disabled')
+        >
+            معطل
+        </option>
+
+        <option
+            value="exhausted"
+            @selected($status === 'exhausted')
+        >
+            مستنفد
+        </option>
+
+    </select>
+
+
+    <a
+        href="{{ route('admin.coupons.index') }}"
+        class="coupon-btn coupon-btn-secondary"
+        style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;"
+    >
+        إعادة ضبط
+    </a>
+
+
+    <button
+        type="submit"
+        class="coupon-btn coupon-btn-secondary"
+    >
+        بحث
+    </button>
+
+
+    <button
+        type="button"
+        class="coupon-btn coupon-btn-primary"
+        onclick="openCouponModal()"
+    >
+        + إضافة كود خصم
+    </button>
+
+</form>
+
+
+{{-- الجدول --}}
+
+<div class="coupon-table-wrap">
+
+    <div class="coupon-table-header">
+
+        <div class="coupon-table-title">
+            أكواد الخصم
+        </div>
+
+        <div class="coupon-table-count">
+            {{ number_format($coupons->total()) }}
+            كود
+        </div>
+
+    </div>
+
+
+    <div class="coupon-table-scroll">
+
+        <table class="coupon-table">
+
+            <thead>
+
+                <tr>
+                    <th>الكود</th>
+                    <th>الخصم</th>
+                    <th>الحد الأدنى</th>
+                    <th>الاستخدام</th>
+                    <th>الفترة</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                @forelse ($coupons as $coupon)
+
+                    @php
+                        $statusValue = $coupon->status;
+
+                        $statusLabels = [
+                            'active' => 'فعال',
+                            'scheduled' => 'مجدول',
+                            'expired' => 'منتهي',
+                            'disabled' => 'معطل',
+                            'exhausted' => 'مستنفد',
+                        ];
+
+                        $statusClasses = [
+                            'active' => 'status-active',
+                            'scheduled' => 'status-scheduled',
+                            'expired' => 'status-expired',
+                            'disabled' => 'status-disabled',
+                            'exhausted' => 'status-exhausted',
+                        ];
+
+                        $usageCount = (int) $coupon->usages_count;
+
+                        $startDate = $coupon->starts_at
+                            ->timezone(config('app.timezone'))
+                            ->format('Y-m-d');
+
+                        $endDate = $coupon->ends_at
+                            ->timezone(config('app.timezone'))
+                            ->format('Y-m-d');
+
+                        $startDisplay = $coupon->starts_at
+                            ->timezone(config('app.timezone'))
+                            ->translatedFormat('j F Y');
+
+                        $endDisplay = $coupon->ends_at
+                            ->timezone(config('app.timezone'))
+                            ->translatedFormat('j F Y');
+                    @endphp
+
+
+                    <tr>
+
+                        {{-- Code --}}
+
+                        <td>
+
+                            <span class="coupon-code">
+                                {{ $coupon->code }}
+                            </span>
+
+                        </td>
+
+
+                        {{-- Discount --}}
+
+                        <td>
+
+                            <span class="discount-value">
+
+                                @if ($coupon->type === 'percentage')
+                                    {{ number_format((int) $coupon->value) }}%
+                                @else
+                                    {{ number_format((int) $coupon->value) }}
+                                    د.ع
+                                @endif
+
+                            </span>
+
+                        </td>
+
+
+                        {{-- Minimum order --}}
+
+                        <td>
+
+                            @if ((int) $coupon->minimum_order > 0)
+
+                                {{ number_format((int) $coupon->minimum_order) }}
+                                د.ع
+
+                            @else
+
+                                بدون حد أدنى
+
+                            @endif
+
+                        </td>
+
+
+                        {{-- Usage --}}
+
+                        <td>
+
+                            <div class="usage-info">
+
+                                <div class="usage-main">
+                                    {{ number_format($usageCount) }}
+                                    /
+                                    {{ number_format((int) $coupon->usage_limit) }}
+                                </div>
+
+                                <div class="usage-sub">
+                                    لكل عميل:
+                                    {{ number_format((int) $coupon->customer_usage_limit) }}
+                                    مرة
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        {{-- Period --}}
+
+                        <td>
+
+                            <div class="coupon-period">
+                                {{ $startDisplay }}
+                                –
+                                {{ $endDisplay }}
+                            </div>
+
+                        </td>
+
+
+                        {{-- Status --}}
+
+                        <td>
+
+                            <span
+                                class="status-badge {{ $statusClasses[$statusValue] ?? 'status-expired' }}"
+                            >
+                                {{ $statusLabels[$statusValue] ?? 'غير معروف' }}
+                            </span>
+
+                        </td>
+
+
+                        {{-- Actions --}}
+
+                        <td>
+
+                            <div class="coupon-actions">
+
+                                {{-- View --}}
+
+                                <a
+                                    href="{{ route('admin.coupons.show', $coupon) }}"
+                                    class="coupon-action view"
+                                    title="عرض الاستخدامات"
+                                >
+                                    👁
+                                </a>
+
+
+                                {{-- Edit --}}
+
+                                <button
+                                    type="button"
+                                    class="coupon-action"
+                                    title="تعديل"
+                                    data-id="{{ $coupon->getKey() }}"
+                                    data-code="{{ $coupon->code }}"
+                                    data-type="{{ $coupon->type }}"
+                                    data-value="{{ $coupon->value }}"
+                                    data-minimum-order="{{ $coupon->minimum_order }}"
+                                    data-usage-limit="{{ $coupon->usage_limit }}"
+                                    data-customer-limit="{{ $coupon->customer_usage_limit }}"
+                                    data-start="{{ $startDate }}"
+                                    data-end="{{ $endDate }}"
+                                    data-used="{{ $usageCount }}"
+                                    onclick="editCoupon(this)"
+                                >
+                                    ✎
+                                </button>
+
+
+                                {{-- Toggle --}}
+
+                                <form
+                                    method="POST"
+                                    action="{{ route('admin.coupons.toggle', $coupon) }}"
+                                    class="coupon-action-form"
+                                    onsubmit="return confirmToggleCoupon(this, '{{ $coupon->code }}', {{ $coupon->is_enabled ? 'true' : 'false' }})"
+                                >
+
+                                    @csrf
+
+                                    @method('PATCH')
+
+                                    <button
+                                        type="submit"
+                                        class="coupon-action toggle"
+                                        title="{{ $coupon->is_enabled ? 'تعطيل' : 'تفعيل' }}"
+                                    >
+                                        {{ $coupon->is_enabled ? '⏸' : '▶' }}
+                                    </button>
+
+                                </form>
+
+
+                                {{-- Delete --}}
+
+                                <form
+                                    method="POST"
+                                    action="{{ route('admin.coupons.destroy', $coupon) }}"
+                                    class="coupon-action-form"
+                                    onsubmit="return confirmDeleteCoupon(this, '{{ $coupon->code }}')"
+                                >
+
+                                    @csrf
+
+                                    @method('DELETE')
+
+                                    <button
+                                        type="submit"
+                                        class="coupon-action delete"
+                                        title="حذف"
+                                    >
+                                        ×
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                @empty
+
+                    <tr>
+
+                        <td colspan="7">
+
+                            <div class="coupon-empty">
+
+                                <div class="coupon-empty-icon">
+                                    🏷️
+                                </div>
+
+                                <div class="coupon-empty-title">
+                                    لا توجد أكواد خصم
+                                </div>
+
+                                <div class="coupon-empty-text">
+                                    لا توجد نتائج مطابقة للبحث أو الفلترة الحالية.
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                @endforelse
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    {{-- Pagination --}}
+
+    @if ($coupons->hasPages())
+
+        <div class="coupon-pagination">
+
+            <div class="coupon-pagination-info">
+
+                عرض
+                {{ $coupons->firstItem() }}
+                -
+                {{ $coupons->lastItem() }}
+                من
+                {{ $coupons->total() }}
+
+            </div>
+
+
+            <div class="coupon-pagination-links">
+
+                {{ $coupons->onEachSide(1)->links() }}
+
+            </div>
+
+        </div>
+
+    @endif
+
+</div>
+```
+
+</div>
+
+{{-- Modal --}}
 
 <div
     class="coupon-modal-overlay"
     id="couponModal"
 >
 
-    <div
-        class="coupon-modal"
-        onclick="event.stopPropagation()"
+```
+<div
+    class="coupon-modal"
+    onclick="event.stopPropagation()"
+>
+
+    <div class="coupon-modal-header">
+
+        <div
+            class="coupon-modal-title"
+            id="couponModalTitle"
+        >
+            إضافة كود خصم
+        </div>
+
+        <button
+            type="button"
+            class="coupon-modal-close"
+            onclick="closeCouponModal()"
+        >
+            ×
+        </button>
+
+    </div>
+
+
+    <form
+        method="POST"
+        action="{{ route('admin.coupons.store') }}"
+        id="couponForm"
     >
 
-        <div class="coupon-modal-header">
+        @csrf
 
-            <div
-                class="coupon-modal-title"
-                id="couponModalTitle"
-            >
-                إضافة كود خصم
-            </div>
+        <input
+            type="hidden"
+            name="_method"
+            id="couponMethod"
+            value="POST"
+        >
 
-            <button
-                type="button"
-                class="coupon-modal-close"
-                onclick="closeCouponModal()"
-            >
-                ×
-            </button>
-
-        </div>
+        <input
+            type="hidden"
+            name="editing_coupon_id"
+            id="editingCouponId"
+            value="{{ old('editing_coupon_id') }}"
+        >
 
 
         <div class="coupon-modal-body">
 
+            @if ($errors->any())
+
+                <div class="coupon-general-error">
+
+                    @foreach ($errors->all() as $error)
+                        <div>{{ $error }}</div>
+                    @endforeach
+
+                </div>
+
+            @endif
+
+
             <div class="coupon-form-grid">
 
-                <!-- الكود -->
+                {{-- Code --}}
 
                 <div class="coupon-form-group full">
 
@@ -1200,12 +1250,21 @@
 
                     <input
                         type="text"
+                        name="code"
                         id="couponCode"
-                        class="coupon-input"
+                        class="coupon-input @error('code') has-error @enderror"
+                        value="{{ old('code') }}"
                         placeholder="مثال: WELCOME10"
                         maxlength="30"
                         autocomplete="off"
+                        required
                     >
+
+                    @error('code')
+                        <div class="coupon-form-error">
+                            {{ $message }}
+                        </div>
+                    @enderror
 
                     <div class="coupon-help">
                         استخدم الأحرف الإنجليزية والأرقام والشرطة والشرطة السفلية فقط
@@ -1214,7 +1273,7 @@
                 </div>
 
 
-                <!-- نوع الخصم -->
+                {{-- Type --}}
 
                 <div class="coupon-form-group">
 
@@ -1224,24 +1283,38 @@
                     </label>
 
                     <select
+                        name="type"
                         id="couponType"
-                        class="coupon-form-select"
+                        class="coupon-form-select @error('type') has-error @enderror"
+                        required
                     >
 
-                        <option value="percentage">
+                        <option
+                            value="percentage"
+                            @selected(old('type', 'percentage') === 'percentage')
+                        >
                             نسبة مئوية
                         </option>
 
-                        <option value="fixed">
+                        <option
+                            value="fixed"
+                            @selected(old('type') === 'fixed')
+                        >
                             مبلغ ثابت
                         </option>
 
                     </select>
 
+                    @error('type')
+                        <div class="coupon-form-error">
+                            {{ $message }}
+                        </div>
+                    @enderror
+
                 </div>
 
 
-                <!-- قيمة الخصم -->
+                {{-- Value --}}
 
                 <div class="coupon-form-group">
 
@@ -1252,17 +1325,26 @@
 
                     <input
                         type="number"
+                        name="value"
                         id="couponValue"
-                        class="coupon-input"
-                        min="0"
+                        class="coupon-input @error('value') has-error @enderror"
+                        value="{{ old('value') }}"
+                        min="1"
                         step="1"
                         placeholder="مثال: 10"
+                        required
                     >
+
+                    @error('value')
+                        <div class="coupon-form-error">
+                            {{ $message }}
+                        </div>
+                    @enderror
 
                 </div>
 
 
-                <!-- الحد الأدنى -->
+                {{-- Minimum --}}
 
                 <div class="coupon-form-group">
 
@@ -1272,13 +1354,20 @@
 
                     <input
                         type="number"
+                        name="minimum_order"
                         id="couponMinOrder"
-                        class="coupon-input"
+                        class="coupon-input @error('minimum_order') has-error @enderror"
+                        value="{{ old('minimum_order', 0) }}"
                         min="0"
                         step="1000"
-                        value="0"
                         placeholder="0"
                     >
+
+                    @error('minimum_order')
+                        <div class="coupon-form-error">
+                            {{ $message }}
+                        </div>
+                    @enderror
 
                     <div class="coupon-help">
                         أقل قيمة يجب أن يصل إليها الطلب حتى يمكن استخدام الكود
@@ -1287,7 +1376,7 @@
                 </div>
 
 
-                <!-- حد الاستخدام -->
+                {{-- Usage limit --}}
 
                 <div class="coupon-form-group">
 
@@ -1298,13 +1387,21 @@
 
                     <input
                         type="number"
+                        name="usage_limit"
                         id="couponUsageLimit"
-                        class="coupon-input"
+                        class="coupon-input @error('usage_limit') has-error @enderror"
+                        value="{{ old('usage_limit', 100) }}"
                         min="1"
                         step="1"
-                        value="100"
                         placeholder="مثال: 100"
+                        required
                     >
+
+                    @error('usage_limit')
+                        <div class="coupon-form-error">
+                            {{ $message }}
+                        </div>
+                    @enderror
 
                     <div class="coupon-help">
                         إجمالي عدد المرات التي يمكن لجميع العملاء استخدام الكود فيها
@@ -1313,7 +1410,7 @@
                 </div>
 
 
-                <!-- حد الاستخدام لكل عميل -->
+                {{-- Customer limit --}}
 
                 <div class="coupon-form-group">
 
@@ -1324,13 +1421,21 @@
 
                     <input
                         type="number"
+                        name="customer_usage_limit"
                         id="couponCustomerLimit"
-                        class="coupon-input"
+                        class="coupon-input @error('customer_usage_limit') has-error @enderror"
+                        value="{{ old('customer_usage_limit', 1) }}"
                         min="1"
                         step="1"
-                        value="1"
                         placeholder="مثال: 1"
+                        required
                     >
+
+                    @error('customer_usage_limit')
+                        <div class="coupon-form-error">
+                            {{ $message }}
+                        </div>
+                    @enderror
 
                     <div class="coupon-help">
                         عدد المرات التي يستطيع نفس العميل استخدام الكود فيها
@@ -1339,7 +1444,7 @@
                 </div>
 
 
-                <!-- تاريخ البداية -->
+                {{-- Start --}}
 
                 <div class="coupon-form-group">
 
@@ -1350,14 +1455,23 @@
 
                     <input
                         type="date"
+                        name="starts_at"
                         id="couponStartDate"
-                        class="coupon-input"
+                        class="coupon-input @error('starts_at') has-error @enderror"
+                        value="{{ old('starts_at') }}"
+                        required
                     >
+
+                    @error('starts_at')
+                        <div class="coupon-form-error">
+                            {{ $message }}
+                        </div>
+                    @enderror
 
                 </div>
 
 
-                <!-- تاريخ النهاية -->
+                {{-- End --}}
 
                 <div class="coupon-form-group">
 
@@ -1368,9 +1482,18 @@
 
                     <input
                         type="date"
+                        name="ends_at"
                         id="couponEndDate"
-                        class="coupon-input"
+                        class="coupon-input @error('ends_at') has-error @enderror"
+                        value="{{ old('ends_at') }}"
+                        required
                     >
+
+                    @error('ends_at')
+                        <div class="coupon-form-error">
+                            {{ $message }}
+                        </div>
+                    @enderror
 
                 </div>
 
@@ -1383,762 +1506,630 @@
 
             <button
                 type="button"
+                class="coupon-cancel-btn"
+                onclick="closeCouponModal()"
+            >
+                إلغاء
+            </button>
+
+            <button
+                type="submit"
                 class="coupon-save-btn"
                 id="couponSaveBtn"
-                onclick="saveCoupon()"
             >
                 حفظ الكود
             </button>
 
         </div>
 
-    </div>
+    </form>
 
 </div>
+```
 
+</div>
 
 <div
     class="coupon-toast"
     id="couponToast"
 ></div>
 
-
 @endsection
-
 
 @section('scripts')
 
 <script>
+    (() => {
 
-    let editingCouponId = null;
-
-
-    const couponModal =
-        document.getElementById('couponModal');
-
-    const couponCode =
-        document.getElementById('couponCode');
-
-    const couponType =
-        document.getElementById('couponType');
-
-    const couponValue =
-        document.getElementById('couponValue');
-
-    const couponMinOrder =
-        document.getElementById('couponMinOrder');
-
-    const couponUsageLimit =
-        document.getElementById('couponUsageLimit');
-
-    const couponCustomerLimit =
-        document.getElementById('couponCustomerLimit');
-
-    const couponStartDate =
-        document.getElementById('couponStartDate');
-
-    const couponEndDate =
-        document.getElementById('couponEndDate');
-
-    const couponSearch =
-        document.getElementById('couponSearch');
-
-    const couponStatusFilter =
-        document.getElementById('couponStatusFilter');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | فتح النافذة
-    |--------------------------------------------------------------------------
-    */
-
-    function openCouponModal() {
-
-        editingCouponId = null;
-
-        document.getElementById('couponModalTitle').textContent =
-            'إضافة كود خصم';
-
-        resetCouponForm();
-
-        couponModal.classList.add('show');
-
-        setTimeout(() => {
-            couponCode.focus();
-        }, 100);
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | إغلاق النافذة
-    |--------------------------------------------------------------------------
-    */
-
-    function closeCouponModal() {
-
-        couponModal.classList.remove('show');
-
-        editingCouponId = null;
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | منع الإغلاق عند الضغط خارج النافذة
-    |--------------------------------------------------------------------------
-    */
-
-    couponModal.addEventListener('click', function (event) {
-
-        if (event.target === couponModal) {
-
-            event.preventDefault();
-
-        }
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | منع ESC
-    |--------------------------------------------------------------------------
-    */
-
-    document.addEventListener('keydown', function (event) {
-
-        if (
-            event.key === 'Escape' &&
-            couponModal.classList.contains('show')
-        ) {
-
-            event.preventDefault();
-
-        }
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | إعادة ضبط النموذج
-    |--------------------------------------------------------------------------
-    */
-
-    function resetCouponForm() {
-
-        couponCode.value = '';
-
-        couponType.value = 'percentage';
-
-        couponValue.value = '';
-
-        couponMinOrder.value = 0;
-
-        couponUsageLimit.value = 100;
-
-        couponCustomerLimit.value = 1;
-
-        couponStartDate.value = '';
-
-        couponEndDate.value = '';
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | تحويل الكود إلى أحرف كبيرة
-    |--------------------------------------------------------------------------
-    */
-
-    couponCode.addEventListener('input', function () {
-
-        this.value = this.value
-            .toUpperCase()
-            .replace(/[^A-Z0-9_-]/g, '');
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | إضافة / تعديل
-    |--------------------------------------------------------------------------
-    */
-
-    function saveCoupon() {
-
-        const code =
-            couponCode.value.trim();
-
-        const type =
-            couponType.value;
-
-        const value =
-            Number(couponValue.value);
-
-        const minOrder =
-            Number(couponMinOrder.value);
-
-        const usageLimit =
-            Number(couponUsageLimit.value);
-
-        const customerLimit =
-            Number(couponCustomerLimit.value);
-
-        const startDate =
-            couponStartDate.value;
-
-        const endDate =
-            couponEndDate.value;
+        'use strict';
 
 
         /*
         |--------------------------------------------------------------------------
-        | التحقق
+        | Elements
         |--------------------------------------------------------------------------
         */
 
-        if (!code) {
+        const modal =
+            document.getElementById('couponModal');
 
-            showCouponToast(
-                'يرجى إدخال كود الخصم'
-            );
+        const form =
+            document.getElementById('couponForm');
 
-            couponCode.focus();
+        const methodInput =
+            document.getElementById('couponMethod');
 
-            return;
+        const editingIdInput =
+            document.getElementById('editingCouponId');
 
-        }
-
-
-        if (!/^[A-Z0-9_-]+$/.test(code)) {
-
-            showCouponToast(
-                'كود الخصم يحتوي على أحرف غير مسموحة'
-            );
-
-            couponCode.focus();
-
-            return;
-
-        }
-
-
-        if (!value || value <= 0) {
-
-            showCouponToast(
-                'يرجى إدخال قيمة صحيحة للخصم'
-            );
-
-            couponValue.focus();
-
-            return;
-
-        }
-
-
-        if (
-            type === 'percentage' &&
-            value > 100
-        ) {
-
-            showCouponToast(
-                'نسبة الخصم لا يمكن أن تتجاوز 100%'
-            );
-
-            couponValue.focus();
-
-            return;
-
-        }
-
-
-        if (minOrder < 0) {
-
-            showCouponToast(
-                'الحد الأدنى للطلب غير صحيح'
-            );
-
-            couponMinOrder.focus();
-
-            return;
-
-        }
-
-
-        if (!usageLimit || usageLimit <= 0) {
-
-            showCouponToast(
-                'يرجى تحديد حد الاستخدام'
-            );
-
-            couponUsageLimit.focus();
-
-            return;
-
-        }
-
-
-        if (
-            !customerLimit ||
-            customerLimit <= 0
-        ) {
-
-            showCouponToast(
-                'يرجى تحديد حد الاستخدام لكل عميل'
-            );
-
-            couponCustomerLimit.focus();
-
-            return;
-
-        }
-
-
-        if (!startDate) {
-
-            showCouponToast(
-                'يرجى تحديد تاريخ البداية'
-            );
-
-            couponStartDate.focus();
-
-            return;
-
-        }
-
-
-        if (!endDate) {
-
-            showCouponToast(
-                'يرجى تحديد تاريخ النهاية'
-            );
-
-            couponEndDate.focus();
-
-            return;
-
-        }
-
-
-        if (endDate < startDate) {
-
-            showCouponToast(
-                'تاريخ النهاية يجب أن يكون بعد تاريخ البداية'
-            );
-
-            couponEndDate.focus();
-
-            return;
-
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | التحقق من الخصم الثابت
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            type === 'fixed' &&
-            minOrder > 0 &&
-            value >= minOrder
-        ) {
-
-            showCouponToast(
-                'قيمة الخصم يجب أن تكون أقل من الحد الأدنى للطلب'
-            );
-
-            couponValue.focus();
-
-            return;
-
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | حالة زر الحفظ
-        |--------------------------------------------------------------------------
-        */
+        const modalTitle =
+            document.getElementById('couponModalTitle');
 
         const saveButton =
             document.getElementById('couponSaveBtn');
 
-        saveButton.disabled = true;
+        const codeInput =
+            document.getElementById('couponCode');
 
-        saveButton.textContent =
-            'جاري الحفظ...';
+        const typeInput =
+            document.getElementById('couponType');
+
+        const valueInput =
+            document.getElementById('couponValue');
+
+        const minOrderInput =
+            document.getElementById('couponMinOrder');
+
+        const usageLimitInput =
+            document.getElementById('couponUsageLimit');
+
+        const customerLimitInput =
+            document.getElementById('couponCustomerLimit');
+
+        const startDateInput =
+            document.getElementById('couponStartDate');
+
+        const endDateInput =
+            document.getElementById('couponEndDate');
 
 
-        setTimeout(() => {
+        /*
+        |--------------------------------------------------------------------------
+        | Routes
+        |--------------------------------------------------------------------------
+        */
 
-            saveButton.disabled = false;
+        const storeUrl =
+            @json(route('admin.coupons.store'));
+
+        const updateUrlTemplate =
+            @json(route('admin.coupons.update', ['coupon' => '__COUPON__']));
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Existing validation state
+        |--------------------------------------------------------------------------
+        */
+
+        const hasServerErrors =
+            @json($errors->any());
+
+        const oldEditingId =
+            @json(old('editing_coupon_id'));
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Open modal
+        |--------------------------------------------------------------------------
+        */
+
+        window.openCouponModal = function () {
+
+            editingIdInput.value = '';
+
+            methodInput.value = 'POST';
+
+            form.action = storeUrl;
+
+            modalTitle.textContent =
+                'إضافة كود خصم';
 
             saveButton.textContent =
                 'حفظ الكود';
 
+            resetForm();
 
-            /*
-            |--------------------------------------------------------------------------
-            | حاليا Frontend فقط
-            |--------------------------------------------------------------------------
-            */
+            clearDisabledFields();
 
-            if (editingCouponId) {
+            modal.classList.add('show');
 
-                showCouponToast(
-                    'تم تعديل كود الخصم بنجاح'
-                );
+            setTimeout(() => {
+                codeInput.focus();
+            }, 100);
 
-            } else {
-
-                showCouponToast(
-                    'تم إنشاء كود الخصم بنجاح'
-                );
-
-            }
+        };
 
 
-            closeCouponModal();
+        /*
+        |--------------------------------------------------------------------------
+        | Close modal
+        |--------------------------------------------------------------------------
+        */
 
-        }, 700);
+        window.closeCouponModal = function () {
 
-    }
+            modal.classList.remove('show');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | تعديل كود
-    |--------------------------------------------------------------------------
-    */
-
-    function editCoupon(button) {
-
-        const row =
-            button.closest('tr');
-
-        editingCouponId =
-            row.dataset.id;
+        };
 
 
-        document.getElementById('couponModalTitle').textContent =
-            'تعديل كود الخصم';
+        /*
+        |--------------------------------------------------------------------------
+        | Reset form
+        |--------------------------------------------------------------------------
+        */
 
+        function resetForm() {
 
-        couponCode.value =
-            row.dataset.code || '';
+            codeInput.value = '';
 
-        couponType.value =
-            row.dataset.type || 'percentage';
+            typeInput.value = 'percentage';
 
-        couponValue.value =
-            row.dataset.value || '';
+            valueInput.value = '';
 
-        couponMinOrder.value =
-            row.dataset.min || 0;
+            minOrderInput.value = '0';
 
-        couponUsageLimit.value =
-            row.dataset.limit || 100;
+            usageLimitInput.value = '100';
 
-        couponCustomerLimit.value =
-            row.dataset.customerLimit || 1;
+            customerLimitInput.value = '1';
 
-        couponStartDate.value =
-            row.dataset.start || '';
+            startDateInput.value = '';
 
-        couponEndDate.value =
-            row.dataset.end || '';
-
-
-        couponModal.classList.add('show');
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | حذف كود
-    |--------------------------------------------------------------------------
-    */
-
-    function deleteCoupon(button) {
-
-        const row =
-            button.closest('tr');
-
-        const code =
-            row.dataset.code;
-
-
-        const confirmed =
-            confirm(
-                'هل أنت متأكد من حذف الكود ' +
-                code +
-                ' ؟'
-            );
-
-
-        if (!confirmed) {
-
-            return;
+            endDateInput.value = '';
 
         }
 
 
-        row.remove();
+        /*
+        |--------------------------------------------------------------------------
+        | Edit coupon
+        |--------------------------------------------------------------------------
+        */
 
-        updateCouponStats();
+        window.editCoupon = function (button) {
 
-        filterCoupons();
+            const id =
+                button.dataset.id;
 
-        showCouponToast(
-            'تم حذف كود الخصم بنجاح'
-        );
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | البحث
-    |--------------------------------------------------------------------------
-    */
-
-    couponSearch.addEventListener(
-        'input',
-        filterCoupons
-    );
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | فلترة الحالة
-    |--------------------------------------------------------------------------
-    */
-
-    couponStatusFilter.addEventListener(
-        'change',
-        filterCoupons
-    );
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | فلترة الأكواد
-    |--------------------------------------------------------------------------
-    */
-
-    function filterCoupons() {
-
-        const search =
-            couponSearch.value
-                .trim()
-                .toLowerCase();
-
-        const status =
-            couponStatusFilter.value;
-
-        const rows =
-            document.querySelectorAll(
-                '#couponTableBody tr'
-            );
-
-
-        let visible = 0;
-
-
-        rows.forEach(row => {
-
-            const code =
-                (row.dataset.code || '')
-                    .toLowerCase();
-
-            const rowStatus =
-                row.dataset.status || '';
-
-
-            const matchesSearch =
-                !search ||
-                code.includes(search);
-
-
-            const matchesStatus =
-                !status ||
-                rowStatus === status;
-
-
-            if (
-                matchesSearch &&
-                matchesStatus
-            ) {
-
-                row.style.display = '';
-
-                visible++;
-
-            } else {
-
-                row.style.display = 'none';
-
+            if (!id) {
+                return;
             }
 
-        });
+            editingIdInput.value = id;
+
+            methodInput.value = 'PUT';
+
+            form.action =
+                updateUrlTemplate.replace(
+                    '__COUPON__',
+                    encodeURIComponent(id)
+                );
+
+            modalTitle.textContent =
+                'تعديل كود الخصم';
+
+            saveButton.textContent =
+                'حفظ التعديلات';
 
 
-        document.getElementById(
-            'visibleCouponCount'
-        ).textContent = visible;
+            codeInput.value =
+                button.dataset.code || '';
 
-    }
+            typeInput.value =
+                button.dataset.type || 'percentage';
 
+            valueInput.value =
+                button.dataset.value || '';
 
-    /*
-    |--------------------------------------------------------------------------
-    | إعادة ضبط البحث
-    |--------------------------------------------------------------------------
-    */
+            minOrderInput.value =
+                button.dataset.minimumOrder || '0';
 
-    function resetCouponFilters() {
+            usageLimitInput.value =
+                button.dataset.usageLimit || '100';
 
-        couponSearch.value = '';
+            customerLimitInput.value =
+                button.dataset.customerLimit || '1';
 
-        couponStatusFilter.value = '';
+            startDateInput.value =
+                button.dataset.start || '';
 
-        filterCoupons();
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | تحديث الإحصائيات
-    |--------------------------------------------------------------------------
-    */
-
-    function updateCouponStats() {
-
-        const rows =
-            document.querySelectorAll(
-                '#couponTableBody tr'
-            );
-
-
-        let total = 0;
-        let active = 0;
-        let scheduled = 0;
-        let usage = 0;
-
-
-        rows.forEach(row => {
-
-            total++;
-
-
-            const status =
-                row.dataset.status;
+            endDateInput.value =
+                button.dataset.end || '';
 
 
             const used =
-                Number(
-                    row.dataset.used || 0
-                );
+                Number(button.dataset.used || 0);
 
 
-            usage += used;
+            /*
+            |--------------------------------------------------------------------------
+            | If already used:
+            | Backend will reject changes to the protected fields.
+            | Disable them visually too.
+            |--------------------------------------------------------------------------
+            */
 
+            if (used > 0) {
 
-            if (status === 'active') {
+                codeInput.disabled = true;
+                typeInput.disabled = true;
+                valueInput.disabled = true;
+                minOrderInput.disabled = true;
+                usageLimitInput.disabled = true;
+                customerLimitInput.disabled = true;
 
-                active++;
+                /*
+                 * Disabled inputs are not submitted.
+                 * Therefore create hidden values so the backend
+                 * still receives the unchanged protected values.
+                 */
+
+                ensureHiddenProtectedValues(button);
+
+            } else {
+
+                clearDisabledFields();
 
             }
 
 
-            if (status === 'scheduled') {
+            modal.classList.add('show');
 
-                scheduled++;
-
-            }
-
-        });
+        };
 
 
-        document.getElementById(
-            'totalCoupons'
-        ).textContent = total;
+        /*
+        |--------------------------------------------------------------------------
+        | Hidden protected values for used coupons
+        |--------------------------------------------------------------------------
+        */
+
+        function ensureHiddenProtectedValues(button) {
+
+            removeProtectedHiddenInputs();
 
 
-        document.getElementById(
-            'activeCoupons'
-        ).textContent = active;
+            const values = {
+                code: button.dataset.code || '',
+                type: button.dataset.type || 'percentage',
+                value: button.dataset.value || '',
+                minimum_order: button.dataset.minimumOrder || '0',
+                usage_limit: button.dataset.usageLimit || '100',
+                customer_usage_limit: button.dataset.customerLimit || '1',
+            };
 
 
-        document.getElementById(
-            'scheduledCoupons'
-        ).textContent = scheduled;
+            Object.entries(values).forEach(
+                ([name, value]) => {
 
+                    const input =
+                        document.createElement('input');
 
-        document.getElementById(
-            'totalUsage'
-        ).textContent = usage;
+                    input.type = 'hidden';
+                    input.name = name;
+                    input.value = value;
+                    input.dataset.protectedCouponField = 'true';
 
-    }
+                    form.appendChild(input);
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | Toast
-    |--------------------------------------------------------------------------
-    */
-
-    function showCouponToast(message) {
-
-        const toast =
-            document.getElementById(
-                'couponToast'
+                }
             );
 
-
-        toast.textContent =
-            message;
+        }
 
 
-        toast.classList.add('show');
+        /*
+        |--------------------------------------------------------------------------
+        | Remove hidden protected values
+        |--------------------------------------------------------------------------
+        */
+
+        function removeProtectedHiddenInputs() {
+
+            form.querySelectorAll(
+                '[data-protected-coupon-field="true"]'
+            ).forEach(input => {
+                input.remove();
+            });
+
+        }
 
 
-        clearTimeout(
-            window.couponToastTimer
+        /*
+        |--------------------------------------------------------------------------
+        | Clear disabled fields
+        |--------------------------------------------------------------------------
+        */
+
+        function clearDisabledFields() {
+
+            removeProtectedHiddenInputs();
+
+            codeInput.disabled = false;
+            typeInput.disabled = false;
+            valueInput.disabled = false;
+            minOrderInput.disabled = false;
+            usageLimitInput.disabled = false;
+            customerLimitInput.disabled = false;
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Code normalization
+        |--------------------------------------------------------------------------
+        */
+
+        codeInput.addEventListener(
+            'input',
+            function () {
+
+                this.value =
+                    this.value
+                        .toUpperCase()
+                        .replace(/[^A-Z0-9_-]/g, '');
+
+            }
         );
 
 
-        window.couponToastTimer =
-            setTimeout(() => {
+        /*
+        |--------------------------------------------------------------------------
+        | Submit protection
+        |--------------------------------------------------------------------------
+        */
 
-                toast.classList.remove('show');
+        form.addEventListener(
+            'submit',
+            function () {
 
-            }, 2500);
+                saveButton.disabled = true;
 
-    }
+                saveButton.textContent =
+                    methodInput.value === 'PUT'
+                        ? 'جاري التعديل...'
+                        : 'جاري الإنشاء...';
+
+            }
+        );
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | تشغيل أولي
-    |--------------------------------------------------------------------------
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Overlay click
+        |--------------------------------------------------------------------------
+        */
 
-    filterCoupons();
+        modal.addEventListener(
+            'click',
+            function (event) {
 
-    updateCouponStats();
+                if (event.target === modal) {
+                    return;
+                }
 
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ESC
+        |--------------------------------------------------------------------------
+        */
+
+        document.addEventListener(
+            'keydown',
+            function (event) {
+
+                if (
+                    event.key === 'Escape' &&
+                    modal.classList.contains('show')
+                ) {
+
+                    event.preventDefault();
+
+                }
+
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Delete confirmation
+        |--------------------------------------------------------------------------
+        */
+
+        window.confirmDeleteCoupon =
+            function (formElement, code) {
+
+                return window.confirm(
+                    'هل أنت متأكد من حذف الكود ' +
+                    code +
+                    ' ؟'
+                );
+
+            };
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Toggle confirmation
+        |--------------------------------------------------------------------------
+        */
+
+        window.confirmToggleCoupon =
+            function (
+                formElement,
+                code,
+                currentlyEnabled
+            ) {
+
+                const action =
+                    currentlyEnabled
+                        ? 'تعطيل'
+                        : 'تفعيل';
+
+                return window.confirm(
+                    'هل تريد ' +
+                    action +
+                    ' الكود ' +
+                    code +
+                    ' ؟'
+                );
+
+            };
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Show toast
+        |--------------------------------------------------------------------------
+        */
+
+        function showToast(
+            message,
+            type = 'success'
+        ) {
+
+            const toast =
+                document.getElementById(
+                    'couponToast'
+                );
+
+            toast.textContent =
+                message;
+
+            toast.classList.remove(
+                'show',
+                'error',
+                'success'
+            );
+
+            toast.classList.add(
+                'show',
+                type
+            );
+
+
+            clearTimeout(
+                window.couponToastTimer
+            );
+
+
+            window.couponToastTimer =
+                setTimeout(() => {
+
+                    toast.classList.remove(
+                        'show'
+                    );
+
+                }, 3000);
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Server success message
+        |--------------------------------------------------------------------------
+        */
+
+        @if (session('success'))
+
+            showToast(
+                @json(session('success')),
+                'success'
+            );
+
+        @endif
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Server validation errors
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            hasServerErrors &&
+            oldEditingId
+        ) {
+
+            /*
+             * Validation failed during update.
+             * Re-open update modal automatically.
+             */
+
+            editingIdInput.value =
+                oldEditingId;
+
+            methodInput.value =
+                'PUT';
+
+            form.action =
+                updateUrlTemplate.replace(
+                    '__COUPON__',
+                    encodeURIComponent(
+                        oldEditingId
+                    )
+                );
+
+            modalTitle.textContent =
+                'تعديل كود الخصم';
+
+            saveButton.textContent =
+                'حفظ التعديلات';
+
+            modal.classList.add('show');
+
+        } else if (hasServerErrors) {
+
+            /*
+             * Validation failed during create.
+             */
+
+            modalTitle.textContent =
+                'إضافة كود خصم';
+
+            methodInput.value =
+                'POST';
+
+            form.action =
+                storeUrl;
+
+            modal.classList.add('show');
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Re-enable button if server validation happened
+        |--------------------------------------------------------------------------
+        */
+
+        if (hasServerErrors) {
+
+            saveButton.disabled = false;
+
+        }
+
+    })();
 </script>
 
 @endsection

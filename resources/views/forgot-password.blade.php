@@ -9,6 +9,7 @@
     <div class="forgot-wrapper">
 
         {{-- الجانب التعريفي --}}
+
         <div class="forgot-intro">
 
             <div class="intro-content">
@@ -35,27 +36,42 @@
                 <div class="intro-steps">
 
                     <div class="intro-step">
-                        <div class="step-number">1</div>
+
+                        <div class="step-number">
+                            1
+                        </div>
+
                         <div>
                             <strong>أدخل بريدك</strong>
                             <span>اكتب البريد المرتبط بحسابك</span>
                         </div>
+
                     </div>
 
                     <div class="intro-step">
-                        <div class="step-number">2</div>
+
+                        <div class="step-number">
+                            2
+                        </div>
+
                         <div>
                             <strong>استلم رابط الاسترجاع</strong>
                             <span>سيتم إرسال رابط إلى بريدك</span>
                         </div>
+
                     </div>
 
                     <div class="intro-step">
-                        <div class="step-number">3</div>
+
+                        <div class="step-number">
+                            3
+                        </div>
+
                         <div>
                             <strong>غيّر كلمة المرور</strong>
                             <span>أنشئ كلمة مرور جديدة لحسابك</span>
                         </div>
+
                     </div>
 
                 </div>
@@ -66,6 +82,7 @@
 
 
         {{-- بطاقة الاسترجاع --}}
+
         <div class="forgot-card">
 
             <div class="forgot-header">
@@ -79,14 +96,39 @@
                 </h2>
 
                 <p>
-                    أدخل بريدك الإلكتروني وسنساعدك
-                    على استعادة حسابك
+                    أدخل بريدك الإلكتروني وسنرسل لك
+                    رابطا آمنا لاستعادة حسابك
                 </p>
 
             </div>
 
 
-            <form id="forgotForm" novalidate>
+            @if (session('status'))
+
+                <div class="form-message success">
+                    {{ session('status') }}
+                </div>
+
+            @endif
+
+
+            @if ($errors->any())
+
+                <div class="form-message error">
+                    {{ $errors->first('email') }}
+                </div>
+
+            @endif
+
+
+            <form
+                method="POST"
+                action="{{ route('password.email') }}"
+                id="forgotForm"
+            >
+
+                @csrf
+
 
                 <div class="form-group">
 
@@ -104,16 +146,26 @@
                             type="email"
                             id="email"
                             name="email"
+                            value="{{ old('email') }}"
                             placeholder="example@email.com"
                             autocomplete="email"
+                            required
                         >
 
                     </div>
 
-                    <small
-                        class="error-message"
-                        id="emailError"
-                    ></small>
+
+                    @error('email')
+
+                        <small class="error-message">
+                            {{ $message }}
+                        </small>
+
+                    @else
+
+                        <small class="error-message"></small>
+
+                    @enderror
 
                 </div>
 
@@ -132,23 +184,20 @@
 
                 </button>
 
-
-                <div
-                    class="form-message"
-                    id="formMessage"
-                    role="alert"
-                ></div>
-
             </form>
 
 
             {{-- العودة لتسجيل الدخول --}}
+
             <a
-                href="/login"
+                href="{{ route('login') }}"
                 class="back-login"
             >
+
                 <span>→</span>
+
                 العودة إلى تسجيل الدخول
+
             </a>
 
 
@@ -158,7 +207,7 @@
                     ما عندك حساب؟
                 </span>
 
-                <a href="/register">
+                <a href="{{ route('register') }}">
                     إنشاء حساب جديد
                 </a>
 
@@ -200,11 +249,13 @@
             rgba(99, 102, 241, .10),
             transparent 30%
         ),
+
         radial-gradient(
             circle at bottom left,
             rgba(59, 130, 246, .08),
             transparent 30%
         ),
+
         #f8fafc;
 }
 
@@ -258,11 +309,13 @@
             rgba(255,255,255,.16),
             transparent 25%
         ),
+
         radial-gradient(
             circle at 10% 90%,
             rgba(255,255,255,.10),
             transparent 30%
         ),
+
         linear-gradient(
             145deg,
             #111827,
@@ -545,6 +598,7 @@
 ========================= */
 
 .form-group {
+
     margin-bottom: 10px;
 }
 
@@ -564,6 +618,7 @@
 
 
 .input-wrapper {
+
     position: relative;
 }
 
@@ -763,9 +818,7 @@
 
 .form-message {
 
-    display: none;
-
-    margin-top: 15px;
+    margin-bottom: 18px;
 
     padding: 12px 14px;
 
@@ -930,6 +983,7 @@
 
         font-size: 22px;
     }
+
 }
 
 
@@ -968,6 +1022,7 @@
 
         align-items: center;
     }
+
 }
 
 </style>
@@ -980,110 +1035,18 @@ document.addEventListener('DOMContentLoaded', function () {
     const form =
         document.getElementById('forgotForm');
 
-    const email =
-        document.getElementById('email');
-
-    const emailError =
-        document.getElementById('emailError');
-
     const resetButton =
         document.getElementById('resetButton');
 
-    const formMessage =
-        document.getElementById('formMessage');
+
+    if (!form || !resetButton) {
+        return;
+    }
 
 
-    /* =========================
-       إزالة الخطأ أثناء الكتابة
-    ========================= */
-
-    email.addEventListener('input', function () {
-
-        emailError.textContent = '';
-
-        email.classList.remove('input-error');
-
-        formMessage.className = 'form-message';
-
-        formMessage.textContent = '';
-
-    });
-
-
-    /* =========================
-       إرسال طلب الاسترجاع
-    ========================= */
-
-    form.addEventListener('submit', function (event) {
-
-        event.preventDefault();
-
-
-        emailError.textContent = '';
-
-        email.classList.remove('input-error');
-
-        formMessage.className = 'form-message';
-
-        formMessage.textContent = '';
-
-
-        let valid = true;
-
-
-        /* التحقق من البريد */
-
-        if (email.value.trim() === '') {
-
-            emailError.textContent =
-                'يرجى إدخال البريد الإلكتروني';
-
-            email.classList.add('input-error');
-
-            valid = false;
-
-        } else {
-
-            const emailPattern =
-                /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-            if (
-                !emailPattern.test(
-                    email.value.trim()
-                )
-            ) {
-
-                emailError.textContent =
-                    'يرجى إدخال بريد إلكتروني صحيح';
-
-                email.classList.add('input-error');
-
-                valid = false;
-            }
-        }
-
-
-        if (!valid) {
-            return;
-        }
-
-
-        /* محاكاة الإرسال */
+    form.addEventListener('submit', function () {
 
         resetButton.classList.add('loading');
-
-
-        setTimeout(function () {
-
-            resetButton.classList.remove('loading');
-
-            formMessage.className =
-                'form-message success';
-
-            formMessage.textContent =
-                'تم التحقق من البريد تجريبيا ويمكننا الآن ربط إرسال رابط استرجاع كلمة المرور بالـ Backend';
-
-        }, 1000);
 
     });
 
@@ -1092,4 +1055,3 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 @endsection
-

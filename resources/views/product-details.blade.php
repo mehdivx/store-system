@@ -1,1584 +1,1724 @@
 @extends('layouts.app')
 
+@section('title', $product->name)
+
 @section('content')
 
-<style>
-    * {
-        box-sizing: border-box;
-    }
-
-    .product-page {
-        direction: rtl;
-        background: #f8fafc;
-        min-height: 100vh;
-        padding: 30px 0 70px;
-    }
-
-    .product-container {
-        width: min(1180px, calc(100% - 32px));
-        margin: 0 auto;
-    }
-
-    /* Breadcrumb */
-    .breadcrumb {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: #94a3b8;
-        font-size: 13px;
-        margin-bottom: 24px;
-        flex-wrap: wrap;
-    }
-
-    .breadcrumb a {
-        color: #64748b;
-        text-decoration: none;
-        transition: .2s;
-    }
-
-    .breadcrumb a:hover {
-        color: #111827;
-    }
-
-    .breadcrumb .current {
-        color: #111827;
-        font-weight: 700;
-    }
-
-    /* Main product */
-    .product-main {
-        background: #fff;
-        border: 1px solid #e5e7eb;
-        border-radius: 20px;
-        padding: 24px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 42px;
-        box-shadow: 0 8px 30px rgba(15, 23, 42, .04);
-    }
-
-    /* Gallery */
-    .gallery {
-        min-width: 0;
-    }
-
-    .main-image-wrapper {
-        position: relative;
-        height: 500px;
-        background: #f8fafc;
-        border-radius: 16px;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .main-image {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
-
-    .gallery-nav {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        border: 1px solid #e5e7eb;
-        background: rgba(255, 255, 255, .95);
-        color: #111827;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        z-index: 2;
-        transition: .2s;
-    }
-
-    .gallery-nav:hover {
-        background: #111827;
-        color: #fff;
-    }
-
-    .gallery-prev {
-        right: 14px;
-    }
-
-    .gallery-next {
-        left: 14px;
-    }
-
-    .thumbnails {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 10px;
-        margin-top: 12px;
-    }
-
-    .thumbnail {
-        height: 90px;
-        border: 2px solid transparent;
-        border-radius: 12px;
-        overflow: hidden;
-        background: #f8fafc;
-        cursor: pointer;
-        padding: 0;
-        transition: .2s;
-    }
-
-    .thumbnail:hover {
-        border-color: #cbd5e1;
-    }
-
-    .thumbnail.active {
-        border-color: #111827;
-    }
-
-    .thumbnail img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
-
-    /* Product info */
-    .product-info {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-    }
-
-    .product-category {
-        display: inline-flex;
-        width: fit-content;
-        padding: 6px 11px;
-        border-radius: 999px;
-        background: #f1f5f9;
-        color: #475569;
-        font-size: 12px;
-        font-weight: 700;
-        margin-bottom: 13px;
-    }
-
-    .product-title {
-        font-size: 32px;
-        line-height: 1.35;
-        color: #111827;
-        margin: 0 0 18px;
-        font-weight: 800;
-    }
-
-    .product-description {
-        color: #64748b;
-        font-size: 15px;
-        line-height: 1.9;
-        margin: 0 0 24px;
-    }
-
-    .price-box {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        padding: 18px 0;
-        border-top: 1px solid #f1f5f9;
-        border-bottom: 1px solid #f1f5f9;
-        margin-bottom: 22px;
-    }
-
-    .current-price {
-        font-size: 30px;
-        font-weight: 900;
-        color: #111827;
-    }
-
-    .old-price {
-        color: #94a3b8;
-        text-decoration: line-through;
-        font-size: 16px;
-    }
-
-    .discount-badge {
-        background: #111827;
-        color: #fff;
-        padding: 5px 9px;
-        border-radius: 7px;
-        font-size: 12px;
-        font-weight: 800;
-    }
-
-    .stock-status {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: #15803d;
-        font-size: 13px;
-        font-weight: 700;
-        margin-bottom: 22px;
-    }
-
-    .stock-dot {
-        width: 8px;
-        height: 8px;
-        background: #22c55e;
-        border-radius: 50%;
-    }
-
-    .features {
-        display: grid;
-        gap: 11px;
-        margin-bottom: 26px;
-    }
-
-    .feature {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        color: #475569;
-        font-size: 14px;
-    }
-
-    .feature-icon {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        background: #f1f5f9;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        color: #334155;
-        font-size: 13px;
-    }
-
-    .purchase-row {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-top: auto;
-        flex-wrap: wrap;
-    }
-
-    .quantity-control {
-        display: flex;
-        align-items: center;
-        height: 48px;
-        border: 1px solid #e2e8f0;
-        border-radius: 11px;
-        overflow: hidden;
-        background: #fff;
-    }
-
-    .quantity-btn {
-        width: 42px;
-        height: 100%;
-        border: 0;
-        background: #f8fafc;
-        color: #111827;
-        cursor: pointer;
-        font-size: 18px;
-        transition: .2s;
-    }
-
-    .quantity-btn:hover {
-        background: #e2e8f0;
-    }
-
-    .quantity-value {
-        width: 42px;
-        text-align: center;
-        font-size: 14px;
-        font-weight: 800;
-        color: #111827;
-    }
-
-    .add-cart-large {
-        flex: 1;
-        min-width: 180px;
-        height: 48px;
-        border: 0;
-        border-radius: 11px;
-        background: #111827;
-        color: #fff;
-        font-size: 14px;
-        font-weight: 800;
-        cursor: pointer;
-        transition: .2s;
-    }
-
-    .add-cart-large:hover {
-        background: #000;
-        transform: translateY(-1px);
-    }
-
-    .favorite-large {
-        width: 48px;
-        height: 48px;
-        border: 1px solid #e2e8f0;
-        background: #fff;
-        color: #64748b;
-        border-radius: 11px;
-        cursor: pointer;
-        font-size: 22px;
-        transition: .2s;
-    }
-
-    .favorite-large:hover,
-    .favorite-large.active {
-        color: #dc2626;
-        border-color: #fecaca;
-        background: #fff7f7;
-    }
-
-    .product-meta {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-        margin-top: 22px;
-    }
-
-    .meta-item {
-        padding: 12px;
-        border-radius: 10px;
-        background: #f8fafc;
-    }
-
-    .meta-label {
-        display: block;
-        color: #94a3b8;
-        font-size: 11px;
-        margin-bottom: 5px;
-    }
-
-    .meta-value {
-        display: block;
-        color: #334155;
-        font-size: 12px;
-        font-weight: 700;
-    }
-
-    /* Details */
-    .details-section {
-        margin-top: 28px;
-        background: #fff;
-        border: 1px solid #e5e7eb;
-        border-radius: 20px;
-        overflow: hidden;
-    }
-
-    .details-tabs {
-        display: flex;
-        border-bottom: 1px solid #e5e7eb;
-        padding: 0 24px;
-        overflow-x: auto;
-    }
-
-    .detail-tab {
-        position: relative;
-        border: 0;
-        background: transparent;
-        color: #64748b;
-        padding: 18px 20px;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-        white-space: nowrap;
-    }
-
-    .detail-tab.active {
-        color: #111827;
-    }
-
-    .detail-tab.active::after {
-        content: "";
-        position: absolute;
-        bottom: -1px;
-        right: 20px;
-        left: 20px;
-        height: 2px;
-        background: #111827;
-        border-radius: 3px 3px 0 0;
-    }
-
-    .details-content {
-        padding: 28px;
-    }
-
-    .tab-panel {
-        display: none;
-    }
-
-    .tab-panel.active {
-        display: block;
-    }
-
-    .tab-panel h3 {
-        color: #111827;
-        font-size: 18px;
-        margin: 0 0 13px;
-    }
-
-    .tab-panel p {
-        color: #64748b;
-        font-size: 14px;
-        line-height: 2;
-        margin: 0;
-    }
-
-    .specifications {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-    }
-
-    .spec-row {
-        display: flex;
-        justify-content: space-between;
-        gap: 15px;
-        padding: 14px 16px;
-        background: #f8fafc;
-        border-radius: 10px;
-    }
-
-    .spec-row span:first-child {
-        color: #94a3b8;
-        font-size: 13px;
-    }
-
-    .spec-row span:last-child {
-        color: #334155;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    /* Suspended reviews */
-    .detail-tab.disabled {
-        color: #cbd5e1;
-        cursor: not-allowed;
-    }
-
-    .detail-tab.disabled::after {
-        display: none;
-    }
-
-    /* Related products */
-    .related-section {
-        margin-top: 28px;
-    }
-
-    .section-heading {
-        display: flex;
-        align-items: end;
-        justify-content: space-between;
-        gap: 15px;
-        margin-bottom: 18px;
-    }
-
-    .section-heading h2 {
-        margin: 0;
-        color: #111827;
-        font-size: 22px;
-        font-weight: 800;
-    }
-
-    .section-heading p {
-        margin: 4px 0 0;
-        color: #94a3b8;
-        font-size: 13px;
-    }
-
-    .related-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-    }
-
-    .related-card {
-        background: #fff;
-        border: 1px solid #e5e7eb;
-        border-radius: 16px;
-        overflow: hidden;
-        transition: .2s;
-    }
-
-    .related-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 30px rgba(15, 23, 42, .08);
-    }
-
-    .related-image-link {
-        display: block;
-        text-decoration: none;
-    }
-
-    .related-image {
-        height: 220px;
-        background: #f8fafc;
-        overflow: hidden;
-        cursor: pointer;
-    }
-
-    .related-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-        transition: .3s;
-    }
-
-    .related-card:hover .related-image img {
-        transform: scale(1.03);
-    }
-
-    .related-body {
-        padding: 15px;
-    }
-
-    .related-body h3 {
-        margin: 0 0 10px;
-        color: #111827;
-        font-size: 14px;
-        font-weight: 800;
-    }
-
-    .related-body h3 a {
-        color: inherit;
-        text-decoration: none;
-    }
-
-    .related-price {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 13px;
-    }
-
-    .related-price strong {
-        color: #111827;
-        font-size: 15px;
-    }
-
-    .related-price span {
-        color: #94a3b8;
-        font-size: 12px;
-        text-decoration: line-through;
-    }
-
-    .related-actions {
-        display: flex;
-        gap: 8px;
-    }
-
-    .related-cart-btn {
-        flex: 1;
-        height: 38px;
-        border: 0;
-        border-radius: 9px;
-        background: #111827;
-        color: #fff;
-        font-size: 12px;
-        font-weight: 800;
-        cursor: pointer;
-        transition: .2s;
-    }
-
-    .related-cart-btn:hover {
-        background: #000;
-    }
-
-    .related-favorite-btn {
-        width: 38px;
-        height: 38px;
-        border: 1px solid #e2e8f0;
-        background: #fff;
-        border-radius: 9px;
-        cursor: pointer;
-        color: #64748b;
-        font-size: 18px;
-        transition: .2s;
-    }
-
-    .related-favorite-btn:hover,
-    .related-favorite-btn.active {
-        color: #dc2626;
-        border-color: #fecaca;
-        background: #fff7f7;
-    }
-
-    /* Toast */
-    .product-toast {
-        position: fixed;
-        top: 90px;
-        right: 24px;
-        z-index: 9999;
-        min-width: 310px;
-        max-width: 390px;
-        background: #fff;
-        border: 1px solid #e5e7eb;
-        border-radius: 14px;
-        box-shadow: 0 18px 45px rgba(15, 23, 42, .14);
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 14px 16px;
-        direction: rtl;
-        opacity: 0;
-        visibility: hidden;
-        transform: translateX(30px);
-        transition: .25s ease;
-    }
-
-    .product-toast.show {
-        opacity: 1;
-        visibility: visible;
-        transform: translateX(0);
-    }
-
-    .product-toast.success .product-toast-icon {
-        background: #dcfce7;
-        color: #15803d;
-    }
-
-    .product-toast.error .product-toast-icon {
-        background: #fee2e2;
-        color: #dc2626;
-    }
-
-    .product-toast-icon {
-        width: 35px;
-        height: 35px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 900;
-        flex-shrink: 0;
-    }
-
-    .product-toast-content {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-        flex: 1;
-    }
-
-    .product-toast-content strong {
-        font-size: 13px;
-        color: #111827;
-    }
-
-    .product-toast-content span {
-        font-size: 12px;
-        color: #6b7280;
-        line-height: 1.6;
-    }
-
-    .product-toast-close {
-        border: 0;
-        background: transparent;
-        color: #9ca3af;
-        font-size: 22px;
-        cursor: pointer;
-        line-height: 1;
-        padding: 0;
-    }
-
-    .product-toast-close:hover {
-        color: #111827;
-    }
-
-    /* Responsive */
-    @media (max-width: 1000px) {
-        .product-main {
-            grid-template-columns: 1fr;
-        }
-
-        .related-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (max-width: 650px) {
-        .product-page {
-            padding-top: 20px;
-        }
-
-        .product-container {
-            width: min(100% - 20px, 1180px);
-        }
-
-        .product-main {
-            padding: 15px;
-            gap: 25px;
-            border-radius: 15px;
-        }
-
-        .main-image-wrapper {
-            height: 350px;
-        }
-
-        .product-title {
-            font-size: 25px;
-        }
-
-        .current-price {
-            font-size: 25px;
-        }
-
-        .product-meta {
-            grid-template-columns: 1fr;
-        }
-
-        .purchase-row {
-            display: grid;
-            grid-template-columns: auto 1fr auto;
-        }
-
-        .add-cart-large {
-            min-width: 0;
-        }
-
-        .details-tabs {
-            padding: 0 8px;
-        }
-
-        .details-content {
-            padding: 20px 15px;
-        }
-
-        .specifications {
-            grid-template-columns: 1fr;
-        }
-
-        .related-grid {
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .related-image {
-            height: 170px;
-        }
-
-        .related-body {
-            padding: 11px;
-        }
-
-        .related-body h3 {
-            font-size: 13px;
-        }
-
-        .product-toast {
-            right: 12px;
-            left: 12px;
-            top: 75px;
-            min-width: 0;
-            max-width: none;
-        }
-    }
-
-    @media (max-width: 430px) {
-        .related-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .related-image {
-            height: 220px;
-        }
-
-        .purchase-row {
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .quantity-control {
-            grid-column: 1 / -1;
-            justify-content: center;
-        }
-
-        .add-cart-large {
-            width: 100%;
-        }
-    }
-</style>
+@php
+$discount = $product->activeDiscount;
+
+```
+$finalPrice = $discount
+    ? $discount->discountedPrice()
+    : $product->price;
+
+$oldPrice = $discount
+    ? $product->price
+    : $product->old_price;
+
+$stock = (int) $product->stock;
+
+/*
+ * يجب أن يرسل الـController هذه القيمة بشكل صريح.
+ * لا نفترض أن المتجر يستقبل الطلبات عند غيابها.
+ */
+$storeAcceptingOrders = (bool) ($storeAcceptingOrders ?? false);
+```
+
+@endphp
 
 <div class="product-page">
 
-    <div class="product-container">
+```
+<div class="product-container">
 
-        <!-- Breadcrumb -->
-        <div class="breadcrumb">
-            <a href="/">الرئيسية</a>
-            <span>‹</span>
-            <a href="/products">المنتجات</a>
-            <span>‹</span>
-            <span class="current">سماعات لاسلكية</span>
-        </div>
+    {{-- =========================
+         BREADCRUMB
+    ========================= --}}
 
-        <!-- Main Product -->
-        <section class="product-main">
+    <div class="breadcrumb">
 
-            <!-- Gallery -->
-            <div class="gallery">
+        <a href="{{ route('home') }}">
+            الرئيسية
+        </a>
 
-                <div class="main-image-wrapper">
+        <span>/</span>
 
-                    <button type="button"
-                            class="gallery-nav gallery-prev"
-                            id="galleryPrev"
-                            aria-label="الصورة السابقة">
-                        ›
-                    </button>
+        <a href="{{ route('products.index') }}">
+            المنتجات
+        </a>
+
+        <span>/</span>
+
+        <span>
+            {{ $product->name }}
+        </span>
+
+    </div>
+
+    {{-- =========================
+         PRODUCT
+    ========================= --}}
+
+    <div
+        class="product-details"
+        data-product-id="{{ $product->id }}"
+        data-product-name="{{ $product->name }}"
+        data-stock="{{ $stock }}"
+        data-store-accepting-orders="{{ $storeAcceptingOrders ? 'true' : 'false' }}"
+    >
+
+        {{-- =========================
+             GALLERY
+        ========================= --}}
+
+        <div class="product-gallery">
+
+            <div class="main-image">
+
+                @if ($product->image_path)
 
                     <img
+                        src="{{ asset('storage/' . $product->image_path) }}"
+                        alt="{{ $product->name }}"
                         id="mainProductImage"
-                        class="main-image"
-                        src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=85"
-                        alt="سماعات لاسلكية"
                     >
 
-                    <button type="button"
-                            class="gallery-nav gallery-next"
-                            id="galleryNext"
-                            aria-label="الصورة التالية">
-                        ‹
-                    </button>
+                @else
 
-                </div>
+                    <div
+                        class="product-placeholder"
+                        id="mainProductImage"
+                    >
+                        {{ $product->icon ?? '🛍️' }}
+                    </div>
 
-                <div class="thumbnails">
+                @endif
 
-                    <button class="thumbnail active" type="button">
-                        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=300&q=80" alt="">
-                    </button>
+                @if ($discount)
 
-                    <button class="thumbnail" type="button">
-                        <img src="https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=300&q=80" alt="">
-                    </button>
+                    <span class="discount-badge">
+                        خصم
+                    </span>
 
-                    <button class="thumbnail" type="button">
-                        <img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=300&q=80" alt="">
-                    </button>
-
-                    <button class="thumbnail" type="button">
-                        <img src="https://images.unsplash.com/photo-1577174881658-0f30ed549adc?auto=format&fit=crop&w=300&q=80" alt="">
-                    </button>
-
-                </div>
+                @endif
 
             </div>
 
-            <!-- Product Information -->
-            <div class="product-info">
+        </div>
 
-                <span class="product-category">إلكترونيات</span>
+        {{-- =========================
+             PRODUCT INFO
+        ========================= --}}
 
-                <h1 class="product-title">
-                    سماعات لاسلكية
-                </h1>
+        <div class="product-info">
 
-                <p class="product-description">
-                    سماعات لاسلكية عملية بتصميم عصري وصوت واضح
-                    مناسبة للاستخدام اليومي والاستماع للموسيقى والمكالمات.
-                </p>
+            @if ($product->category)
 
-                <div class="price-box">
-                    <span class="current-price">35,000 د.ع</span>
-                    <span class="old-price">44,000 د.ع</span>
-                    <span class="discount-badge">-20%</span>
-                </div>
+                <a
+                    href="{{ route('products.index', [
+                        'category' => $product->category->id
+                    ]) }}"
+                    class="product-category"
+                >
+                    {{ $product->category->name }}
+                </a>
 
-                <div class="stock-status">
-                    <span class="stock-dot"></span>
-                    متوفر حالياً
-                </div>
+            @endif
 
-                <div class="features">
+            <h1 class="product-title">
+                {{ $product->name }}
+            </h1>
 
-                    <div class="feature">
-                        <span class="feature-icon">✓</span>
-                        جودة صوت واضحة ونقية
-                    </div>
+            {{-- =========================
+                 PRICE
+            ========================= --}}
 
-                    <div class="feature">
-                        <span class="feature-icon">✓</span>
-                        اتصال لاسلكي سريع
-                    </div>
+            <div class="price-section">
 
-                    <div class="feature">
-                        <span class="feature-icon">✓</span>
-                        تصميم مريح للاستخدام اليومي
-                    </div>
+                <div class="current-price">
+
+                    {{ number_format($finalPrice) }}
+
+                    <span>
+                        د.ع
+                    </span>
 
                 </div>
 
-                <div class="purchase-row">
+                @if ($oldPrice && $oldPrice > $finalPrice)
 
-                    <div class="quantity-control">
-                        <button type="button"
-                                class="quantity-btn"
-                                id="quantityPlus">
-                            +
-                        </button>
+                    <div class="old-price">
+                        {{ number_format($oldPrice) }} د.ع
+                    </div>
 
-                        <span class="quantity-value" id="quantityValue">
-                            1
+                @endif
+
+            </div>
+
+            {{-- =========================
+                 DESCRIPTION
+            ========================= --}}
+
+            @if ($product->description)
+
+                <div class="description">
+                    {{ $product->description }}
+                </div>
+
+            @endif
+
+            {{-- =========================
+                 STOCK
+            ========================= --}}
+
+            <div class="stock-status">
+
+                @if ($stock > 0)
+
+                    <span class="stock-dot available"></span>
+
+                    <span>
+                        متوفر في المخزون
+                    </span>
+
+                @else
+
+                    <span class="stock-dot unavailable"></span>
+
+                    <span>
+                        غير متوفر حالياً
+                    </span>
+
+                @endif
+
+            </div>
+
+            {{-- =========================
+                 STORE STATUS
+            ========================= --}}
+
+            @if (! $storeAcceptingOrders)
+
+                <div class="store-alert">
+
+                    <span class="store-alert-icon">
+                        ⚠️
+                    </span>
+
+                    <span>
+                        المتجر متوقف حالياً عن استقبال الطلبات.
+                    </span>
+
+                </div>
+
+            @endif
+
+            {{-- =========================
+                 ACTIONS
+            ========================= --}}
+
+            <div class="product-actions">
+
+                {{-- FAVORITE --}}
+
+                <button
+                    type="button"
+                    class="favorite-btn {{ $isFavorite ? 'active' : '' }}"
+                    id="favoriteBtn"
+                    data-product-id="{{ $product->id }}"
+                    data-store-url="{{ route('favorites.store', $product) }}"
+                    data-destroy-url="{{ route('favorites.destroy', $product) }}"
+                    aria-label="{{ $isFavorite ? 'إزالة من المفضلة' : 'إضافة للمفضلة' }}"
+                >
+                    {{ $isFavorite ? '♥' : '♡' }}
+                </button>
+
+                {{-- QUANTITY --}}
+
+                <div class="quantity-control">
+
+                    <button
+                        type="button"
+                        class="quantity-btn"
+                        id="decreaseQuantity"
+                        aria-label="تقليل الكمية"
+                    >
+                        −
+                    </button>
+
+                    <input
+                        type="number"
+                        id="quantityInput"
+                        value="1"
+                        min="1"
+                        max="{{ max($stock, 1) }}"
+                        inputmode="numeric"
+                    >
+
+                    <button
+                        type="button"
+                        class="quantity-btn"
+                        id="increaseQuantity"
+                        aria-label="زيادة الكمية"
+                    >
+                        +
+                    </button>
+
+                </div>
+
+                {{-- ADD TO CART --}}
+
+                <button
+                    type="button"
+                    class="add-to-cart"
+                    data-add-to-cart
+                    data-product-id="{{ $product->id }}"
+                    data-quantity="1"
+                    @disabled(
+                        $stock < 1 ||
+                        ! $storeAcceptingOrders
+                    )
+                >
+                    <span>
+                        🛒
+                    </span>
+
+                    <span>
+                        أضف للسلة
+                    </span>
+                </button>
+
+            </div>
+
+            {{-- =========================
+                 PRODUCT INFO BOX
+            ========================= --}}
+
+            <div class="product-meta">
+
+                <div class="meta-item">
+
+                    <span class="meta-label">
+                        الحالة
+                    </span>
+
+                    <span class="meta-value">
+                        {{ $stock > 0 ? 'متوفر' : 'غير متوفر' }}
+                    </span>
+
+                </div>
+
+                @if ($product->sku)
+
+                    <div class="meta-item">
+
+                        <span class="meta-label">
+                            SKU
                         </span>
 
-                        <button type="button"
-                                class="quantity-btn"
-                                id="quantityMinus">
-                            −
-                        </button>
+                        <span class="meta-value">
+                            {{ $product->sku }}
+                        </span>
+
                     </div>
 
-                    <button type="button"
-                            class="add-cart-large"
-                            id="mainAddCart">
-                        أضف للسلة
-                    </button>
-
-                    <button type="button"
-                            class="favorite-large"
-                            id="mainFavorite"
-                            aria-label="إضافة للمفضلة">
-                        ♡
-                    </button>
-
-                </div>
-
-                <div class="product-meta">
-
-                    <div class="meta-item">
-                        <span class="meta-label">رمز المنتج</span>
-                        <span class="meta-value">PRD-001</span>
-                    </div>
-
-                    <div class="meta-item">
-                        <span class="meta-label">القسم</span>
-                        <span class="meta-value">إلكترونيات</span>
-                    </div>
-
-                    <div class="meta-item">
-                        <span class="meta-label">الحالة</span>
-                        <span class="meta-value">متوفر</span>
-                    </div>
-
-                </div>
+                @endif
 
             </div>
 
-        </section>
+        </div>
 
-        <!-- Details -->
-        <section class="details-section">
+    </div>
 
-            <div class="details-tabs">
+    {{-- =========================
+         RELATED PRODUCTS
+    ========================= --}}
 
-                <button type="button"
-                        class="detail-tab active"
-                        data-tab="description">
-                    تفاصيل المنتج
-                </button>
+    @if ($relatedProducts->isNotEmpty())
 
-                <button type="button"
-                        class="detail-tab"
-                        data-tab="specifications">
-                    المواصفات
-                </button>
-
-                <!-- Reviews intentionally suspended -->
-                <button type="button"
-                        class="detail-tab disabled"
-                        disabled
-                        title="التقييمات غير متوفرة حالياً">
-                    التقييمات
-                </button>
-
-            </div>
-
-            <div class="details-content">
-
-                <div class="tab-panel active" id="description">
-
-                    <h3>عن المنتج</h3>
-
-                    <p>
-                        سماعات لاسلكية مصممة للاستخدام اليومي وتوفر
-                        تجربة استماع مريحة وسهلة. تتميز بتصميم عملي
-                        وحجم مناسب للاستخدام أثناء التنقل والعمل والدراسة.
-                    </p>
-
-                </div>
-
-                <div class="tab-panel" id="specifications">
-
-                    <div class="specifications">
-
-                        <div class="spec-row">
-                            <span>نوع الاتصال</span>
-                            <span>Bluetooth</span>
-                        </div>
-
-                        <div class="spec-row">
-                            <span>نوع الاستخدام</span>
-                            <span>يومي</span>
-                        </div>
-
-                        <div class="spec-row">
-                            <span>التصميم</span>
-                            <span>لاسلكي</span>
-                        </div>
-
-                        <div class="spec-row">
-                            <span>الشحن</span>
-                            <span>USB</span>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- Related Products -->
         <section class="related-section">
 
-            <div class="section-heading">
+            <div class="section-header">
 
                 <div>
-                    <h2>منتجات مشابهة</h2>
-                    <p>منتجات قد تناسبك أيضاً</p>
+
+                    <span class="section-kicker">
+                        قد يعجبك أيضاً
+                    </span>
+
+                    <h2>
+                        منتجات مشابهة
+                    </h2>
+
                 </div>
+
+                <a
+                    href="{{ route('products.index', [
+                        'category' => $product->category_id
+                    ]) }}"
+                    class="view-all"
+                >
+                    عرض الكل
+                </a>
 
             </div>
 
             <div class="related-grid">
 
-                <!-- Product 3 -->
-                <article class="related-card">
+                @foreach ($relatedProducts as $related)
 
-                    <a href="/products/3"
-                       class="related-image-link">
+                    @php
+                        $relatedDiscount = $related->activeDiscount;
 
-                        <div class="related-image">
+                        $relatedFinalPrice = $relatedDiscount
+                            ? $relatedDiscount->discountedPrice()
+                            : $related->price;
 
-                            <img
-                                src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=85"
-                                alt="ساعة ذكية"
+                        $relatedOldPrice = $relatedDiscount
+                            ? $related->price
+                            : $related->old_price;
+                    @endphp
+
+                    <article class="related-card">
+
+                        <a
+                            href="{{ route('products.show', $related->id) }}"
+                            class="related-image"
+                        >
+
+                            @if ($related->image_path)
+
+                                <img
+                                    src="{{ asset('storage/' . $related->image_path) }}"
+                                    alt="{{ $related->name }}"
+                                >
+
+                            @else
+
+                                <div class="related-placeholder">
+                                    {{ $related->icon ?? '🛍️' }}
+                                </div>
+
+                            @endif
+
+                            @if ($relatedDiscount)
+
+                                <span class="related-discount">
+                                    خصم
+                                </span>
+
+                            @endif
+
+                        </a>
+
+                        <div class="related-content">
+
+                            @if ($related->category)
+
+                                <span class="related-category">
+                                    {{ $related->category->name }}
+                                </span>
+
+                            @endif
+
+                            <a
+                                href="{{ route('products.show', $related->id) }}"
+                                class="related-title"
                             >
-
-                        </div>
-
-                    </a>
-
-                    <div class="related-body">
-
-                        <h3>
-                            <a href="/products/3">
-                                ساعة ذكية
+                                {{ $related->name }}
                             </a>
-                        </h3>
 
-                        <div class="related-price">
-                            <strong>75,000 د.ع</strong>
-                            <span>100,000 د.ع</span>
-                        </div>
+                            <div class="related-bottom">
 
-                        <div class="related-actions">
+                                <div class="related-price">
 
-                            <button type="button"
-                                    class="related-cart-btn"
-                                    data-product-name="ساعة ذكية">
-                                أضف للسلة
-                            </button>
+                                    <strong>
+                                        {{ number_format($relatedFinalPrice) }}
+                                        د.ع
+                                    </strong>
 
-                            <button type="button"
-                                    class="related-favorite-btn"
-                                    data-product-name="ساعة ذكية"
-                                    aria-label="إضافة ساعة ذكية للمفضلة">
-                                ♡
-                            </button>
+                                    @if (
+                                        $relatedOldPrice &&
+                                        $relatedOldPrice > $relatedFinalPrice
+                                    )
 
-                        </div>
+                                        <del>
+                                            {{ number_format($relatedOldPrice) }}
+                                            د.ع
+                                        </del>
 
-                    </div>
+                                    @endif
 
-                </article>
+                                </div>
 
-                <!-- Product 5 -->
-                <article class="related-card">
+                                <button
+                                    type="button"
+                                    class="related-cart"
+                                    data-add-to-cart
+                                    data-product-id="{{ $related->id }}"
+                                    data-quantity="1"
+                                >
+                                    🛒
+                                </button>
 
-                    <a href="/products/5"
-                       class="related-image-link">
-
-                        <div class="related-image">
-
-                            <img
-                                src="https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=700&q=85"
-                                alt="حامل هاتف مكتبي"
-                            >
+                            </div>
 
                         </div>
 
-                    </a>
+                    </article>
 
-                    <div class="related-body">
-
-                        <h3>
-                            <a href="/products/5">
-                                حامل هاتف مكتبي
-                            </a>
-                        </h3>
-
-                        <div class="related-price">
-                            <strong>18,000 د.ع</strong>
-                            <span>20,000 د.ع</span>
-                        </div>
-
-                        <div class="related-actions">
-
-                            <button type="button"
-                                    class="related-cart-btn"
-                                    data-product-name="حامل هاتف مكتبي">
-                                أضف للسلة
-                            </button>
-
-                            <button type="button"
-                                    class="related-favorite-btn"
-                                    data-product-name="حامل هاتف مكتبي"
-                                    aria-label="إضافة حامل الهاتف للمفضلة">
-                                ♡
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-                <!-- Product 13 -->
-                <article class="related-card">
-
-                    <a href="/products/13"
-                       class="related-image-link">
-
-                        <div class="related-image">
-
-                            <img
-                                src="https://images.unsplash.com/photo-1600080972464-8e5f35f63d08?auto=format&fit=crop&w=700&q=85"
-                                alt="يد تحكم لاسلكية"
-                            >
-
-                        </div>
-
-                    </a>
-
-                    <div class="related-body">
-
-                        <h3>
-                            <a href="/products/13">
-                                يد تحكم لاسلكية
-                            </a>
-                        </h3>
-
-                        <div class="related-price">
-                            <strong>48,000 د.ع</strong>
-                            <span>53,000 د.ع</span>
-                        </div>
-
-                        <div class="related-actions">
-
-                            <button type="button"
-                                    class="related-cart-btn"
-                                    data-product-name="يد تحكم لاسلكية">
-                                أضف للسلة
-                            </button>
-
-                            <button type="button"
-                                    class="related-favorite-btn"
-                                    data-product-name="يد تحكم لاسلكية"
-                                    aria-label="إضافة يد التحكم للمفضلة">
-                                ♡
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-                <!-- Product 7 -->
-                <article class="related-card">
-
-                    <a href="/products/7"
-                       class="related-image-link">
-
-                        <div class="related-image">
-
-                            <img
-                                src="https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=700&q=85"
-                                alt="شاشة مكتبية"
-                            >
-
-                        </div>
-
-                    </a>
-
-                    <div class="related-body">
-
-                        <h3>
-                            <a href="/products/7">
-                                شاشة مكتبية
-                            </a>
-                        </h3>
-
-                        <div class="related-price">
-                            <strong>180,000 د.ع</strong>
-                            <span>220,000 د.ع</span>
-                        </div>
-
-                        <div class="related-actions">
-
-                            <button type="button"
-                                    class="related-cart-btn"
-                                    data-product-name="شاشة مكتبية">
-                                أضف للسلة
-                            </button>
-
-                            <button type="button"
-                                    class="related-favorite-btn"
-                                    data-product-name="شاشة مكتبية"
-                                    aria-label="إضافة الشاشة للمفضلة">
-                                ♡
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
+                @endforeach
 
             </div>
 
         </section>
 
-    </div>
+    @endif
+
+</div>
+```
 
 </div>
 
-<!-- Toast -->
-<div id="productToast"
-     class="product-toast"
-     role="status"
-     aria-live="polite">
+<style>
 
-    <div class="product-toast-icon"
-         id="productToastIcon">
-        ✓
-    </div>
+/* =========================
+   PAGE
+========================= */
 
-    <div class="product-toast-content">
+.product-page {
+    min-height: calc(100vh - 80px);
+    padding: 40px 20px 80px;
+    background:
+        linear-gradient(
+            180deg,
+            #f8fafc 0%,
+            #ffffff 100%
+        );
+}
 
-        <strong id="productToastTitle">
-            تمت العملية
-        </strong>
+.product-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
 
-        <span id="productToastMessage">
-            تمت العملية بنجاح
-        </span>
+/* =========================
+   BREADCRUMB
+========================= */
 
-    </div>
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    color: #94a3b8;
+    font-size: 12px;
+    flex-wrap: wrap;
+}
 
-    <button type="button"
-            class="product-toast-close"
-            id="productToastClose"
-            aria-label="إغلاق">
-        ×
-    </button>
+.breadcrumb a {
+    color: #64748b;
+    transition: .2s;
+}
 
-</div>
+.breadcrumb a:hover {
+    color: #4f46e5;
+}
+
+/* =========================
+   PRODUCT DETAILS
+========================= */
+
+.product-details {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.05fr)
+        minmax(0, .95fr);
+    gap: 60px;
+    align-items: start;
+}
+
+/* =========================
+   GALLERY
+========================= */
+
+.product-gallery {
+    position: sticky;
+    top: 105px;
+}
+
+.main-image {
+    position: relative;
+    width: 100%;
+    height: 540px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 24px;
+    background:
+        linear-gradient(
+            145deg,
+            #f8fafc,
+            #eef2ff
+        );
+    border: 1px solid #eef2f7;
+}
+
+.main-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-placeholder {
+    width: 230px;
+    height: 230px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 40px;
+    background: rgba(255, 255, 255, .65);
+    font-size: 110px;
+}
+
+.discount-badge {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    padding: 7px 12px;
+    border-radius: 9px;
+    background: #ef4444;
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    z-index: 2;
+}
+
+/* =========================
+   PRODUCT INFO
+========================= */
+
+.product-info {
+    padding-top: 8px;
+}
+
+.product-category {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #6366f1;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.product-title {
+    margin: 0 0 20px;
+    color: #111827;
+    font-size: 36px;
+    line-height: 1.35;
+    font-weight: 800;
+    letter-spacing: -.6px;
+}
+
+/* =========================
+   PRICE
+========================= */
+
+.price-section {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.current-price {
+    color: #111827;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.current-price span {
+    font-size: 15px;
+    font-weight: 700;
+    color: #475569;
+}
+
+.old-price {
+    color: #94a3b8;
+    font-size: 14px;
+    text-decoration: line-through;
+}
+
+/* =========================
+   DESCRIPTION
+========================= */
+
+.description {
+    margin-bottom: 22px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 2;
+    white-space: pre-line;
+}
+
+/* =========================
+   STOCK
+========================= */
+
+.stock-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stock-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.stock-dot.available {
+    background: #22c55e;
+}
+
+.stock-dot.unavailable {
+    background: #ef4444;
+}
+
+/* =========================
+   STORE ALERT
+========================= */
+
+.store-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    border: 1px solid #fde68a;
+    border-radius: 11px;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.store-alert-icon {
+    flex-shrink: 0;
+}
+
+/* =========================
+   ACTIONS
+========================= */
+
+.product-actions {
+    display: grid;
+    grid-template-columns:
+        52px
+        125px
+        minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.favorite-btn {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e5e7eb;
+    border-radius: 13px;
+    background: white;
+    color: #64748b;
+    font-size: 25px;
+    transition: .2s;
+}
+
+.favorite-btn:hover {
+    background: #fef2f2;
+    color: #ef4444;
+    border-color: #fecaca;
+}
+
+.favorite-btn.active {
+    background: #fef2f2;
+    color: #ef4444;
+    border-color: #fecaca;
+}
+
+.favorite-btn:disabled {
+    cursor: wait;
+    opacity: .6;
+}
+
+/* =========================
+   QUANTITY
+========================= */
+
+.quantity-control {
+    height: 52px;
+    display: grid;
+    grid-template-columns:
+        38px
+        1fr
+        38px;
+    align-items: center;
+    border: 1px solid #e5e7eb;
+    border-radius: 13px;
+    background: white;
+    overflow: hidden;
+}
+
+.quantity-btn {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #374151;
+    font-size: 20px;
+    transition: .2s;
+}
+
+.quantity-btn:hover {
+    background: #f3f4f6;
+}
+
+.quantity-btn:disabled {
+    color: #cbd5e1;
+    cursor: not-allowed;
+}
+
+#quantityInput {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+}
+
+#quantityInput::-webkit-inner-spin-button,
+#quantityInput::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+#quantityInput {
+    appearance: textfield;
+}
+
+/* =========================
+   ADD CART
+========================= */
+
+.add-to-cart {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 13px;
+    background: #111827;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.add-to-cart:hover:not(:disabled) {
+    background: #1f2937;
+    transform: translateY(-1px);
+}
+
+.add-to-cart:disabled {
+    background: #cbd5e1;
+    color: #f8fafc;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* =========================
+   META
+========================= */
+
+.product-meta {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.meta-label {
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.meta-value {
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =========================
+   RELATED
+========================= */
+
+.related-section {
+    margin-top: 90px;
+}
+
+.section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.section-kicker {
+    display: block;
+    margin-bottom: 5px;
+    color: #6366f1;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.section-header h2 {
+    margin: 0;
+    color: #111827;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.view-all {
+    color: #4f46e5;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.related-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.related-card {
+    overflow: hidden;
+    border: 1px solid #eef2f7;
+    border-radius: 16px;
+    background: white;
+    box-shadow:
+        0 5px 20px rgba(15, 23, 42, .035);
+    transition: .25s;
+}
+
+.related-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+        0 15px 35px rgba(15, 23, 42, .08);
+}
+
+.related-image {
+    position: relative;
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+        linear-gradient(
+            145deg,
+            #f8fafc,
+            #eef2ff
+        );
+}
+
+.related-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: .25s;
+}
+
+.related-card:hover .related-image img {
+    transform: scale(1.04);
+}
+
+.related-placeholder {
+    font-size: 65px;
+}
+
+.related-discount {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: #ef4444;
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.related-content {
+    padding: 14px;
+}
+
+.related-category {
+    display: block;
+    margin-bottom: 6px;
+    color: #6366f1;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.related-title {
+    display: block;
+    margin-bottom: 12px;
+    overflow: hidden;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 750;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.related-title:hover {
+    color: #4f46e5;
+}
+
+.related-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.related-price {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.related-price strong {
+    color: #111827;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.related-price del {
+    color: #94a3b8;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.related-cart {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: #eef2ff;
+    color: #4f46e5;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.related-cart:hover {
+    background: #6366f1;
+    color: white;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 950px) {
+
+    .product-details {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .product-gallery {
+        position: static;
+    }
+
+    .main-image {
+        height: 480px;
+    }
+
+    .related-grid {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+
+    .product-page {
+        padding:
+            30px 14px 60px;
+    }
+
+    .product-details {
+        gap: 30px;
+    }
+
+    .main-image {
+        height: 400px;
+        border-radius: 18px;
+    }
+
+    .product-title {
+        font-size: 28px;
+    }
+
+    .current-price {
+        font-size: 25px;
+    }
+
+    .product-actions {
+        grid-template-columns:
+            48px
+            115px
+            minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .favorite-btn {
+        width: 48px;
+        height: 48px;
+    }
+
+    .quantity-control {
+        height: 48px;
+    }
+
+    .add-to-cart {
+        height: 48px;
+        font-size: 12px;
+    }
+
+    .related-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+
+    .main-image {
+        height: 330px;
+    }
+
+    .product-placeholder {
+        width: 170px;
+        height: 170px;
+        border-radius: 30px;
+        font-size: 80px;
+    }
+
+    .product-title {
+        font-size: 24px;
+    }
+
+    .product-actions {
+        grid-template-columns:
+            46px
+            105px
+            minmax(0, 1fr);
+    }
+
+    .product-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .related-section {
+        margin-top: 60px;
+    }
+
+    .related-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .related-image {
+        height: 220px;
+    }
+}
+
+</style>
 
 <script>
+
 document.addEventListener('DOMContentLoaded', function () {
 
     /* =========================
-       Toast
+       ELEMENTS
     ========================= */
 
-    const toast = document.getElementById('productToast');
-    const toastIcon = document.getElementById('productToastIcon');
-    const toastTitle = document.getElementById('productToastTitle');
-    const toastMessage = document.getElementById('productToastMessage');
-    const toastClose = document.getElementById('productToastClose');
+    const productDetails =
+        document.querySelector('.product-details');
 
-    let toastTimer;
+    const favoriteBtn =
+        document.getElementById('favoriteBtn');
 
-    function showProductToast(type, title, message) {
+    const quantityInput =
+        document.getElementById('quantityInput');
 
-        clearTimeout(toastTimer);
+    const decreaseQuantity =
+        document.getElementById('decreaseQuantity');
 
-        toast.classList.remove('success', 'error');
-        toast.classList.add(type, 'show');
-
-        toastIcon.textContent = type === 'success' ? '✓' : '!';
-        toastTitle.textContent = title;
-        toastMessage.textContent = message;
-
-        toastTimer = setTimeout(function () {
-            toast.classList.remove('show');
-        }, 3000);
-    }
-
-    toastClose.addEventListener('click', function () {
-        clearTimeout(toastTimer);
-        toast.classList.remove('show');
-    });
-
+    const increaseQuantity =
+        document.getElementById('increaseQuantity');
 
     /* =========================
-       Quantity
+       AUTH
     ========================= */
 
-    const quantityValue = document.getElementById('quantityValue');
-    const quantityPlus = document.getElementById('quantityPlus');
-    const quantityMinus = document.getElementById('quantityMinus');
+    const isAuthenticated =
+        @json(auth()->check());
 
-    let quantity = 1;
-
-    quantityPlus.addEventListener('click', function () {
-
-        if (quantity < 99) {
-            quantity++;
-            quantityValue.textContent = quantity;
-        }
-
-    });
-
-    quantityMinus.addEventListener('click', function () {
-
-        if (quantity > 1) {
-            quantity--;
-            quantityValue.textContent = quantity;
-        }
-
-    });
-
-
-    /* =========================
-       Main Add To Cart
-    ========================= */
-
-    const mainAddCart = document.getElementById('mainAddCart');
-
-    mainAddCart.addEventListener('click', function () {
-
-        showProductToast(
-            'success',
-            'تمت الإضافة للسلة',
-            'تمت إضافة سماعات لاسلكية × ' + quantity + ' إلى سلة التسوق'
+    const isEmailVerified =
+        @json(
+            auth()->check() &&
+            auth()->user()->hasVerifiedEmail()
         );
 
-    });
+    const loginUrl =
+        @json(route('login'));
 
+    const verificationUrl =
+        @json(route('verification.notice'));
 
     /* =========================
-       Main Favorite
+       CSRF
     ========================= */
 
-    const mainFavorite = document.getElementById('mainFavorite');
+    const csrfToken =
+        document
+            .querySelector('meta[name="csrf-token"]')
+            ?.getAttribute('content');
 
-    mainFavorite.addEventListener('click', function () {
+    /* =========================
+       PRODUCT DATA
+    ========================= */
 
-        const active = this.classList.toggle('active');
+    const stock =
+        parseInt(
+            productDetails?.dataset.stock || '0',
+            10
+        );
 
-        this.textContent = active ? '♥' : '♡';
+    const storeAcceptingOrders =
+        productDetails?.dataset.storeAcceptingOrders ===
+        'true';
 
-        if (active) {
+    /* =========================
+       TOAST
+    ========================= */
 
-            showProductToast(
-                'success',
-                'تمت الإضافة للمفضلة',
-                'تمت إضافة سماعات لاسلكية إلى المفضلة'
+    function showProductToast(
+        message,
+        type = 'success'
+    ) {
+
+        if (
+            typeof showToast === 'function'
+        ) {
+
+            showToast(
+                message,
+                type
             );
 
-        } else {
-
-            showProductToast(
-                'success',
-                'تمت الإزالة من المفضلة',
-                'تمت إزالة سماعات لاسلكية من المفضلة'
-            );
-
-        }
-
-    });
-
-
-    /* =========================
-       Related Products Cart
-    ========================= */
-
-    document.querySelectorAll('.related-cart-btn').forEach(function (button) {
-
-        button.addEventListener('click', function () {
-
-            const productName = this.dataset.productName || 'المنتج';
-
-            showProductToast(
-                'success',
-                'تمت الإضافة للسلة',
-                'تمت إضافة ' + productName + ' × 1 إلى سلة التسوق'
-            );
-
-        });
-
-    });
-
-
-    /* =========================
-       Related Products Favorite
-    ========================= */
-
-    document.querySelectorAll('.related-favorite-btn').forEach(function (button) {
-
-        button.addEventListener('click', function () {
-
-            const productName = this.dataset.productName || 'المنتج';
-            const active = this.classList.toggle('active');
-
-            this.textContent = active ? '♥' : '♡';
-
-            if (active) {
-
-                showProductToast(
-                    'success',
-                    'تمت الإضافة للمفضلة',
-                    'تمت إضافة ' + productName + ' إلى المفضلة'
-                );
-
-            } else {
-
-                showProductToast(
-                    'success',
-                    'تمت الإزالة من المفضلة',
-                    'تمت إزالة ' + productName + ' من المفضلة'
-                );
-
-            }
-
-        });
-
-    });
-
-
-    /* =========================
-       Gallery
-    ========================= */
-
-    const mainImage = document.getElementById('mainProductImage');
-    const thumbnails = Array.from(document.querySelectorAll('.thumbnail'));
-
-    let currentImage = 0;
-
-    const galleryImages = thumbnails.map(function (thumbnail) {
-        return thumbnail.querySelector('img').src;
-    });
-
-    function changeGalleryImage(index) {
-
-        if (!galleryImages.length) {
             return;
         }
 
-        if (index < 0) {
-            index = galleryImages.length - 1;
-        }
-
-        if (index >= galleryImages.length) {
-            index = 0;
-        }
-
-        currentImage = index;
-
-        mainImage.src = galleryImages[currentImage];
-
-        thumbnails.forEach(function (thumbnail, i) {
-            thumbnail.classList.toggle(
-                'active',
-                i === currentImage
+        let toast =
+            document.getElementById(
+                'productPageToast'
             );
-        });
 
+        if (!toast) {
+
+            toast =
+                document.createElement('div');
+
+            toast.id =
+                'productPageToast';
+
+            toast.style.position =
+                'fixed';
+
+            toast.style.bottom =
+                '25px';
+
+            toast.style.right =
+                '25px';
+
+            toast.style.padding =
+                '14px 20px';
+
+            toast.style.borderRadius =
+                '12px';
+
+            toast.style.background =
+                '#111';
+
+            toast.style.color =
+                '#fff';
+
+            toast.style.fontSize =
+                '14px';
+
+            toast.style.zIndex =
+                '99999';
+
+            toast.style.opacity =
+                '0';
+
+            toast.style.visibility =
+                'hidden';
+
+            toast.style.transform =
+                'translateY(15px)';
+
+            toast.style.transition =
+                '.25s';
+
+            document.body.appendChild(
+                toast
+            );
+        }
+
+        toast.textContent =
+            message;
+
+        toast.style.opacity =
+            '1';
+
+        toast.style.visibility =
+            'visible';
+
+        toast.style.transform =
+            'translateY(0)';
+
+        clearTimeout(
+            toast._hideTimer
+        );
+
+        toast._hideTimer =
+            setTimeout(
+                function () {
+
+                    toast.style.opacity =
+                        '0';
+
+                    toast.style.visibility =
+                        'hidden';
+
+                    toast.style.transform =
+                        'translateY(15px)';
+
+                },
+                2500
+            );
     }
 
-    thumbnails.forEach(function (thumbnail, index) {
-
-        thumbnail.addEventListener('click', function () {
-            changeGalleryImage(index);
-        });
-
-    });
-
-    document.getElementById('galleryPrev').addEventListener(
-        'click',
-        function () {
-            changeGalleryImage(currentImage - 1);
-        }
-    );
-
-    document.getElementById('galleryNext').addEventListener(
-        'click',
-        function () {
-            changeGalleryImage(currentImage + 1);
-        }
-    );
-
-
     /* =========================
-       Product Details Tabs
-       Reviews are intentionally
-       disabled and unavailable
+       QUANTITY
     ========================= */
 
-    const detailTabs = document.querySelectorAll(
-        '.detail-tab:not(.disabled)'
-    );
+    function normalizeQuantity() {
 
-    const tabPanels = document.querySelectorAll('.tab-panel');
+        if (!quantityInput) {
+            return;
+        }
 
-    detailTabs.forEach(function (tab) {
+        let quantity =
+            parseInt(
+                quantityInput.value || '1',
+                10
+            );
 
-        tab.addEventListener('click', function () {
+        if (!Number.isInteger(quantity)) {
+            quantity = 1;
+        }
 
-            const target = this.dataset.tab;
+        if (quantity < 1) {
+            quantity = 1;
+        }
 
-            detailTabs.forEach(function (item) {
-                item.classList.remove('active');
-            });
+        if (
+            stock > 0 &&
+            quantity > stock
+        ) {
+            quantity =
+                stock;
+        }
 
-            tabPanels.forEach(function (panel) {
-                panel.classList.remove('active');
-            });
+        quantityInput.value =
+            quantity;
 
-            this.classList.add('active');
+        updateQuantityButtons();
+    }
 
-            const targetPanel = document.getElementById(target);
+    function updateQuantityButtons() {
 
-            if (targetPanel) {
-                targetPanel.classList.add('active');
+        if (!quantityInput) {
+            return;
+        }
+
+        const quantity =
+            parseInt(
+                quantityInput.value || '1',
+                10
+            );
+
+        if (decreaseQuantity) {
+
+            decreaseQuantity.disabled =
+                quantity <= 1;
+        }
+
+        if (increaseQuantity) {
+
+            increaseQuantity.disabled =
+                stock < 1 ||
+                quantity >= stock;
+        }
+    }
+
+    if (decreaseQuantity) {
+
+        decreaseQuantity.addEventListener(
+            'click',
+            function () {
+
+                if (!quantityInput) {
+                    return;
+                }
+
+                let quantity =
+                    parseInt(
+                        quantityInput.value || '1',
+                        10
+                    );
+
+                if (quantity > 1) {
+
+                    quantity--;
+
+                    quantityInput.value =
+                        quantity;
+                }
+
+                updateQuantityButtons();
             }
+        );
+    }
 
-        });
+    if (increaseQuantity) {
 
-    });
+        increaseQuantity.addEventListener(
+            'click',
+            function () {
+
+                if (!quantityInput) {
+                    return;
+                }
+
+                let quantity =
+                    parseInt(
+                        quantityInput.value || '1',
+                        10
+                    );
+
+                if (
+                    stock > 0 &&
+                    quantity < stock
+                ) {
+
+                    quantity++;
+
+                    quantityInput.value =
+                        quantity;
+                }
+
+                updateQuantityButtons();
+            }
+        );
+    }
+
+    if (quantityInput) {
+
+        quantityInput.addEventListener(
+            'input',
+            function () {
+                normalizeQuantity();
+            }
+        );
+
+        quantityInput.addEventListener(
+            'change',
+            function () {
+                normalizeQuantity();
+            }
+        );
+    }
+
+    normalizeQuantity();
+
+    /* =========================
+       SYNC QUANTITY WITH CART
+    ========================= */
+
+    const addToCartButton =
+        productDetails?.querySelector(
+            '[data-add-to-cart]'
+        );
+
+    if (
+        addToCartButton &&
+        quantityInput
+    ) {
+
+        addToCartButton.addEventListener(
+            'click',
+            function () {
+
+                normalizeQuantity();
+
+                const quantity =
+                    parseInt(
+                        quantityInput.value || '1',
+                        10
+                    );
+
+                addToCartButton.dataset.quantity =
+                    quantity;
+            }
+        );
+    }
+
+    /* =========================
+       FAVORITE
+    ========================= */
+
+    if (favoriteBtn) {
+
+        favoriteBtn.addEventListener(
+            'click',
+            async function () {
+
+                if (
+                    favoriteBtn.disabled
+                ) {
+                    return;
+                }
+
+                if (!isAuthenticated) {
+
+                    window.location.href =
+                        loginUrl;
+
+                    return;
+                }
+
+                if (!isEmailVerified) {
+
+                    window.location.href =
+                        verificationUrl;
+
+                    return;
+                }
+
+                const isCurrentlyFavorite =
+                    favoriteBtn.classList.contains(
+                        'active'
+                    );
+
+                const url =
+                    isCurrentlyFavorite
+                        ? favoriteBtn.dataset.destroyUrl
+                        : favoriteBtn.dataset.storeUrl;
+
+                if (!url) {
+
+                    showProductToast(
+                        'تعذر تنفيذ العملية حالياً.',
+                        'error'
+                    );
+
+                    return;
+                }
+
+                favoriteBtn.disabled =
+                    true;
+
+                try {
+
+                    const response =
+                        await fetch(
+                            url,
+                            {
+                                method:
+                                    isCurrentlyFavorite
+                                        ? 'DELETE'
+                                        : 'POST',
+
+                                headers: {
+
+                                    'Accept':
+                                        'application/json',
+
+                                    'X-CSRF-TOKEN':
+                                        csrfToken,
+
+                                    'X-Requested-With':
+                                        'XMLHttpRequest',
+                                },
+                            }
+                        );
+
+                    if (
+                        response.status === 401
+                    ) {
+
+                        window.location.href =
+                            loginUrl;
+
+                        return;
+                    }
+
+                    if (
+                        response.status === 419
+                    ) {
+
+                        showProductToast(
+                            'انتهت الجلسة، أعد تحميل الصفحة وحاول مرة أخرى.',
+                            'error'
+                        );
+
+                        return;
+                    }
+
+                    const data =
+                        await response.json();
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            data.message ||
+                            'تعذر تنفيذ العملية حالياً.'
+                        );
+                    }
+
+                    /* =========================
+                       تحديث حالة الزر
+                    ========================= */
+
+                    if (data.favorited) {
+
+                        favoriteBtn.classList.add(
+                            'active'
+                        );
+
+                        favoriteBtn.textContent =
+                            '♥';
+
+                        favoriteBtn.setAttribute(
+                            'aria-label',
+                            'إزالة من المفضلة'
+                        );
+
+                    } else {
+
+                        favoriteBtn.classList.remove(
+                            'active'
+                        );
+
+                        favoriteBtn.textContent =
+                            '♡';
+
+                        favoriteBtn.setAttribute(
+                            'aria-label',
+                            'إضافة للمفضلة'
+                        );
+                    }
+
+                    /* =========================
+                       تحديث عداد Navbar
+                    ========================= */
+
+                    if (
+                        typeof data.favorite_count !==
+                            'undefined' &&
+                        typeof window.updateFavoriteCount ===
+                            'function'
+                    ) {
+
+                        window.updateFavoriteCount(
+                            data.favorite_count
+                        );
+                    }
+
+                    showProductToast(
+                        data.message ||
+                        (
+                            data.favorited
+                                ? 'تمت إضافة المنتج إلى المفضلة'
+                                : 'تمت إزالة المنتج من المفضلة'
+                        )
+                    );
+
+                } catch (error) {
+
+                    showProductToast(
+                        error.message ||
+                        'تعذر تنفيذ العملية حالياً.',
+                        'error'
+                    );
+
+                } finally {
+
+                    favoriteBtn.disabled =
+                        false;
+                }
+            }
+        );
+    }
 
 });
+
 </script>
 
 @endsection

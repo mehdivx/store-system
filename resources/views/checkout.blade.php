@@ -1,1642 +1,3232 @@
 @extends('layouts.app')
 
+@section('title', 'إتمام الطلب')
+
 @section('content')
-
-<div class="checkout-page">
-
-    <!-- Header -->
-    <section class="checkout-header">
-
-        <div>
-            <span class="checkout-badge">📦 إتمام الطلب</span>
-
-            <h1>إكمال طلبك</h1>
-
-            <p>
-                أدخل معلومات التوصيل واختر طريقة الدفع المناسبة
-            </p>
-        </div>
-
-        <a href="/cart" class="back-cart">
-            → العودة للسلة
-        </a>
-
-    </section>
-
-
-    <!-- Steps -->
-    <div class="checkout-steps">
-
-        <div class="step active">
-            <span>1</span>
-            <div>
-                <strong>معلومات الطلب</strong>
-                <small>العنوان والتوصيل</small>
-            </div>
-        </div>
-
-        <div class="step-line"></div>
-
-        <div class="step">
-            <span>2</span>
-            <div>
-                <strong>مراجعة الطلب</strong>
-                <small>تأكد من التفاصيل</small>
-            </div>
-        </div>
-
-        <div class="step-line"></div>
-
-        <div class="step">
-            <span>3</span>
-            <div>
-                <strong>تأكيد</strong>
-                <small>إرسال الطلب</small>
-            </div>
-        </div>
-
-    </div>
-
-
-    <!-- Main -->
-    <section class="checkout-layout">
-
-
-        <!-- Left -->
-        <div class="checkout-main">
-
-
-            <!-- Customer Information -->
-            <div class="checkout-card">
-
-                <div class="card-title">
-
-                    <div class="title-icon">
-                        👤
-                    </div>
-
-                    <div>
-                        <h2>معلومات الزبون</h2>
-                        <p>أدخل معلوماتك حتى نتمكن من التواصل معك</p>
-                    </div>
-
-                </div>
-
-
-                <div class="form-grid">
-
-                    <div class="form-group">
-
-                        <label for="full-name">
-                            الاسم الكامل
-                            <span>*</span>
-                        </label>
-
-                        <input
-                            type="text"
-                            id="full-name"
-                            placeholder="مثال: محمد أحمد"
-                        >
-
-                        <small class="error-message"></small>
-
-                    </div>
-
-
-                    <div class="form-group">
-
-                        <label for="phone">
-                            رقم الهاتف
-                            <span>*</span>
-                        </label>
-
-                        <input
-                            type="tel"
-                            id="phone"
-                            placeholder="07XXXXXXXXX"
-                        >
-
-                        <small class="error-message"></small>
-
-                    </div>
-
-
-                    <!-- <div class="form-group full">
-
-                        <label for="email">
-                            البريد الإلكتروني
-                            <small>(اختياري)</small>
-                        </label>
-
-                        <input
-                            type="email"
-                            id="email"
-                            placeholder="example@email.com"
-                        >
-
-                    </div> -->
-
-                </div>
-
-            </div>
-
-
-            <!-- Address -->
-            <div class="checkout-card">
-
-                <div class="card-title">
-
-                    <div class="title-icon">
-                        📍
-                    </div>
-
-                    <div>
-                        <h2>عنوان التوصيل</h2>
-                        <p>أين تريد استلام طلبك؟</p>
-                    </div>
-
-                </div>
-
-
-                <div class="form-grid">
-
-                    <div class="form-group">
-
-                        <label for="province">
-                            المحافظة
-                            <span>*</span>
-                        </label>
-
-                        <select id="province">
-
-                            <option value="">
-                                اختر المحافظة
-                            </option>
-
-                            <option value="basra">
-                                البصرة
-                            </option>
-
-                            <option value="baghdad">
-                                بغداد
-                            </option>
-
-                            <option value="najaf">
-                                النجف
-                            </option>
-
-                            <option value="karbala">
-                                كربلاء
-                            </option>
-
-                            <option value="dhiqar">
-                                ذي قار
-                            </option>
-
-                            <option value="maysan">
-                                ميسان
-                            </option>
-
-                            <option value="wasit">
-                                واسط
-                            </option>
-
-                            <option value="babylon">
-                                بابل
-                            </option>
-
-                            <option value="qadisiyah">
-                                القادسية
-                            </option>
-
-                            <option value="muthanna">
-                                المثنى
-                            </option>
-
-                            <option value="anbar">
-                                الأنبار
-                            </option>
-
-                            <option value="diyala">
-                                ديالى
-                            </option>
-
-                            <option value="salahuddin">
-                                صلاح الدين
-                            </option>
-
-                            <option value="kirkuk">
-                                كركوك
-                            </option>
-
-                            <option value="nineveh">
-                                نينوى
-                            </option>
-
-                            <option value="erbil">
-                                أربيل
-                            </option>
-
-                            <option value="sulaymaniyah">
-                                السليمانية
-                            </option>
-
-                            <option value="duhok">
-                                دهوك
-                            </option>
-
-                        </select>
-
-                        <small class="error-message"></small>
-
-                    </div>
-
-
-                    <div class="form-group">
-
-                        <label for="city">
-                            المنطقة / القضاء
-                            <span>*</span>
-                        </label>
-
-                        <input
-                            type="text"
-                            id="city"
-                            placeholder="مثال: العشار"
-                        >
-
-                        <small class="error-message"></small>
-
-                    </div>
-
-
-                    <div class="form-group full">
-
-                        <label for="address">
-                            العنوان بالتفصيل
-                            <span>*</span>
-                        </label>
-
-                        <textarea
-                            id="address"
-                            rows="4"
-                            placeholder="الشارع، المحلة، الزقاق، أقرب نقطة دالة..."
-                        ></textarea>
-
-                        <small class="error-message"></small>
-
-                    </div>
-
-
-                    <div class="form-group full">
-
-                        <label for="notes">
-                            ملاحظات الطلب
-                            <small>(اختياري)</small>
-                        </label>
-
-                        <textarea
-                            id="notes"
-                            rows="3"
-                            placeholder="أي ملاحظات تريد إضافتها للطلب..."
-                        ></textarea>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- Payment -->
-            <div class="checkout-card">
-
-                <div class="card-title">
-
-                    <div class="title-icon">
-                        💵
-                    </div>
-
-                    <div>
-                        <h2>طريقة الدفع</h2>
-                        <p>اختر طريقة الدفع المتاحة حاليا</p>
-                    </div>
-
-                </div>
-
-
-                <div class="payment-option selected">
-
-                    <div class="payment-radio">
-                        <span></span>
-                    </div>
-
-                    <div class="payment-icon">
-                        💵
-                    </div>
-
-                    <div class="payment-info">
-
-                        <strong>الدفع عند الاستلام</strong>
-
-                        <p>
-                            ادفع قيمة الطلب نقدا عند استلامه
-                        </p>
-
-                    </div>
-
-                    <div class="payment-status">
-                        متاح
-                    </div>
-
-                </div>
-
-
-                <div class="payment-note">
-
-                    <span>ℹ️</span>
-
-                    <p>
-                        حاليا الدفع المتاح هو الدفع عند الاستلام فقط
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- Confirmation -->
-            <div class="confirmation-box">
-
-                <label class="checkbox-wrapper">
-
-                    <input type="checkbox" id="terms">
-
-                    <span class="custom-checkbox"></span>
-
-                    <span class="checkbox-text">
-                        أوافق على بيانات الطلب وأتعهد بأن المعلومات المدخلة صحيحة
-                    </span>
-
-                </label>
-
-                <small id="terms-error"></small>
-
-            </div>
-
-
-            <!-- Mobile Confirm -->
-            <button
-                type="button"
-                class="mobile-submit"
-                id="mobile-submit"
-            >
-                تأكيد الطلب
-                <span>←</span>
-            </button>
-
-
-        </div>
-
-
-        <!-- Right Summary -->
-        <aside class="checkout-summary">
-
-            <div class="summary-header">
-
-                <div>
-                    <h2>ملخص الطلب</h2>
-                    <span>3 منتجات</span>
-                </div>
-
-                <a href="/cart">
-                    تعديل
-                </a>
-
-            </div>
-
-
-            <!-- Product 1 -->
-            <div class="summary-product">
-
-                <div class="summary-image">
-
-                    <img
-                        src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=200&q=80"
-                        alt="سماعات لاسلكية"
-                    >
-
-                    <span>1</span>
-
-                </div>
-
-                <div class="summary-product-info">
-
-                    <strong>سماعات لاسلكية</strong>
-
-                    <small>
-                        35,000 د.ع
-                    </small>
-
-                </div>
-
-                <strong class="summary-product-price">
-                    35,000
-                </strong>
-
-            </div>
-
-
-            <!-- Product 2 -->
-            <div class="summary-product">
-
-                <div class="summary-image">
-
-                    <img
-                        src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=200&q=80"
-                        alt="حذاء رياضي"
-                    >
-
-                    <span>2</span>
-
-                </div>
-
-                <div class="summary-product-info">
-
-                    <strong>حذاء رياضي</strong>
-
-                    <small>
-                        45,000 د.ع × 2
-                    </small>
-
-                </div>
-
-                <strong class="summary-product-price">
-                    90,000
-                </strong>
-
-            </div>
-
-
-            <!-- Product 3 -->
-            <div class="summary-product">
-
-                <div class="summary-image">
-
-                    <img
-                        src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=200&q=80"
-                        alt="ساعة ذكية"
-                    >
-
-                    <span>1</span>
-
-                </div>
-
-                <div class="summary-product-info">
-
-                    <strong>ساعة ذكية</strong>
-
-                    <small>
-                        75,000 د.ع
-                    </small>
-
-                </div>
-
-                <strong class="summary-product-price">
-                    75,000
-                </strong>
-
-            </div>
-
-
-            <div class="summary-divider"></div>
-
-
-            <div class="summary-row">
-
-                <span>المجموع الفرعي</span>
-
-                <strong>
-                    200,000 د.ع
-                </strong>
-
-            </div>
-
-
-            <div class="summary-row">
-
-                <span>التوصيل</span>
-
-                <strong>
-                    5,000 د.ع
-                </strong>
-
-            </div>
-
-
-            <div class="summary-divider"></div>
-
-
-            <div class="summary-total">
-
-                <span>الإجمالي</span>
-
-                <strong>
-                    205,000 د.ع
-                </strong>
-
-            </div>
-
-
-            <!-- Desktop Confirm -->
-            <button
-                type="button"
-                class="submit-order"
-                id="submit-order"
-            >
-                <span>تأكيد الطلب</span>
-                <span>←</span>
-            </button>
-
-
-            <a href="/cart" class="summary-back">
-                → العودة إلى السلة
-            </a>
-
-
-            <div class="delivery-info">
-
-                <div class="delivery-item">
-
-                    <div class="delivery-icon">
-                        🚚
-                    </div>
-
-                    <div>
-                        <strong>توصيل للعنوان</strong>
-                        <p>سيتم التواصل معك لتأكيد الطلب</p>
-                    </div>
-
-                </div>
-
-
-                <div class="delivery-item">
-
-                    <div class="delivery-icon">
-                        🔒
-                    </div>
-
-                    <div>
-                        <strong>طلب آمن</strong>
-                        <p>معلوماتك تستخدم لإتمام الطلب فقط</p>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </aside>
-
-    </section>
-
-</div>
-
-
-<!-- Success Modal -->
-<div class="success-overlay" id="success-overlay">
-
-    <div class="success-modal">
-
-        <div class="success-icon">
-            ✓
-        </div>
-
-        <span class="success-label">
-            تم بنجاح
-        </span>
-
-        <h2>
-            تم إرسال طلبك
-        </h2>
-
-        <p>
-            شكرا لطلبك من متجرنا
-            سيتم التواصل معك لتأكيد الطلب وتفاصيل التوصيل
-        </p>
-
-        <div class="order-number">
-
-            <span>
-                رقم الطلب
-            </span>
-
-            <strong id="generated-order">
-                #ST-000001
-            </strong>
-
-        </div>
-
-        <a href="/" class="success-home">
-            العودة للرئيسية
-        </a>
-
-    </div>
-
-</div>
-
 
 <style>
 
-    * {
-        box-sizing: border-box;
-    }
-
+    /* =========================================================
+       CHECKOUT
+    ========================================================= */
 
     .checkout-page {
+
         max-width: 1250px;
+
         margin: 0 auto;
-        padding: 45px 20px 80px;
-        color: #111827;
+
+        padding: 35px 18px 70px;
+
+        direction: rtl;
+
     }
-
-
-    /* Header */
 
     .checkout-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        gap: 30px;
-        margin-bottom: 30px;
-    }
 
-    .checkout-badge {
-        display: inline-flex;
-        padding: 8px 14px;
-        background: #eef2ff;
-        color: #4f46e5;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 800;
-        margin-bottom: 12px;
+        margin-bottom: 28px;
+
     }
 
     .checkout-header h1 {
-        margin: 0;
-        font-size: 38px;
+
+        margin: 0 0 8px;
+
+        font-size: 30px;
+
         font-weight: 900;
-        letter-spacing: -1px;
+
+        color: #111827;
+
     }
 
     .checkout-header p {
-        margin: 10px 0 0;
+
+        margin: 0;
+
         color: #6b7280;
-        font-size: 15px;
+
+        font-size: 14px;
+
     }
 
-    .back-cart {
-        color: #4f46e5;
-        text-decoration: none;
-        font-weight: 800;
-        white-space: nowrap;
-    }
-
-
-    /* Steps */
+    /* =========================================================
+       STEPS
+    ========================================================= */
 
     .checkout-steps {
+
         display: flex;
+
         align-items: center;
+
+        gap: 10px;
+
         margin-bottom: 30px;
-        padding: 18px 25px;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 18px;
+
+        overflow-x: auto;
+
+        padding-bottom: 4px;
+
     }
 
-    .step {
+    .checkout-step {
+
         display: flex;
+
         align-items: center;
-        gap: 11px;
-        flex: 1;
+
+        gap: 9px;
+
+        flex-shrink: 0;
+
+        color: #9ca3af;
+
+        font-size: 13px;
+
+        font-weight: 800;
+
     }
 
-    .step > span {
-        width: 36px;
-        height: 36px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+    .checkout-step-number {
+
+        width: 32px;
+
+        height: 32px;
+
         border-radius: 50%;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
         background: #f3f4f6;
-        color: #9ca3af;
-        font-size: 13px;
+
+        color: #6b7280;
+
         font-weight: 900;
+
     }
 
-    .step.active > span {
+    .checkout-step.active {
+
+        color: #4f46e5;
+
+    }
+
+    .checkout-step.active .checkout-step-number {
+
         background: #4f46e5;
-        color: white;
+
+        color: #fff;
+
     }
 
-    .step strong {
-        display: block;
-        font-size: 13px;
-    }
+    .checkout-step-line {
 
-    .step small {
-        display: block;
-        margin-top: 3px;
-        color: #9ca3af;
-        font-size: 11px;
-    }
+        width: 45px;
 
-    .step-line {
-        width: 55px;
         height: 1px;
+
         background: #e5e7eb;
-        margin: 0 20px;
+
+        flex-shrink: 0;
+
     }
 
+    /* =========================================================
+       STORE ALERT
+    ========================================================= */
 
-    /* Layout */
+    .store-alert {
+
+        display: flex;
+
+        align-items: flex-start;
+
+        gap: 12px;
+
+        padding: 16px 18px;
+
+        border-radius: 14px;
+
+        margin-bottom: 24px;
+
+        background: #fff7ed;
+
+        border: 1px solid #fed7aa;
+
+        color: #9a3412;
+
+    }
+
+    .store-alert.success {
+
+        background: #f0fdf4;
+
+        border-color: #bbf7d0;
+
+        color: #166534;
+
+    }
+
+    .store-alert-icon {
+
+        width: 36px;
+
+        height: 36px;
+
+        border-radius: 10px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        background: rgba(255, 255, 255, .7);
+
+        flex-shrink: 0;
+
+        font-size: 18px;
+
+    }
+
+    .store-alert-content strong {
+
+        display: block;
+
+        margin-bottom: 4px;
+
+        font-size: 14px;
+
+        font-weight: 900;
+
+    }
+
+    .store-alert-content span {
+
+        display: block;
+
+        font-size: 12px;
+
+        line-height: 1.7;
+
+    }
+
+    /* =========================================================
+       LAYOUT
+    ========================================================= */
 
     .checkout-layout {
+
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 390px;
-        gap: 25px;
+
+        grid-template-columns: minmax(0, 1fr) 380px;
+
+        gap: 24px;
+
         align-items: start;
+
     }
 
     .checkout-main {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
+
+        min-width: 0;
+
     }
 
+    .checkout-sidebar {
 
-    /* Cards */
+        position: sticky;
+
+        top: 20px;
+
+    }
+
+    /* =========================================================
+       CARDS
+    ========================================================= */
 
     .checkout-card {
-        padding: 25px;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 21px;
+
+        background: #fff;
+
+        border: 1px solid #eef0f4;
+
+        border-radius: 18px;
+
+        padding: 24px;
+
+        margin-bottom: 18px;
+
+        box-shadow: 0 8px 30px rgba(17, 24, 39, .04);
+
     }
 
     .card-title {
+
         display: flex;
+
         align-items: center;
-        gap: 13px;
-        margin-bottom: 25px;
+
+        gap: 12px;
+
+        margin-bottom: 22px;
+
     }
 
     .title-icon {
-        width: 44px;
-        height: 44px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        background: #eef2ff;
+
+        width: 42px;
+
+        height: 42px;
+
         border-radius: 12px;
-        font-size: 20px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        background: #eef2ff;
+
+        color: #4f46e5;
+
+        font-size: 19px;
+
+        flex-shrink: 0;
+
     }
 
     .card-title h2 {
+
         margin: 0 0 4px;
-        font-size: 19px;
+
+        color: #111827;
+
+        font-size: 17px;
+
+        font-weight: 900;
+
     }
 
     .card-title p {
+
         margin: 0;
+
         color: #9ca3af;
+
         font-size: 12px;
+
     }
 
-
-    /* Forms */
+    /* =========================================================
+       FORM
+    ========================================================= */
 
     .form-grid {
+
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 19px;
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 17px;
+
     }
 
     .form-group {
-        display: flex;
-        flex-direction: column;
+
+        min-width: 0;
+
     }
 
     .form-group.full {
+
         grid-column: 1 / -1;
+
     }
 
-    .form-group label {
-        margin-bottom: 8px;
-        font-size: 13px;
-        font-weight: 800;
-    }
+    .form-label {
 
-    .form-group label > span {
-        color: #ef4444;
-    }
-
-    .form-group label small {
-        color: #9ca3af;
-        font-weight: 500;
-    }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-        width: 100%;
-        border: 1px solid #e5e7eb;
-        border-radius: 11px;
-        padding: 13px 14px;
-        background: #ffffff;
-        color: #111827;
-        font-family: inherit;
-        font-size: 13px;
-        outline: none;
-        transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .form-group textarea {
-        resize: vertical;
-        min-height: 90px;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-        border-color: #6366f1;
-        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
-    }
-
-    .form-group.invalid input,
-    .form-group.invalid select,
-    .form-group.invalid textarea {
-        border-color: #ef4444;
-    }
-
-    .error-message {
-        display: none;
-        margin-top: 5px;
-        color: #ef4444;
-        font-size: 11px;
-    }
-
-    .form-group.invalid .error-message {
         display: block;
+
+        margin-bottom: 8px;
+
+        color: #374151;
+
+        font-size: 13px;
+
+        font-weight: 800;
+
     }
 
+    .required {
 
-    /* Payment */
+        color: #ef4444;
+
+    }
+
+    .form-input,
+
+    .form-select,
+
+    .form-textarea {
+
+        width: 100%;
+
+        box-sizing: border-box;
+
+        border: 1px solid #e5e7eb;
+
+        border-radius: 11px;
+
+        background: #fff;
+
+        color: #111827;
+
+        font-family: inherit;
+
+        font-size: 13px;
+
+        outline: none;
+
+        transition: .2s ease;
+
+    }
+
+    .form-input,
+
+    .form-select {
+
+        height: 46px;
+
+        padding: 0 13px;
+
+    }
+
+    .form-textarea {
+
+        min-height: 105px;
+
+        padding: 12px 13px;
+
+        resize: vertical;
+
+    }
+
+    .form-input:focus,
+
+    .form-select:focus,
+
+    .form-textarea:focus {
+
+        border-color: #6366f1;
+
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, .08);
+
+    }
+
+    .form-input.is-invalid,
+
+    .form-select.is-invalid,
+
+    .form-textarea.is-invalid {
+
+        border-color: #ef4444;
+
+    }
+
+    .field-error {
+
+        margin-top: 6px;
+
+        color: #dc2626;
+
+        font-size: 11px;
+
+        font-weight: 700;
+
+    }
+
+    /* =========================================================
+       COUPON
+    ========================================================= */
+
+    .coupon-checkout-box {
+
+        padding: 16px;
+
+        border-radius: 14px;
+
+        background: #f9fafb;
+
+        border: 1px solid #eef0f4;
+
+    }
+
+    .coupon-checkout-box label {
+
+        display: block;
+
+        margin-bottom: 9px;
+
+        color: #374151;
+
+        font-size: 13px;
+
+        font-weight: 800;
+
+    }
+
+    .coupon-checkout-input {
+
+        display: flex;
+
+        gap: 8px;
+
+    }
+
+    .coupon-checkout-input input {
+
+        flex: 1;
+
+        min-width: 0;
+
+        height: 46px;
+
+        padding: 0 13px;
+
+        border: 1px solid #e5e7eb;
+
+        border-radius: 11px;
+
+        outline: none;
+
+        background: #fff;
+
+        color: #111827;
+
+        font-family: inherit;
+
+        font-size: 13px;
+
+        font-weight: 700;
+
+        text-transform: uppercase;
+
+        direction: ltr;
+
+        text-align: left;
+
+        transition: .2s ease;
+
+    }
+
+    .coupon-checkout-input input:focus {
+
+        border-color: #6366f1;
+
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, .08);
+
+    }
+
+    .coupon-checkout-input button {
+
+        min-width: 90px;
+
+        border: 0;
+
+        padding: 0 18px;
+
+        border-radius: 11px;
+
+        background: #111827;
+
+        color: #fff;
+
+        font-family: inherit;
+
+        font-size: 12px;
+
+        font-weight: 900;
+
+        cursor: pointer;
+
+        transition: .2s ease;
+
+    }
+
+    .coupon-checkout-input button:hover {
+
+        background: #1f2937;
+
+    }
+
+    .coupon-checkout-input button:disabled {
+
+        opacity: .6;
+
+        cursor: not-allowed;
+
+    }
+
+    .coupon-result {
+
+        display: none;
+
+        margin-top: 10px;
+
+        padding: 10px 12px;
+
+        border-radius: 10px;
+
+        font-size: 12px;
+
+        font-weight: 800;
+
+        line-height: 1.7;
+
+    }
+
+    .coupon-result.success {
+
+        display: block;
+
+        background: #f0fdf4;
+
+        color: #15803d;
+
+        border: 1px solid #bbf7d0;
+
+    }
+
+    .coupon-result.error {
+
+        display: block;
+
+        background: #fef2f2;
+
+        color: #dc2626;
+
+        border: 1px solid #fecaca;
+
+    }
+
+    /* =========================================================
+       PAYMENT
+    ========================================================= */
 
     .payment-option {
-        display: flex;
-        align-items: center;
-        gap: 13px;
-        padding: 17px;
-        border: 2px solid #4f46e5;
-        background: #f8f7ff;
-        border-radius: 15px;
+
+        position: relative;
+
     }
 
-    .payment-radio {
-        width: 20px;
-        height: 20px;
-        border: 2px solid #4f46e5;
-        border-radius: 50%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-shrink: 0;
+    .payment-option input {
+
+        position: absolute;
+
+        opacity: 0;
+
+        pointer-events: none;
+
     }
 
-    .payment-radio span {
-        width: 9px;
-        height: 9px;
-        background: #4f46e5;
-        border-radius: 50%;
+    .payment-label {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 14px;
+
+        padding: 15px;
+
+        border: 1px solid #e5e7eb;
+
+        border-radius: 13px;
+
+        cursor: pointer;
+
+        transition: .2s ease;
+
+    }
+
+    .payment-label:hover {
+
+        border-color: #c7d2fe;
+
+    }
+
+    .payment-option input:checked + .payment-label {
+
+        border-color: #6366f1;
+
+        background: #f5f3ff;
+
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, .06);
+
     }
 
     .payment-icon {
-        width: 42px;
-        height: 42px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        background: white;
-        border-radius: 11px;
-        font-size: 20px;
-    }
 
-    .payment-info {
-        flex: 1;
+        width: 42px;
+
+        height: 42px;
+
+        border-radius: 11px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        background: #eef2ff;
+
+        font-size: 19px;
+
+        flex-shrink: 0;
+
     }
 
     .payment-info strong {
+
         display: block;
-        font-size: 14px;
+
         margin-bottom: 4px;
-    }
 
-    .payment-info p {
-        margin: 0;
-        color: #9ca3af;
-        font-size: 11px;
-    }
+        color: #111827;
 
-    .payment-status {
-        padding: 6px 9px;
-        background: #dcfce7;
-        color: #16a34a;
-        border-radius: 7px;
-        font-size: 10px;
-        font-weight: 800;
-    }
-
-    .payment-note {
-        display: flex;
-        gap: 9px;
-        align-items: center;
-        margin-top: 12px;
-        padding: 12px;
-        background: #f8fafc;
-        border-radius: 10px;
-    }
-
-    .payment-note p {
-        margin: 0;
-        color: #6b7280;
-        font-size: 11px;
-    }
-
-
-    /* Confirmation */
-
-    .confirmation-box {
-        padding: 17px 20px;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 16px;
-    }
-
-    .checkbox-wrapper {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        cursor: pointer;
-        user-select: none;
-    }
-
-    .checkbox-wrapper input {
-        display: none;
-    }
-
-    .custom-checkbox {
-        width: 20px;
-        height: 20px;
-        border: 1px solid #d1d5db;
-        border-radius: 6px;
-        flex-shrink: 0;
-        position: relative;
-    }
-
-    .checkbox-wrapper input:checked + .custom-checkbox {
-        background: #4f46e5;
-        border-color: #4f46e5;
-    }
-
-    .checkbox-wrapper input:checked + .custom-checkbox::after {
-        content: "✓";
-        position: absolute;
-        color: white;
         font-size: 13px;
+
         font-weight: 900;
-        left: 4px;
-        top: 0px;
+
     }
 
-    .checkbox-text {
+    .payment-info span {
+
         color: #6b7280;
-        font-size: 12px;
-        line-height: 1.7;
-    }
 
-    #terms-error {
-        display: none;
-        margin-top: 8px;
-        color: #ef4444;
         font-size: 11px;
+
     }
 
+    /* =========================================================
+       TERMS
+    ========================================================= */
 
-    /* Summary */
+    .terms-box {
 
-    .checkout-summary {
-        position: sticky;
-        top: 25px;
-        padding: 24px;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 22px;
-        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.05);
-    }
-
-    .summary-header {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
+
+        align-items: flex-start;
+
+        gap: 10px;
+
+        padding: 14px;
+
+        border-radius: 12px;
+
+        background: #f9fafb;
+
+        border: 1px solid #eef0f4;
+
     }
 
-    .summary-header h2 {
-        margin: 0 0 4px;
-        font-size: 20px;
+    .terms-box input {
+
+        width: 17px;
+
+        height: 17px;
+
+        margin-top: 1px;
+
+        accent-color: #4f46e5;
+
+        flex-shrink: 0;
+
     }
 
-    .summary-header span {
-        color: #9ca3af;
-        font-size: 11px;
-    }
+    .terms-box label {
 
-    .summary-header a {
-        color: #4f46e5;
-        text-decoration: none;
+        color: #4b5563;
+
         font-size: 12px;
-        font-weight: 800;
+
+        line-height: 1.8;
+
+        cursor: pointer;
+
     }
 
+    /* =========================================================
+       SUMMARY
+    ========================================================= */
 
-    /* Summary Products */
+    .summary-card {
+
+        overflow: hidden;
+
+    }
+
+    .summary-title {
+
+        margin-bottom: 18px;
+
+        color: #111827;
+
+        font-size: 17px;
+
+        font-weight: 900;
+
+    }
+
+    .summary-products {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 13px;
+
+        margin-bottom: 20px;
+
+    }
 
     .summary-product {
-        display: grid;
-        grid-template-columns: 58px minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 11px;
-        margin-bottom: 16px;
-    }
 
-    .summary-image {
-        width: 58px;
-        height: 58px;
-        position: relative;
-        overflow: visible;
-        border-radius: 11px;
-    }
-
-    .summary-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: 11px;
-        display: block;
-    }
-
-    .summary-image span {
-        position: absolute;
-        top: -7px;
-        right: -7px;
-        min-width: 19px;
-        height: 19px;
-        padding: 0 5px;
         display: flex;
+
         align-items: center;
+
+        gap: 11px;
+
+    }
+
+    .summary-product-image {
+
+        width: 58px;
+
+        height: 58px;
+
+        border-radius: 11px;
+
+        overflow: hidden;
+
+        background: #f3f4f6;
+
+        flex-shrink: 0;
+
+    }
+
+    .summary-product-image img {
+
+        width: 100%;
+
+        height: 100%;
+
+        object-fit: cover;
+
+    }
+
+    .summary-product-placeholder {
+
+        width: 100%;
+
+        height: 100%;
+
+        display: flex;
+
+        align-items: center;
+
         justify-content: center;
-        background: #4f46e5;
-        color: white;
-        border: 2px solid white;
-        border-radius: 999px;
-        font-size: 9px;
-        font-weight: 900;
+
+        color: #9ca3af;
+
+        font-size: 20px;
+
     }
 
     .summary-product-info {
+
         min-width: 0;
+
+        flex: 1;
+
     }
 
-    .summary-product-info strong {
-        display: block;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    .summary-product-name {
+
+        margin-bottom: 4px;
+
+        color: #111827;
+
         font-size: 12px;
+
+        font-weight: 800;
+
+        line-height: 1.5;
+
+        display: -webkit-box;
+
+        -webkit-line-clamp: 2;
+
+        -webkit-box-orient: vertical;
+
+        overflow: hidden;
+
     }
 
-    .summary-product-info small {
-        display: block;
-        margin-top: 4px;
+    .summary-product-meta {
+
         color: #9ca3af;
+
         font-size: 10px;
+
     }
 
     .summary-product-price {
+
+        color: #111827;
+
         font-size: 12px;
+
+        font-weight: 900;
+
         white-space: nowrap;
+
     }
 
-
-    /* Summary Rows */
-
     .summary-divider {
+
         height: 1px;
-        background: #eef0f3;
-        margin: 19px 0;
+
+        background: #eef0f4;
+
+        margin: 17px 0;
+
     }
 
     .summary-row {
+
         display: flex;
+
+        align-items: center;
+
         justify-content: space-between;
-        margin-bottom: 14px;
+
+        gap: 15px;
+
+        margin-bottom: 12px;
+
         color: #6b7280;
-        font-size: 13px;
+
+        font-size: 12px;
+
     }
 
     .summary-row strong {
+
         color: #111827;
+
+        font-size: 13px;
+
+        font-weight: 900;
+
+        white-space: nowrap;
+
+    }
+
+    #coupon-summary-row {
+
+        padding: 9px 10px;
+
+        margin: 3px 0 12px;
+
+        border-radius: 9px;
+
+        background: #f0fdf4;
+
+    }
+
+    #coupon-summary-row span {
+
+        color: #15803d;
+
+        font-weight: 800;
+
+    }
+
+    #coupon-summary-discount {
+
+        color: #16a34a !important;
+
     }
 
     .summary-total {
+
         display: flex;
-        justify-content: space-between;
+
         align-items: center;
-        margin-bottom: 22px;
+
+        justify-content: space-between;
+
+        gap: 15px;
+
+        padding-top: 16px;
+
+        border-top: 1px solid #eef0f4;
+
     }
 
     .summary-total span {
-        font-size: 15px;
+
+        color: #111827;
+
+        font-size: 14px;
+
         font-weight: 900;
+
     }
 
     .summary-total strong {
+
         color: #4f46e5;
+
         font-size: 21px;
+
+        font-weight: 950;
+
+        white-space: nowrap;
+
     }
 
+    /* =========================================================
+       SUBMIT
+    ========================================================= */
 
-    /* Submit */
+    .checkout-submit {
 
-    .submit-order,
-    .mobile-submit {
         width: 100%;
+
         height: 52px;
+
+        margin-top: 17px;
+
         border: 0;
+
         border-radius: 13px;
+
         background: #4f46e5;
-        color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 13px;
+
+        color: #fff;
+
         font-family: inherit;
+
         font-size: 14px;
+
         font-weight: 900;
+
         cursor: pointer;
-        transition: 0.2s;
+
+        transition: .2s ease;
+
     }
 
-    .submit-order:hover,
-    .mobile-submit:hover {
+    .checkout-submit:hover {
+
         background: #4338ca;
-        transform: translateY(-1px);
+
     }
 
-    .summary-back {
-        display: block;
-        margin-top: 14px;
-        text-align: center;
-        color: #6b7280;
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 700;
+    .checkout-submit:disabled {
+
+        opacity: .55;
+
+        cursor: not-allowed;
+
     }
 
+    .back-to-cart {
 
-    /* Delivery */
-
-    .delivery-info {
-        margin-top: 22px;
-        padding-top: 18px;
-        border-top: 1px solid #eef0f3;
-    }
-
-    .delivery-item {
         display: flex;
-        align-items: center;
-        gap: 11px;
-        margin-bottom: 15px;
-    }
 
-    .delivery-item:last-child {
-        margin-bottom: 0;
-    }
-
-    .delivery-icon {
-        width: 35px;
-        height: 35px;
-        display: flex;
         align-items: center;
+
         justify-content: center;
-        background: #f8fafc;
-        border-radius: 9px;
-        font-size: 15px;
+
+        width: 100%;
+
+        height: 46px;
+
+        margin-top: 9px;
+
+        border-radius: 12px;
+
+        background: #f9fafb;
+
+        color: #374151;
+
+        text-decoration: none;
+
+        font-size: 12px;
+
+        font-weight: 800;
+
+        border: 1px solid #eef0f4;
+
+        box-sizing: border-box;
+
     }
 
-    .delivery-item strong {
-        display: block;
-        font-size: 11px;
+    .back-to-cart:hover {
+
+        background: #f3f4f6;
+
     }
 
-    .delivery-item p {
-        margin: 3px 0 0;
+    /* =========================================================
+       SECURITY NOTE
+    ========================================================= */
+
+    .secure-note {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 7px;
+
+        margin-top: 14px;
+
         color: #9ca3af;
-        font-size: 9px;
+
+        font-size: 10px;
+
+        text-align: center;
+
     }
 
+    /* =========================================================
+       MOBILE BOTTOM
+    ========================================================= */
 
     .mobile-submit {
+
         display: none;
-    }
-
-
-    /* Success */
-
-    .success-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 9999;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-        background: rgba(15, 23, 42, 0.65);
-        backdrop-filter: blur(6px);
-    }
-
-    .success-modal {
-        width: 100%;
-        max-width: 450px;
-        padding: 38px 30px;
-        text-align: center;
-        background: white;
-        border-radius: 25px;
-        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
-        animation: modalIn 0.25s ease;
-    }
-
-    @keyframes modalIn {
-
-        from {
-            opacity: 0;
-            transform: translateY(15px) scale(0.97);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
 
     }
 
-    .success-icon {
-        width: 70px;
-        height: 70px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        margin: 0 auto 15px;
-        background: #dcfce7;
-        color: #16a34a;
-        border-radius: 50%;
-        font-size: 35px;
-        font-weight: 900;
-    }
+    /* =========================================================
+       RESPONSIVE
+    ========================================================= */
 
-    .success-label {
-        color: #16a34a;
-        font-size: 12px;
-        font-weight: 800;
-    }
-
-    .success-modal h2 {
-        margin: 8px 0 10px;
-        font-size: 25px;
-    }
-
-    .success-modal > p {
-        margin: 0 auto 20px;
-        max-width: 340px;
-        color: #6b7280;
-        font-size: 13px;
-        line-height: 1.8;
-    }
-
-    .order-number {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 13px 15px;
-        margin-bottom: 18px;
-        background: #f8fafc;
-        border-radius: 11px;
-    }
-
-    .order-number span {
-        color: #6b7280;
-        font-size: 11px;
-    }
-
-    .order-number strong {
-        color: #4f46e5;
-        font-size: 13px;
-    }
-
-    .success-home {
-        display: block;
-        padding: 13px;
-        background: #4f46e5;
-        color: white;
-        text-decoration: none;
-        border-radius: 11px;
-        font-size: 13px;
-        font-weight: 800;
-    }
-
-
-    /* Responsive */
-
-    @media (max-width: 1000px) {
+    @media (max-width: 950px) {
 
         .checkout-layout {
-            grid-template-columns: 1fr;
+
+            grid-template-columns: minmax(0, 1fr);
+
         }
 
-        .checkout-summary {
+        .checkout-sidebar {
+
             position: static;
+
         }
 
-    }
+        .desktop-submit {
 
-
-    @media (max-width: 700px) {
-
-        .checkout-page {
-            padding: 30px 14px 60px;
-        }
-
-        .checkout-header {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .checkout-header h1 {
-            font-size: 30px;
-        }
-
-        .checkout-steps {
-            padding: 15px;
-            overflow-x: auto;
-        }
-
-        .step {
-            min-width: 145px;
-        }
-
-        .step-line {
-            width: 20px;
-            margin: 0 8px;
-        }
-
-        .step strong {
-            font-size: 11px;
-        }
-
-        .step small {
-            font-size: 9px;
-        }
-
-        .checkout-card {
-            padding: 20px 16px;
-        }
-
-        .form-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .form-group.full {
-            grid-column: auto;
-        }
-
-        .payment-option {
-            flex-wrap: wrap;
-        }
-
-        .payment-status {
-            margin-right: 32px;
-        }
-
-        .checkout-summary {
-            padding: 20px 16px;
-        }
-
-        .submit-order {
             display: none;
+
         }
 
         .mobile-submit {
-            display: flex;
+
+            display: block;
+
+        }
+
+    }
+
+    @media (max-width: 650px) {
+
+        .checkout-page {
+
+            padding: 25px 12px 40px;
+
+        }
+
+        .checkout-header h1 {
+
+            font-size: 24px;
+
+        }
+
+        .checkout-card {
+
+            padding: 17px;
+
+            border-radius: 15px;
+
+        }
+
+        .form-grid {
+
+            grid-template-columns: 1fr;
+
+            gap: 14px;
+
+        }
+
+        .form-group.full {
+
+            grid-column: auto;
+
+        }
+
+        .coupon-checkout-input {
+
+            flex-direction: column;
+
+        }
+
+        .coupon-checkout-input button {
+
+            width: 100%;
+
+            height: 45px;
+
+        }
+
+        .summary-product-image {
+
+            width: 52px;
+
+            height: 52px;
+
+        }
+
+        .summary-total strong {
+
+            font-size: 18px;
+
         }
 
     }
 
 </style>
 
+<div class="checkout-page">
+
+    {{-- =====================================================
+         HEADER
+    ====================================================== --}}
+
+    <div class="checkout-header">
+
+        <h1>إتمام الطلب</h1>
+
+        <p>
+
+            راجع معلوماتك وأكمل الطلب حتى نجهزه إلك.
+
+        </p>
+
+    </div>
+
+    {{-- =====================================================
+         STEPS
+    ====================================================== --}}
+
+    <div class="checkout-steps">
+
+        <div class="checkout-step active">
+
+            <div class="checkout-step-number">
+
+                1
+
+            </div>
+
+            <span>
+
+                معلومات الطلب
+
+            </span>
+
+        </div>
+
+        <div class="checkout-step-line"></div>
+
+        <div class="checkout-step active">
+
+            <div class="checkout-step-number">
+
+                2
+
+            </div>
+
+            <span>
+
+                العنوان
+
+            </span>
+
+        </div>
+
+        <div class="checkout-step-line"></div>
+
+        <div class="checkout-step active">
+
+            <div class="checkout-step-number">
+
+                3
+
+            </div>
+
+            <span>
+
+                التأكيد
+
+            </span>
+
+        </div>
+
+    </div>
+
+    {{-- =====================================================
+         STORE STATUS
+    ====================================================== --}}
+
+    @if (! $storeAcceptingOrders)
+
+        <div class="store-alert">
+
+            <div class="store-alert-icon">
+
+                ⚠️
+
+            </div>
+
+            <div class="store-alert-content">
+
+                <strong>
+
+                    المتجر متوقف حالياً عن استقبال الطلبات
+
+                </strong>
+
+                <span>
+
+                    حالياً ما نكدر نستقبل طلب جديد.
+
+                    حاول مرة ثانية بعدين.
+
+                </span>
+
+            </div>
+
+        </div>
+
+    @else
+
+        <div class="store-alert success">
+
+            <div class="store-alert-icon">
+
+                ✓
+
+            </div>
+
+            <div class="store-alert-content">
+
+                <strong>
+
+                    المتجر يستقبل الطلبات حالياً
+
+                </strong>
+
+                <span>
+
+                    تگدر تكمل طلبك بشكل طبيعي.
+
+                </span>
+
+            </div>
+
+        </div>
+
+    @endif
+
+    {{-- =====================================================
+         GLOBAL VALIDATION ERRORS
+    ====================================================== --}}
+
+    @if ($errors->any())
+
+        <div class="store-alert">
+
+            <div class="store-alert-icon">
+
+                ⚠️
+
+            </div>
+
+            <div class="store-alert-content">
+
+                <strong>
+
+                    راجع المعلومات المدخلة
+
+                </strong>
+
+                <span>
+
+                    {{ $errors->first() }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+    @endif
+
+    {{-- =====================================================
+         CHECKOUT FORM
+    ====================================================== --}}
+
+    <form
+
+        id="checkout-form"
+
+        method="POST"
+
+        action="{{ route('checkout.store') }}"
+
+    >
+
+        @csrf
+
+        <input
+
+            type="hidden"
+
+            name="checkout_token"
+
+            value="{{ $checkoutToken }}"
+
+        >
+
+        <div class="checkout-layout">
+
+            {{-- =================================================
+                 MAIN
+            ================================================== --}}
+
+            <div class="checkout-main">
+
+                {{-- =================================================
+                     COUPON
+                ================================================== --}}
+
+                <div class="checkout-card">
+
+                    <div class="card-title">
+
+                        <div class="title-icon">
+
+                            🎟️
+
+                        </div>
+
+                        <div>
+
+                            <h2>
+
+                                كود الخصم
+
+                            </h2>
+
+                            <p>
+
+                                إذا عندك كوبون خصم دخله هنا
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="coupon-checkout-box">
+
+                        <label for="coupon_code">
+
+                            كود الخصم
+
+                        </label>
+
+                        <div class="coupon-checkout-input">
+
+                            <input
+
+                                type="text"
+
+                                id="coupon_code"
+
+                                name="coupon_code"
+
+                                value="{{ old('coupon_code') }}"
+
+                                maxlength="30"
+
+                                autocomplete="off"
+
+                                placeholder="مثال: WELCOME10"
+
+                                spellcheck="false"
+
+                            >
+
+                            <button
+
+                                type="button"
+
+                                id="check-coupon"
+
+                            >
+
+                                تحقق
+
+                            </button>
+
+                        </div>
+
+                        <div
+
+                            id="coupon-result"
+
+                            class="coupon-result"
+
+                        ></div>
+
+                    </div>
+
+                </div>
+
+                {{-- =================================================
+                     CUSTOMER INFORMATION
+                ================================================== --}}
+
+                <div class="checkout-card">
+
+                    <div class="card-title">
+
+                        <div class="title-icon">
+
+                            👤
+
+                        </div>
+
+                        <div>
+
+                            <h2>
+
+                                معلومات العميل
+
+                            </h2>
+
+                            <p>
+
+                                المعلومات اللي راح نستخدمها للطلب والتواصل
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        {{-- Full Name --}}
+
+                        <div class="form-group">
+
+                            <label
+
+                                class="form-label"
+
+                                for="full_name"
+
+                            >
+
+                                الاسم الكامل
+
+                                <span class="required">*</span>
+
+                            </label>
+
+                            <input
+
+                                class="form-input @error('full_name') is-invalid @enderror"
+
+                                type="text"
+
+                                id="full_name"
+
+                                name="full_name"
+
+                                value="{{ old('full_name', auth()->user()->name) }}"
+
+                                maxlength="100"
+
+                                autocomplete="name"
+
+                                required
+
+                            >
+
+                            @error('full_name')
+
+                                <div class="field-error">
+
+                                    {{ $message }}
+
+                                </div>
+
+                            @enderror
+
+                        </div>
+
+                        {{-- Phone --}}
+
+                        <div class="form-group">
+
+                            <label
+
+                                class="form-label"
+
+                                for="phone"
+
+                            >
+
+                                رقم الهاتف
+
+                                <span class="required">*</span>
+
+                            </label>
+
+                            <input
+
+                                class="form-input @error('phone') is-invalid @enderror"
+
+                                type="tel"
+
+                                id="phone"
+
+                                name="phone"
+
+                                value="{{ old('phone', auth()->user()->phone) }}"
+
+                                maxlength="11"
+
+                                inputmode="numeric"
+
+                                autocomplete="tel"
+
+                                placeholder="07xxxxxxxxx"
+
+                                required
+
+                            >
+
+                            @error('phone')
+
+                                <div class="field-error">
+
+                                    {{ $message }}
+
+                                </div>
+
+                            @enderror
+
+                        </div>
+
+                        {{-- Email --}}
+
+                        <div class="form-group full">
+
+                            <label
+
+                                class="form-label"
+
+                                for="email_display"
+
+                            >
+
+                                البريد الإلكتروني
+
+                            </label>
+
+                            <input
+
+                                class="form-input"
+
+                                type="email"
+
+                                id="email_display"
+
+                                value="{{ auth()->user()->email }}"
+
+                                readonly
+
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {{-- =================================================
+                     ADDRESS
+                ================================================== --}}
+
+                <div class="checkout-card">
+
+                    <div class="card-title">
+
+                        <div class="title-icon">
+
+                            📍
+
+                        </div>
+
+                        <div>
+
+                            <h2>
+
+                                عنوان التوصيل
+
+                            </h2>
+
+                            <p>
+
+                                اكتب العنوان بشكل واضح حتى يوصل الطلب بدون مشاكل
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        {{-- Province --}}
+
+                        <div class="form-group">
+
+                            <label
+
+                                class="form-label"
+
+                                for="province"
+
+                            >
+
+                                المحافظة
+
+                                <span class="required">*</span>
+
+                            </label>
+
+                            <select
+
+                                class="form-select @error('province') is-invalid @enderror"
+
+                                id="province"
+
+                                name="province"
+
+                                required
+
+                            >
+
+                                <option value="">
+
+                                    اختر المحافظة
+
+                                </option>
+
+                                <option
+
+                                    value="basra"
+
+                                    @selected(old('province') === 'basra')
+
+                                >
+
+                                    البصرة
+
+                                </option>
+
+                                <option
+
+                                    value="baghdad"
+
+                                    @selected(old('province') === 'baghdad')
+
+                                >
+
+                                    بغداد
+
+                                </option>
+
+                                <option
+
+                                    value="najaf"
+
+                                    @selected(old('province') === 'najaf')
+
+                                >
+
+                                    النجف
+
+                                </option>
+
+                                <option
+
+                                    value="karbala"
+
+                                    @selected(old('province') === 'karbala')
+
+                                >
+
+                                    كربلاء
+
+                                </option>
+
+                                <option
+
+                                    value="dhiqar"
+
+                                    @selected(old('province') === 'dhiqar')
+
+                                >
+
+                                    ذي قار
+
+                                </option>
+
+                                <option
+
+                                    value="maysan"
+
+                                    @selected(old('province') === 'maysan')
+
+                                >
+
+                                    ميسان
+
+                                </option>
+
+                                <option
+
+                                    value="wasit"
+
+                                    @selected(old('province') === 'wasit')
+
+                                >
+
+                                    واسط
+
+                                </option>
+
+                                <option
+
+                                    value="babylon"
+
+                                    @selected(old('province') === 'babylon')
+
+                                >
+
+                                    بابل
+
+                                </option>
+
+                                <option
+
+                                    value="qadisiyah"
+
+                                    @selected(old('province') === 'qadisiyah')
+
+                                >
+
+                                    القادسية
+
+                                </option>
+
+                                <option
+
+                                    value="muthanna"
+
+                                    @selected(old('province') === 'muthanna')
+
+                                >
+
+                                    المثنى
+
+                                </option>
+
+                                <option
+
+                                    value="anbar"
+
+                                    @selected(old('province') === 'anbar')
+
+                                >
+
+                                    الأنبار
+
+                                </option>
+
+                                <option
+
+                                    value="diyala"
+
+                                    @selected(old('province') === 'diyala')
+
+                                >
+
+                                    ديالى
+
+                                </option>
+
+                                <option
+
+                                    value="salahuddin"
+
+                                    @selected(old('province') === 'salahuddin')
+
+                                >
+
+                                    صلاح الدين
+
+                                </option>
+
+                                <option
+
+                                    value="kirkuk"
+
+                                    @selected(old('province') === 'kirkuk')
+
+                                >
+
+                                    كركوك
+
+                                </option>
+
+                                <option
+
+                                    value="nineveh"
+
+                                    @selected(old('province') === 'nineveh')
+
+                                >
+
+                                    نينوى
+
+                                </option>
+
+                                <option
+
+                                    value="erbil"
+
+                                    @selected(old('province') === 'erbil')
+
+                                >
+
+                                    أربيل
+
+                                </option>
+
+                                <option
+
+                                    value="sulaymaniyah"
+
+                                    @selected(old('province') === 'sulaymaniyah')
+
+                                >
+
+                                    السليمانية
+
+                                </option>
+
+                                <option
+
+                                    value="duhok"
+
+                                    @selected(old('province') === 'duhok')
+
+                                >
+
+                                    دهوك
+
+                                </option>
+
+                            </select>
+
+                            @error('province')
+
+                                <div class="field-error">
+
+                                    {{ $message }}
+
+                                </div>
+
+                            @enderror
+
+                        </div>
+
+                        {{-- City --}}
+
+                        <div class="form-group">
+
+                            <label
+
+                                class="form-label"
+
+                                for="city"
+
+                            >
+
+                                المدينة / القضاء
+
+                                <span class="required">*</span>
+
+                            </label>
+
+                            <input
+
+                                class="form-input @error('city') is-invalid @enderror"
+
+                                type="text"
+
+                                id="city"
+
+                                name="city"
+
+                                value="{{ old('city') }}"
+
+                                maxlength="100"
+
+                                autocomplete="address-level2"
+
+                                required
+
+                            >
+
+                            @error('city')
+
+                                <div class="field-error">
+
+                                    {{ $message }}
+
+                                </div>
+
+                            @enderror
+
+                        </div>
+
+                        {{-- Address --}}
+
+                        <div class="form-group full">
+
+                            <label
+
+                                class="form-label"
+
+                                for="address"
+
+                            >
+
+                                العنوان بالتفصيل
+
+                                <span class="required">*</span>
+
+                            </label>
+
+                            <textarea
+
+                                class="form-textarea @error('address') is-invalid @enderror"
+
+                                id="address"
+
+                                name="address"
+
+                                maxlength="1000"
+
+                                autocomplete="street-address"
+
+                                placeholder="المنطقة، الشارع، أقرب نقطة دالة، رقم الدار..."
+
+                                required
+
+                            >{{ old('address') }}</textarea>
+
+                            @error('address')
+
+                                <div class="field-error">
+
+                                    {{ $message }}
+
+                                </div>
+
+                            @enderror
+
+                        </div>
+
+                        {{-- Notes --}}
+
+                        <div class="form-group full">
+
+                            <label
+
+                                class="form-label"
+
+                                for="notes"
+
+                            >
+
+                                ملاحظات إضافية
+
+                                <span style="color:#9ca3af;font-weight:600;">
+
+                                    (اختياري)
+
+                                </span>
+
+                            </label>
+
+                            <textarea
+
+                                class="form-textarea @error('notes') is-invalid @enderror"
+
+                                id="notes"
+
+                                name="notes"
+
+                                maxlength="2000"
+
+                                placeholder="أي ملاحظة تخص الطلب أو التوصيل..."
+
+                            >{{ old('notes') }}</textarea>
+
+                            @error('notes')
+
+                                <div class="field-error">
+
+                                    {{ $message }}
+
+                                </div>
+
+                            @enderror
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {{-- =================================================
+                     PAYMENT
+                ================================================== --}}
+
+                <div class="checkout-card">
+
+                    <div class="card-title">
+
+                        <div class="title-icon">
+
+                            💵
+
+                        </div>
+
+                        <div>
+
+                            <h2>
+
+                                طريقة الدفع
+
+                            </h2>
+
+                            <p>
+
+                                اختر طريقة الدفع المتاحة حالياً
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="payment-option">
+
+                        <input
+
+                            type="radio"
+
+                            id="cash_on_delivery"
+
+                            name="payment_method"
+
+                            value="cash_on_delivery"
+
+                            @checked(
+
+                                old(
+
+                                    'payment_method',
+
+                                    'cash_on_delivery'
+
+                                ) === 'cash_on_delivery'
+
+                            )
+
+                        >
+
+                        <label
+
+                            class="payment-label"
+
+                            for="cash_on_delivery"
+
+                        >
+
+                            <div class="payment-icon">
+
+                                💵
+
+                            </div>
+
+                            <div class="payment-info">
+
+                                <strong>
+
+                                    الدفع عند الاستلام
+
+                                </strong>
+
+                                <span>
+
+                                    تدفع المبلغ عند استلام الطلب
+
+                                </span>
+
+                            </div>
+
+                        </label>
+
+                    </div>
+
+                    @error('payment_method')
+
+                        <div class="field-error">
+
+                            {{ $message }}
+
+                        </div>
+
+                    @enderror
+
+                </div>
+
+                {{-- =================================================
+                     TERMS
+                ================================================== --}}
+
+                <div class="checkout-card">
+
+                    <div class="terms-box">
+
+                        <input
+
+                            type="checkbox"
+
+                            id="terms"
+
+                            name="terms"
+
+                            value="1"
+
+                            @checked(old('terms'))
+
+                            required
+
+                        >
+
+                        <label for="terms">
+
+                            أؤكد أن المعلومات المدخلة صحيحة،
+
+                            وأوافق على إتمام الطلب حسب البيانات أعلاه.
+
+                        </label>
+
+                    </div>
+
+                    @error('terms')
+
+                        <div class="field-error">
+
+                            {{ $message }}
+
+                        </div>
+
+                    @enderror
+
+                </div>
+
+                {{-- =================================================
+                     MOBILE SUBMIT
+                ================================================== --}}
+
+                <div class="mobile-submit">
+
+                    <button
+
+                        type="submit"
+
+                        class="checkout-submit"
+
+                        id="mobile-submit-button"
+
+                        @disabled(! $storeAcceptingOrders)
+
+                    >
+
+                        تأكيد وإتمام الطلب
+
+                    </button>
+
+                    <a
+
+                        href="{{ route('cart.index') }}"
+
+                        class="back-to-cart"
+
+                    >
+
+                        العودة إلى السلة
+
+                    </a>
+
+                    <div class="secure-note">
+
+                        🔒 بيانات الطلب محمية وتتم معالجتها بشكل آمن
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {{-- =================================================
+                 SIDEBAR
+            ================================================== --}}
+
+            <aside class="checkout-sidebar">
+
+                <div class="checkout-card summary-card">
+
+                    <div class="summary-title">
+
+                        ملخص الطلب
+
+                    </div>
+
+                    {{-- Products --}}
+
+                    <div class="summary-products">
+
+                        @foreach ($cartItems as $item)
+
+                            @php
+
+                                $product = $item->product;
+
+                                if (! $product) {
+
+                                    continue;
+
+                                }
+
+                                $unitPrice = $product->activeDiscount
+
+                                    ? $product->activeDiscount->discountedPrice()
+
+                                    : $product->price;
+
+                                $lineTotal =
+
+                                    $unitPrice *
+
+                                    (int) $item->quantity;
+
+                            @endphp
+
+                            <div class="summary-product">
+
+                                <div class="summary-product-image">
+
+                                    @if ($product->image_path)
+
+                                        <img
+
+                                            src="{{ asset('storage/' . $product->image_path) }}"
+
+                                            alt="{{ $product->name }}"
+
+                                        >
+
+                                    @else
+
+                                        <div class="summary-product-placeholder">
+
+                                            🛍️
+
+                                        </div>
+
+                                    @endif
+
+                                </div>
+
+                                <div class="summary-product-info">
+
+                                    <div class="summary-product-name">
+
+                                        {{ $product->name }}
+
+                                    </div>
+
+                                    <div class="summary-product-meta">
+
+                                        الكمية: {{ $item->quantity }}
+
+                                    </div>
+
+                                </div>
+
+                                <div class="summary-product-price">
+
+                                    {{ number_format($lineTotal) }}
+
+                                    د.ع
+
+                                </div>
+
+                            </div>
+
+                        @endforeach
+
+                    </div>
+
+                    <div class="summary-divider"></div>
+
+                    {{-- Subtotal --}}
+
+                    <div class="summary-row">
+
+                        <span>
+
+                            المجموع الفرعي
+
+                        </span>
+
+                        <strong id="checkout-subtotal">
+
+                            {{ number_format($subtotal) }}
+
+                            د.ع
+
+                        </strong>
+
+                    </div>
+
+                    {{-- Shipping --}}
+
+                    <div class="summary-row">
+
+                        <span>
+
+                            أجور التوصيل
+
+                        </span>
+
+                        <strong id="checkout-shipping">
+
+                            {{ number_format($shippingFee) }}
+
+                            د.ع
+
+                        </strong>
+
+                    </div>
+
+                    {{-- Coupon discount --}}
+
+                    <div
+
+                        class="summary-row"
+
+                        id="coupon-summary-row"
+
+                        style="display:none;"
+
+                    >
+
+                        <span>
+
+                            الخصم
+
+                        </span>
+
+                        <strong id="coupon-summary-discount">
+
+                            0 د.ع
+
+                        </strong>
+
+                    </div>
+
+                    {{-- Total --}}
+
+                    <div class="summary-total">
+
+                        <span>
+
+                            الإجمالي
+
+                        </span>
+
+                        <strong id="checkout-total">
+
+                            {{ number_format($total) }}
+
+                            د.ع
+
+                        </strong>
+
+                    </div>
+
+                    {{-- Desktop submit --}}
+
+                    <div class="desktop-submit">
+
+                        <button
+
+                            type="submit"
+
+                            class="checkout-submit"
+
+                            id="desktop-submit-button"
+
+                            @disabled(! $storeAcceptingOrders)
+
+                        >
+
+                            تأكيد وإتمام الطلب
+
+                        </button>
+
+                        <a
+
+                            href="{{ route('cart.index') }}"
+
+                            class="back-to-cart"
+
+                        >
+
+                            العودة إلى السلة
+
+                        </a>
+
+                        <div class="secure-note">
+
+                            🔒 بيانات الطلب محمية وتتم معالجتها بشكل آمن
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+</div>
 
 <script>
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    const submitButtons = [
-        document.getElementById('submit-order'),
-        document.getElementById('mobile-submit')
-    ];
+    /* =========================================================
+       ELEMENTS
+    ========================================================= */
 
-    const successOverlay = document.getElementById('success-overlay');
+    const couponInput =
 
-    const requiredFields = [
-        {
-            id: 'full-name',
-            message: 'اكتب الاسم الكامل'
-        },
-        {
-            id: 'phone',
-            message: 'اكتب رقم الهاتف'
-        },
-        {
-            id: 'province',
-            message: 'اختر المحافظة'
-        },
-        {
-            id: 'city',
-            message: 'اكتب المنطقة أو القضاء'
-        },
-        {
-            id: 'address',
-            message: 'اكتب العنوان بالتفصيل'
-        }
-    ];
+        document.getElementById('coupon_code');
+
+    const couponButton =
+
+        document.getElementById('check-coupon');
+
+    const couponResult =
+
+        document.getElementById('coupon-result');
+
+    const couponSummaryRow =
+
+        document.getElementById('coupon-summary-row');
+
+    const couponSummaryDiscount =
+
+        document.getElementById(
+
+            'coupon-summary-discount'
+
+        );
+
+    const subtotalElement =
+
+        document.getElementById(
+
+            'checkout-subtotal'
+
+        );
+
+    const shippingElement =
+
+        document.getElementById(
+
+            'checkout-shipping'
+
+        );
+
+    const totalElement =
+
+        document.getElementById(
+
+            'checkout-total'
+
+        );
+
+    const checkoutForm =
+
+        document.getElementById(
+
+            'checkout-form'
+
+        );
+
+    const desktopSubmitButton =
+
+        document.getElementById(
+
+            'desktop-submit-button'
+
+        );
+
+    const mobileSubmitButton =
+
+        document.getElementById(
+
+            'mobile-submit-button'
+
+        );
 
 
-    function validateForm() {
 
-        let valid = true;
+    /* =========================================================
+       SERVER VALUES
+    ========================================================= */
 
-        requiredFields.forEach(function (field) {
+    const originalSubtotal =
 
-            const element = document.getElementById(field.id);
-            const group = element.closest('.form-group');
-            const error = group.querySelector('.error-message');
+        {{ (int) $subtotal }};
 
-            group.classList.remove('invalid');
-            error.textContent = '';
+    const originalShipping =
 
-            if (!element.value.trim()) {
-
-                group.classList.add('invalid');
-                error.textContent = field.message;
-
-                valid = false;
-
-            }
-
-        });
+        {{ (int) $shippingFee }};
 
 
-        const terms = document.getElementById('terms');
-        const termsError = document.getElementById('terms-error');
 
-        termsError.style.display = 'none';
+    /* =========================================================
+       STATE
+    ========================================================= */
 
-        if (!terms.checked) {
+    let appliedCoupon = null;
 
-            termsError.textContent =
-                'يجب الموافقة على بيانات الطلب قبل التأكيد';
-
-            termsError.style.display = 'block';
-
-            valid = false;
-
-        }
+    let checkoutSubmitting = false;
 
 
-        return valid;
+
+    /* =========================================================
+       HELPERS
+    ========================================================= */
+
+    function formatPrice(value) {
+
+        return new Intl.NumberFormat('en-US')
+
+            .format(value) + ' د.ع';
 
     }
 
 
-    submitButtons.forEach(function (button) {
 
-        if (!button) {
-            return;
+    function showCouponMessage(
+
+        message,
+
+        type
+
+    ) {
+
+        couponResult.textContent =
+
+            message;
+
+        couponResult.className =
+
+            'coupon-result ' + type;
+
+    }
+
+
+
+    function clearCoupon() {
+
+        appliedCoupon = null;
+
+        couponSummaryRow.style.display =
+
+            'none';
+
+        couponSummaryDiscount.textContent =
+
+            '0 د.ع';
+
+        subtotalElement.textContent =
+
+            formatPrice(originalSubtotal);
+
+        shippingElement.textContent =
+
+            formatPrice(originalShipping);
+
+        totalElement.textContent =
+
+            formatPrice(
+
+                originalSubtotal +
+
+                originalShipping
+
+            );
+
+    }
+
+
+
+    function normalizeCouponInput() {
+
+        couponInput.value =
+
+            couponInput.value
+
+                .trim()
+
+                .toUpperCase();
+
+    }
+
+
+
+    /* =========================================================
+       INPUT
+    ========================================================= */
+
+    couponInput.addEventListener(
+
+        'input',
+
+        function () {
+
+            normalizeCouponInput();
+
+            if (appliedCoupon) {
+
+                clearCoupon();
+
+            }
+
+            couponResult.className =
+
+                'coupon-result';
+
+            couponResult.textContent =
+
+                '';
+
         }
 
-        button.addEventListener('click', function () {
+    );
 
-            if (!validateForm()) {
 
-                const firstInvalid =
-                    document.querySelector('.form-group.invalid');
 
-                if (firstInvalid) {
+    couponInput.addEventListener(
 
-                    firstInvalid.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'center'
-                    });
+        'keydown',
 
-                }
+        function (event) {
+
+            if (event.key === 'Enter') {
+
+                event.preventDefault();
+
+                couponButton.click();
+
+            }
+
+        }
+
+    );
+
+
+
+    /* =========================================================
+       VALIDATE COUPON
+    ========================================================= */
+
+    couponButton.addEventListener(
+
+        'click',
+
+        async function () {
+
+            normalizeCouponInput();
+
+            const code =
+
+                couponInput.value;
+
+            if (! code) {
+
+                showCouponMessage(
+
+                    'اكتب كود الخصم أولاً.',
+
+                    'error'
+
+                );
+
+                clearCoupon();
 
                 return;
 
             }
 
 
-            const orderNumber =
-                'ST-' +
-                Math.floor(100000 + Math.random() * 900000);
 
-            document.getElementById('generated-order').textContent =
-                '#' + orderNumber;
+            const pattern =
 
+                /^[A-Za-z0-9\_-]{3,30}$/;
 
-            successOverlay.style.display = 'flex';
+            if (! pattern.test(code)) {
 
-        });
+                showCouponMessage(
 
-    });
+                    'صيغة كود الخصم غير صحيحة.',
 
+                    'error'
 
-    /* Remove validation message while typing */
+                );
 
-    document.querySelectorAll(
-        '.form-group input, .form-group select, .form-group textarea'
-    ).forEach(function (element) {
+                clearCoupon();
 
-        element.addEventListener('input', function () {
-
-            const group = this.closest('.form-group');
-
-            if (this.value.trim()) {
-
-                group.classList.remove('invalid');
-
-                const error =
-                    group.querySelector('.error-message');
-
-                if (error) {
-                    error.textContent = '';
-                }
+                return;
 
             }
 
-        });
 
-        element.addEventListener('change', function () {
 
-            const group = this.closest('.form-group');
+            couponButton.disabled =
 
-            if (this.value.trim()) {
+                true;
 
-                group.classList.remove('invalid');
+            couponButton.textContent =
 
-                const error =
-                    group.querySelector('.error-message');
+                'جاري التحقق...';
 
-                if (error) {
-                    error.textContent = '';
+
+
+            try {
+
+                const response =
+
+                    await fetch(
+
+                        '{{ route('checkout.coupon.validate') }}',
+
+                        {
+
+                            method: 'POST',
+
+                            headers: {
+
+                                'Content-Type':
+
+                                    'application/json',
+
+                                'Accept':
+
+                                    'application/json',
+
+                                'X-CSRF-TOKEN':
+
+                                    document
+
+                                        .querySelector(
+
+                                            'meta[name="csrf-token"]'
+
+                                        )
+
+                                        .getAttribute(
+
+                                            'content'
+
+                                        ),
+
+                                'X-Requested-With':
+
+                                    'XMLHttpRequest',
+
+                            },
+
+                            body: JSON.stringify({
+
+                                coupon_code: code,
+
+                            }),
+
+                        }
+
+                    );
+
+
+
+                const data =
+
+                    await response.json();
+
+
+
+                if (! response.ok) {
+
+                    let message =
+
+                        'تعذر التحقق من الكوبون.';
+
+
+
+                    if (data.message) {
+
+                        message =
+
+                            data.message;
+
+                    }
+
+
+
+                    if (
+
+                        data.errors &&
+
+                        data.errors.coupon_code &&
+
+                        data.errors.coupon_code.length
+
+                    ) {
+
+                        message =
+
+                            data.errors
+
+                                .coupon_code[0];
+
+                    }
+
+
+
+                    clearCoupon();
+
+                    showCouponMessage(
+
+                        message,
+
+                        'error'
+
+                    );
+
+                    return;
+
                 }
 
-            }
-
-        });
-
-    });
 
 
-    document.getElementById('terms').addEventListener(
-        'change',
-        function () {
+                if (! data.valid) {
 
-            if (this.checked) {
-                document.getElementById('terms-error').style.display =
-                    'none';
+                    clearCoupon();
+
+                    showCouponMessage(
+
+                        'كود الخصم غير صالح.',
+
+                        'error'
+
+                    );
+
+                    return;
+
+                }
+
+
+
+                /* =================================================
+                   APPLY PREVIEW ONLY
+                ================================================== */
+
+                const discount =
+
+                    Number(data.discount) || 0;
+
+                const subtotal =
+
+                    Number(data.subtotal) ||
+
+                    originalSubtotal;
+
+                const shipping =
+
+                    Number(data.shipping_fee) ||
+
+                    originalShipping;
+
+                const total =
+
+                    Math.max(
+
+                        0,
+
+                        subtotal +
+
+                        shipping -
+
+                        discount
+
+                    );
+
+
+
+                appliedCoupon = {
+
+                    code:
+
+                        data.code,
+
+                    discount:
+
+                        discount,
+
+                    subtotal:
+
+                        subtotal,
+
+                    shipping:
+
+                        shipping,
+
+                    total:
+
+                        total,
+
+                };
+
+
+
+                subtotalElement.textContent =
+
+                    formatPrice(subtotal);
+
+                shippingElement.textContent =
+
+                    formatPrice(shipping);
+
+                couponSummaryDiscount.textContent =
+
+                    '-' + formatPrice(discount);
+
+                couponSummaryRow.style.display =
+
+                    'flex';
+
+                totalElement.textContent =
+
+                    formatPrice(total);
+
+
+
+                showCouponMessage(
+
+                    'تم تطبيق الكوبون. الخصم: ' +
+
+                    formatPrice(discount),
+
+                    'success'
+
+                );
+
+            } catch (error) {
+
+                clearCoupon();
+
+                showCouponMessage(
+
+                    'تعذر الاتصال بالخادم. حاول مرة أخرى.',
+
+                    'error'
+
+                );
+
+            } finally {
+
+                couponButton.disabled =
+
+                    false;
+
+                couponButton.textContent =
+
+                    'تحقق';
+
             }
 
         }
+
+    );
+
+
+
+    /* =========================================================
+       FINAL CHECKOUT
+    =========================================================
+       مهم:
+
+       حتى لو المستخدم عدل JavaScript أو السعر
+
+       بالمتصفح، السيرفر يعيد حساب كل شيء من جديد.
+
+       بالإضافة إلى ذلك، checkout_token يمنع إنشاء
+
+       طلب مكرر إذا أعاد المتصفح إرسال نفس الطلب.
+
+    ========================================================= */
+
+    checkoutForm.addEventListener(
+
+        'submit',
+
+        function (event) {
+
+            /* =================================================
+               STORE CLOSED
+            ================================================== */
+
+            @if (! $storeAcceptingOrders)
+
+                event.preventDefault();
+
+                return;
+
+            @endif
+
+
+
+            /* =================================================
+               PREVENT DUPLICATE SUBMISSIONS
+            ================================================== */
+
+            if (checkoutSubmitting) {
+
+                event.preventDefault();
+
+                return;
+
+            }
+
+
+
+            checkoutSubmitting = true;
+
+
+
+            /* =================================================
+               DISABLE SUBMIT BUTTONS
+            ================================================== */
+
+            if (desktopSubmitButton) {
+
+                desktopSubmitButton.disabled =
+
+                    true;
+
+                desktopSubmitButton.textContent =
+
+                    'جاري إنشاء الطلب...';
+
+            }
+
+
+
+            if (mobileSubmitButton) {
+
+                mobileSubmitButton.disabled =
+
+                    true;
+
+                mobileSubmitButton.textContent =
+
+                    'جاري إنشاء الطلب...';
+
+            }
+
+        }
+
     );
 
 });

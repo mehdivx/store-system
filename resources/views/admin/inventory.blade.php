@@ -1,10 +1,13 @@
 @extends('admin.layout')
 
 @section('title', 'إدارة المخزون')
+
 @section('page-title', 'إدارة المخزون')
+
 @section('page-description', 'تابع مستويات المخزون وحدّث كميات المنتجات بسهولة')
 
 @section('styles')
+
 <style>
     .inventory-page {
         display: flex;
@@ -252,6 +255,14 @@
         justify-content: center;
         font-size: 21px;
         flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
 
     .product-name {
@@ -401,25 +412,26 @@
         border-color: #cfd3d9;
     }
 
-.stock-action-btn.main {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    .stock-action-btn:disabled {
+        opacity: .55;
+        cursor: wait;
+    }
 
-    height: 32px !important;
-    min-height: 32px !important;
-    max-height: 32px !important;
-
-    min-width: 52px !important;
-    padding: 0 10px !important;
-
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    line-height: 1 !important;
-
-    margin: 0 !important;
-    box-sizing: border-box !important;
-}
+    .stock-action-btn.main {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        max-height: 32px !important;
+        min-width: 52px !important;
+        padding: 0 10px !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
 
     /* =========================
        Empty
@@ -479,7 +491,7 @@
         max-width: 440px;
         background: #fff;
         border-radius: 17px;
-        box-shadow: 0 24px 70px rgba(0,0,0,.18);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, .18);
         overflow: hidden;
     }
 
@@ -538,6 +550,15 @@
         align-items: center;
         justify-content: center;
         font-size: 20px;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .modal-product-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
 
     .modal-product-name {
@@ -670,9 +691,11 @@
         }
     }
 </style>
+
 @endsection
 
 @section('content')
+
 <div class="inventory-page">
 
     {{-- Stats --}}
@@ -681,40 +704,72 @@
         <div class="inventory-stat">
             <div class="inventory-stat-inner">
                 <div>
-                    <div class="inventory-stat-label">إجمالي المنتجات</div>
-                    <div class="inventory-stat-value" id="totalProducts">8</div>
+                    <div class="inventory-stat-label">
+                        إجمالي المنتجات
+                    </div>
+
+                    <div class="inventory-stat-value" id="totalProducts">
+                        0
+                    </div>
                 </div>
-                <div class="inventory-stat-icon">📦</div>
+
+                <div class="inventory-stat-icon">
+                    📦
+                </div>
             </div>
         </div>
 
         <div class="inventory-stat">
             <div class="inventory-stat-inner">
                 <div>
-                    <div class="inventory-stat-label">متوفر</div>
-                    <div class="inventory-stat-value" id="availableProducts">5</div>
+                    <div class="inventory-stat-label">
+                        متوفر
+                    </div>
+
+                    <div class="inventory-stat-value" id="availableProducts">
+                        0
+                    </div>
                 </div>
-                <div class="inventory-stat-icon">✓</div>
+
+                <div class="inventory-stat-icon">
+                    ✓
+                </div>
             </div>
         </div>
 
         <div class="inventory-stat">
             <div class="inventory-stat-inner">
                 <div>
-                    <div class="inventory-stat-label">مخزون منخفض</div>
-                    <div class="inventory-stat-value" id="lowProducts">2</div>
+                    <div class="inventory-stat-label">
+                        مخزون منخفض
+                    </div>
+
+                    <div class="inventory-stat-value" id="lowProducts">
+                        0
+                    </div>
                 </div>
-                <div class="inventory-stat-icon">!</div>
+
+                <div class="inventory-stat-icon">
+                    !
+                </div>
             </div>
         </div>
 
         <div class="inventory-stat">
             <div class="inventory-stat-inner">
                 <div>
-                    <div class="inventory-stat-label">نافد</div>
-                    <div class="inventory-stat-value" id="outProducts">1</div>
+                    <div class="inventory-stat-label">
+                        نافد
+                    </div>
+
+                    <div class="inventory-stat-value" id="outProducts">
+                        0
+                    </div>
                 </div>
-                <div class="inventory-stat-icon">×</div>
+
+                <div class="inventory-stat-icon">
+                    ×
+                </div>
             </div>
         </div>
 
@@ -729,26 +784,53 @@
                 id="inventorySearch"
                 placeholder="ابحث باسم المنتج أو SKU..."
             >
-            <span class="inventory-search-icon">⌕</span>
+
+            <span class="inventory-search-icon">
+                ⌕
+            </span>
         </div>
 
-        <select id="stockFilter" class="inventory-filter">
-            <option value="all">كل حالات المخزون</option>
-            <option value="available">متوفر</option>
-            <option value="low">مخزون منخفض</option>
-            <option value="out">نافد</option>
+        <select
+            id="stockFilter"
+            class="inventory-filter"
+        >
+            <option value="all">
+                كل حالات المخزون
+            </option>
+
+            <option value="available">
+                متوفر
+            </option>
+
+            <option value="low">
+                مخزون منخفض
+            </option>
+
+            <option value="out">
+                نافد
+            </option>
         </select>
 
-        <select id="categoryFilter" class="inventory-filter">
-            <option value="all">كل الأقسام</option>
-            <option value="إلكترونيات">إلكترونيات</option>
-            <option value="ملابس">ملابس</option>
-            <option value="إكسسوارات">إكسسوارات</option>
-            <option value="المنزل">المنزل</option>
-            <option value="ألعاب">ألعاب</option>
+        <select
+            id="categoryFilter"
+            class="inventory-filter"
+        >
+            <option value="all">
+                كل الأقسام
+            </option>
+
+            @foreach($categories as $category)
+                <option value="{{ $category->id }}">
+                    {{ $category->name }}
+                </option>
+            @endforeach
         </select>
 
-        <button type="button" class="inventory-reset" id="resetInventory">
+        <button
+            type="button"
+            class="inventory-reset"
+            id="resetInventory"
+        >
             إعادة ضبط
         </button>
 
@@ -760,21 +842,30 @@
         <div class="inventory-table-header">
 
             <div>
-                <div class="inventory-table-title">مخزون المنتجات</div>
+                <div class="inventory-table-title">
+                    مخزون المنتجات
+                </div>
+
                 <div class="inventory-table-description">
                     راقب الكميات وحالة المخزون لكل منتج
                 </div>
             </div>
 
-            <div class="inventory-table-count" id="visibleCount">
-                8 منتجات
+            <div
+                class="inventory-table-count"
+                id="visibleCount"
+            >
+                0 منتجات
             </div>
 
         </div>
 
         <div class="table-wrapper">
 
-            <table class="inventory-table" id="inventoryTable">
+            <table
+                class="inventory-table"
+                id="inventoryTable"
+            >
 
                 <thead>
                     <tr>
@@ -788,119 +879,89 @@
 
                 <tbody id="inventoryBody">
 
-                    @php
-                        $inventoryProducts = [
-                            [
-                                'name' => 'سماعات لاسلكية',
-                                'sku' => 'WH-001',
-                                'category' => 'إلكترونيات',
-                                'stock' => 3,
-                                'icon' => '🎧'
-                            ],
-                            [
-                                'name' => 'حذاء رياضي',
-                                'sku' => 'SH-002',
-                                'category' => 'ملابس',
-                                'stock' => 28,
-                                'icon' => '👟'
-                            ],
-                            [
-                                'name' => 'ساعة ذكية',
-                                'sku' => 'WT-003',
-                                'category' => 'إكسسوارات',
-                                'stock' => 7,
-                                'icon' => '⌚'
-                            ],
-                            [
-                                'name' => 'حقيبة عملية',
-                                'sku' => 'BG-004',
-                                'category' => 'إكسسوارات',
-                                'stock' => 5,
-                                'icon' => '🎒'
-                            ],
-                            [
-                                'name' => 'حامل هاتف مكتبي',
-                                'sku' => 'PH-005',
-                                'category' => 'إلكترونيات',
-                                'stock' => 9,
-                                'icon' => '📱'
-                            ],
-                            [
-                                'name' => 'منتج منزلي عملي',
-                                'sku' => 'HM-006',
-                                'category' => 'المنزل',
-                                'stock' => 0,
-                                'icon' => '🧴'
-                            ],
-                            [
-                                'name' => 'شاشة مكتبية',
-                                'sku' => 'MN-007',
-                                'category' => 'إلكترونيات',
-                                'stock' => 16,
-                                'icon' => '🖥️'
-                            ],
-                            [
-                                'name' => 'تيشيرت عصري',
-                                'sku' => 'TS-008',
-                                'category' => 'ملابس',
-                                'stock' => 12,
-                                'icon' => '👕'
-                            ]
-                        ];
-                    @endphp
-
-                    @foreach($inventoryProducts as $product)
+                    @foreach($products as $product)
 
                         <tr
-                            data-name="{{ $product['name'] }}"
-                            data-sku="{{ $product['sku'] }}"
-                            data-category="{{ $product['category'] }}"
-                            data-stock="{{ $product['stock'] }}"
+                            data-id="{{ $product->id }}"
+                            data-name="{{ $product->name }}"
+                            data-sku="{{ $product->sku ?? '' }}"
+                            data-category-id="{{ $product->category_id }}"
+                            data-category="{{ $product->category?->name ?? '' }}"
+                            data-stock="{{ $product->stock }}"
+                            data-adjust-url="{{ route('admin.inventory.adjust', $product) }}"
+                            data-update-url="{{ route('admin.inventory.update', $product) }}"
                         >
 
                             <td>
+
                                 <div class="product-info">
 
                                     <div class="product-image">
-                                        {{ $product['icon'] }}
+
+                                        @if($product->image_path)
+                                            <img
+                                                src="{{ asset('storage/' . ltrim($product->image_path, '/')) }}"
+                                                alt="{{ $product->name }}"
+                                                loading="lazy"
+                                            >
+                                        @else
+                                            {{ $product->icon ?? '📦' }}
+                                        @endif
+
                                     </div>
 
                                     <div>
+
                                         <div class="product-name">
-                                            {{ $product['name'] }}
+                                            {{ $product->name }}
                                         </div>
 
                                         <div class="product-sku">
-                                            {{ $product['sku'] }}
+                                            {{ $product->sku ?? 'بدون SKU' }}
                                         </div>
+
                                     </div>
 
                                 </div>
+
                             </td>
 
                             <td>
+
                                 <span class="category-name">
-                                    {{ $product['category'] }}
+                                    {{ $product->category?->name ?? 'بدون قسم' }}
                                 </span>
+
                             </td>
 
                             <td>
+
                                 <div class="stock-box">
 
                                     <div class="stock-top">
+
                                         <div>
+
                                             <span class="stock-number">
-                                                {{ $product['stock'] }}
+                                                {{ $product->stock }}
                                             </span>
-                                            <span class="stock-unit">قطعة</span>
+
+                                            <span class="stock-unit">
+                                                قطعة
+                                            </span>
+
                                         </div>
+
                                     </div>
 
                                     <div class="stock-bar">
+
                                         <div class="stock-bar-fill"></div>
+
                                     </div>
 
                                 </div>
+
                             </td>
 
                             <td class="status-cell"></td>
@@ -949,8 +1010,14 @@
 
         </div>
 
-        <div class="empty-inventory" id="emptyInventory">
-            <div class="empty-inventory-icon">📦</div>
+        <div
+            class="empty-inventory"
+            id="emptyInventory"
+        >
+
+            <div class="empty-inventory-icon">
+                📦
+            </div>
 
             <div class="empty-inventory-title">
                 ماكو منتجات مطابقة
@@ -959,6 +1026,7 @@
             <div class="empty-inventory-text">
                 جرب تغير البحث أو الفلاتر
             </div>
+
         </div>
 
     </div>
@@ -967,7 +1035,11 @@
 
 
 {{-- Modal --}}
-<div class="inventory-modal" id="stockModal">
+
+<div
+    class="inventory-modal"
+    id="stockModal"
+>
 
     <div class="inventory-modal-box">
 
@@ -991,27 +1063,44 @@
 
             <div class="modal-product">
 
-                <div class="modal-product-icon" id="modalProductIcon">
+                <div
+                    class="modal-product-icon"
+                    id="modalProductIcon"
+                >
                     📦
                 </div>
 
                 <div>
-                    <div class="modal-product-name" id="modalProductName">
+
+                    <div
+                        class="modal-product-name"
+                        id="modalProductName"
+                    >
                         المنتج
                     </div>
 
                     <div class="modal-product-stock">
+
                         المخزون الحالي:
-                        <strong id="modalCurrentStock">0</strong>
+
+                        <strong id="modalCurrentStock">
+                            0
+                        </strong>
+
                         قطعة
+
                     </div>
+
                 </div>
 
             </div>
 
             <div class="form-group">
 
-                <label class="form-label" for="newStock">
+                <label
+                    class="form-label"
+                    for="newStock"
+                >
                     الكمية الجديدة
                 </label>
 
@@ -1039,12 +1128,16 @@
 
 </div>
 
-<div class="inventory-toast" id="inventoryToast"></div>
+<div
+    class="inventory-toast"
+    id="inventoryToast"
+></div>
 
 @endsection
 
 
 @section('scripts')
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -1052,31 +1145,78 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('#inventoryBody tr')
     );
 
-    const searchInput = document.getElementById('inventorySearch');
-    const stockFilter = document.getElementById('stockFilter');
-    const categoryFilter = document.getElementById('categoryFilter');
-    const resetButton = document.getElementById('resetInventory');
+    const searchInput =
+        document.getElementById('inventorySearch');
 
-    const inventoryTable = document.getElementById('inventoryTable');
-    const emptyInventory = document.getElementById('emptyInventory');
-    const visibleCount = document.getElementById('visibleCount');
+    const stockFilter =
+        document.getElementById('stockFilter');
 
-    const totalProducts = document.getElementById('totalProducts');
-    const availableProducts = document.getElementById('availableProducts');
-    const lowProducts = document.getElementById('lowProducts');
-    const outProducts = document.getElementById('outProducts');
+    const categoryFilter =
+        document.getElementById('categoryFilter');
 
-    const modal = document.getElementById('stockModal');
-    const closeModalButton = document.getElementById('closeStockModal');
+    const resetButton =
+        document.getElementById('resetInventory');
 
-    const modalProductName = document.getElementById('modalProductName');
-    const modalProductIcon = document.getElementById('modalProductIcon');
-    const modalCurrentStock = document.getElementById('modalCurrentStock');
-    const newStockInput = document.getElementById('newStock');
-    const saveStockButton = document.getElementById('saveStock');
+    const inventoryTable =
+        document.getElementById('inventoryTable');
+
+    const emptyInventory =
+        document.getElementById('emptyInventory');
+
+    const visibleCount =
+        document.getElementById('visibleCount');
+
+    const totalProducts =
+        document.getElementById('totalProducts');
+
+    const availableProducts =
+        document.getElementById('availableProducts');
+
+    const lowProducts =
+        document.getElementById('lowProducts');
+
+    const outProducts =
+        document.getElementById('outProducts');
+
+    const modal =
+        document.getElementById('stockModal');
+
+    const closeModalButton =
+        document.getElementById('closeStockModal');
+
+    const modalProductName =
+        document.getElementById('modalProductName');
+
+    const modalProductIcon =
+        document.getElementById('modalProductIcon');
+
+    const modalCurrentStock =
+        document.getElementById('modalCurrentStock');
+
+    const newStockInput =
+        document.getElementById('newStock');
+
+    const saveStockButton =
+        document.getElementById('saveStock');
 
     let selectedRow = null;
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | CSRF
+    |--------------------------------------------------------------------------
+    */
+
+    const csrfToken =
+        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Status
+    |--------------------------------------------------------------------------
+    */
 
     function getStatus(stock) {
 
@@ -1097,6 +1237,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function getStatusHTML(status) {
 
         if (status === 'out') {
+
             return `
                 <span class="status-badge status-out">
                     <span class="status-dot"></span>
@@ -1106,6 +1247,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (status === 'low') {
+
             return `
                 <span class="status-badge status-low">
                     <span class="status-dot"></span>
@@ -1123,27 +1265,48 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Update row UI
+    |--------------------------------------------------------------------------
+    */
+
     function updateRow(row) {
 
-        const stock = Number(row.dataset.stock);
-        const status = getStatus(stock);
+        const stock =
+            Number(row.dataset.stock);
 
-        const stockNumber = row.querySelector('.stock-number');
-        const statusCell = row.querySelector('.status-cell');
-        const bar = row.querySelector('.stock-bar-fill');
+        const status =
+            getStatus(stock);
+
+        const stockNumber =
+            row.querySelector('.stock-number');
+
+        const statusCell =
+            row.querySelector('.status-cell');
+
+        const bar =
+            row.querySelector('.stock-bar-fill');
 
         stockNumber.textContent = stock;
-        statusCell.innerHTML = getStatusHTML(status);
 
-        let percentage = Math.min((stock / 30) * 100, 100);
+        statusCell.innerHTML =
+            getStatusHTML(status);
+
+        let percentage =
+            Math.min((stock / 30) * 100, 100);
 
         if (stock === 0) {
             percentage = 0;
         }
 
-        bar.style.width = percentage + '%';
+        bar.style.width =
+            percentage + '%';
 
-        bar.classList.remove('low', 'out');
+        bar.classList.remove(
+            'low',
+            'out'
+        );
 
         if (status === 'low') {
             bar.classList.add('low');
@@ -1155,6 +1318,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Stats
+    |--------------------------------------------------------------------------
+    */
+
     function updateStats() {
 
         let available = 0;
@@ -1163,9 +1332,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         rows.forEach(row => {
 
-            const status = getStatus(
-                Number(row.dataset.stock)
-            );
+            const status =
+                getStatus(
+                    Number(row.dataset.stock)
+                );
 
             if (status === 'available') {
                 available++;
@@ -1178,36 +1348,62 @@ document.addEventListener('DOMContentLoaded', function () {
             if (status === 'out') {
                 out++;
             }
+
         });
 
-        totalProducts.textContent = rows.length;
-        availableProducts.textContent = available;
-        lowProducts.textContent = low;
-        outProducts.textContent = out;
+        totalProducts.textContent =
+            rows.length;
+
+        availableProducts.textContent =
+            available;
+
+        lowProducts.textContent =
+            low;
+
+        outProducts.textContent =
+            out;
     }
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Filters
+    |--------------------------------------------------------------------------
+    */
+
     function applyFilters() {
 
-        const search = searchInput.value
-            .trim()
-            .toLowerCase();
+        const search =
+            searchInput.value
+                .trim()
+                .toLowerCase();
 
-        const stockStatus = stockFilter.value;
-        const category = categoryFilter.value;
+        const stockStatus =
+            stockFilter.value;
+
+        const category =
+            categoryFilter.value;
 
         let visible = 0;
 
         rows.forEach(row => {
 
-            const name = row.dataset.name.toLowerCase();
-            const sku = row.dataset.sku.toLowerCase();
+            const name =
+                (row.dataset.name || '')
+                    .toLowerCase();
 
-            const rowCategory = row.dataset.category;
+            const sku =
+                (row.dataset.sku || '')
+                    .toLowerCase();
 
-            const stock = Number(row.dataset.stock);
+            const rowCategoryId =
+                row.dataset.categoryId;
 
-            const status = getStatus(stock);
+            const stock =
+                Number(row.dataset.stock);
+
+            const status =
+                getStatus(stock);
 
             const matchesSearch =
                 name.includes(search) ||
@@ -1219,18 +1415,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const matchesCategory =
                 category === 'all' ||
-                category === rowCategory;
+                category === rowCategoryId;
 
             const show =
                 matchesSearch &&
                 matchesStatus &&
                 matchesCategory;
 
-            row.style.display = show ? '' : 'none';
+            row.style.display =
+                show ? '' : 'none';
 
             if (show) {
                 visible++;
             }
+
         });
 
         visibleCount.textContent =
@@ -1238,62 +1436,220 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (visible === 0) {
 
-            inventoryTable.style.display = 'none';
-            emptyInventory.style.display = 'block';
+            inventoryTable.style.display =
+                'none';
+
+            emptyInventory.style.display =
+                'block';
 
         } else {
 
-            inventoryTable.style.display = '';
-            emptyInventory.style.display = 'none';
+            inventoryTable.style.display =
+                '';
 
+            emptyInventory.style.display =
+                'none';
         }
     }
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Toast
+    |--------------------------------------------------------------------------
+    */
 
     function showToast(message) {
 
         const toast =
             document.getElementById('inventoryToast');
 
-        toast.textContent = message;
+        toast.textContent =
+            message;
 
         toast.classList.add('show');
 
         setTimeout(() => {
+
             toast.classList.remove('show');
+
         }, 2200);
     }
 
 
-    window.quickStock = function (button, amount) {
+    /*
+    |--------------------------------------------------------------------------
+    | API error message
+    |--------------------------------------------------------------------------
+    */
 
-        const row = button.closest('tr');
+    async function getErrorMessage(response) {
+
+        try {
+
+            const data =
+                await response.json();
+
+            if (data.message) {
+                return data.message;
+            }
+
+            if (data.errors) {
+
+                const firstError =
+                    Object.values(data.errors)
+                        .flat()[0];
+
+                if (firstError) {
+                    return firstError;
+                }
+            }
+
+        } catch (error) {
+            // Ignore invalid JSON response.
+        }
+
+        return 'حدث خطأ أثناء تحديث المخزون';
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Quick stock adjustment
+    |--------------------------------------------------------------------------
+    */
+
+    window.quickStock = async function (
+        button,
+        amount
+    ) {
+
+        const row =
+            button.closest('tr');
 
         if (!row) {
             return;
         }
 
-        let stock = Number(row.dataset.stock);
+        const currentStock =
+            Number(row.dataset.stock);
 
-        stock += amount;
+        const expectedStock =
+            currentStock + amount;
 
-        if (stock < 0) {
-            stock = 0;
+        if (expectedStock < 0) {
+
+            showToast(
+                'المخزون ما يكدر يصير أقل من صفر'
+            );
+
+            return;
         }
 
-        row.dataset.stock = stock;
+        const adjustUrl =
+            row.dataset.adjustUrl;
 
-        updateRow(row);
-        updateStats();
-        applyFilters();
+        if (!adjustUrl) {
 
-        showToast('تم تحديث المخزون');
+            showToast(
+                'رابط تحديث المخزون غير موجود'
+            );
+
+            return;
+        }
+
+        const actionButtons =
+            row.querySelectorAll(
+                '.stock-action-btn'
+            );
+
+        actionButtons.forEach(button => {
+            button.disabled = true;
+        });
+
+        try {
+
+            const response =
+                await fetch(
+                    adjustUrl,
+                    {
+                        method: 'PATCH',
+
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+
+                        body: JSON.stringify({
+                            amount: amount
+                        })
+                    }
+                );
+
+            if (!response.ok) {
+
+                const message =
+                    await getErrorMessage(response);
+
+                showToast(message);
+
+                return;
+            }
+
+            const data =
+                await response.json();
+
+            if (
+                !data.product ||
+                typeof data.product.stock === 'undefined'
+            ) {
+
+                showToast(
+                    'الاستجابة من الخادم غير صحيحة'
+                );
+
+                return;
+            }
+
+            row.dataset.stock =
+                Number(data.product.stock);
+
+            updateRow(row);
+
+            updateStats();
+
+            applyFilters();
+
+            showToast(
+                'تم تحديث المخزون'
+            );
+
+        } catch (error) {
+
+            showToast(
+                'تعذر الاتصال بالخادم'
+            );
+
+        } finally {
+
+            actionButtons.forEach(button => {
+                button.disabled = false;
+            });
+        }
     };
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Open modal
+    |--------------------------------------------------------------------------
+    */
+
     window.openStockModal = function (button) {
 
-        selectedRow = button.closest('tr');
+        selectedRow =
+            button.closest('tr');
 
         if (!selectedRow) {
             return;
@@ -1305,39 +1661,93 @@ document.addEventListener('DOMContentLoaded', function () {
         const name =
             selectedRow.dataset.name;
 
-        const icon =
+        const image =
             selectedRow
-                .querySelector('.product-image')
-                .textContent
-                .trim();
+                .querySelector('.product-image img');
 
-        modalProductName.textContent = name;
-        modalProductIcon.textContent = icon;
-        modalCurrentStock.textContent = stock;
-        newStockInput.value = stock;
+        modalProductName.textContent =
+            name;
+
+        modalCurrentStock.textContent =
+            stock;
+
+        newStockInput.value =
+            stock;
+
+        modalProductIcon.innerHTML =
+            '';
+
+        if (image) {
+
+            const modalImage =
+                document.createElement('img');
+
+            modalImage.src =
+                image.src;
+
+            modalImage.alt =
+                name;
+
+            modalProductIcon.appendChild(
+                modalImage
+            );
+
+        } else {
+
+            modalProductIcon.textContent =
+                selectedRow
+                    .querySelector('.product-image')
+                    .textContent
+                    .trim() || '📦';
+        }
 
         modal.classList.add('show');
 
         setTimeout(() => {
+
             newStockInput.focus();
+
+            newStockInput.select();
+
         }, 50);
     };
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Close modal
+    |--------------------------------------------------------------------------
+    */
+
+    function closeStockModal() {
+
+        modal.classList.remove('show');
+
+        selectedRow = null;
+
+        saveStockButton.disabled =
+            false;
+
+        saveStockButton.textContent =
+            'حفظ الكمية';
+    }
+
+
     closeModalButton.addEventListener(
         'click',
-        function () {
-
-            modal.classList.remove('show');
-
-            selectedRow = null;
-        }
+        closeStockModal
     );
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Save exact stock
+    |--------------------------------------------------------------------------
+    */
+
     saveStockButton.addEventListener(
         'click',
-        function () {
+        async function () {
 
             if (!selectedRow) {
                 return;
@@ -1351,39 +1761,117 @@ document.addEventListener('DOMContentLoaded', function () {
                 value < 0
             ) {
 
-                showToast('أدخل كمية صحيحة');
+                showToast(
+                    'أدخل كمية صحيحة'
+                );
 
                 return;
             }
 
-            saveStockButton.disabled = true;
+            const updateUrl =
+                selectedRow.dataset.updateUrl;
+
+            if (!updateUrl) {
+
+                showToast(
+                    'رابط تحديث المخزون غير موجود'
+                );
+
+                return;
+            }
+
+            const row =
+                selectedRow;
+
+            saveStockButton.disabled =
+                true;
+
             saveStockButton.textContent =
                 'جاري الحفظ...';
 
-            setTimeout(() => {
+            try {
 
-                selectedRow.dataset.stock = value;
+                const response =
+                    await fetch(
+                        updateUrl,
+                        {
+                            method: 'PUT',
 
-                updateRow(selectedRow);
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken
+                            },
+
+                            body: JSON.stringify({
+                                stock: value
+                            })
+                        }
+                    );
+
+                if (!response.ok) {
+
+                    const message =
+                        await getErrorMessage(response);
+
+                    showToast(message);
+
+                    return;
+                }
+
+                const data =
+                    await response.json();
+
+                if (
+                    !data.product ||
+                    typeof data.product.stock === 'undefined'
+                ) {
+
+                    showToast(
+                        'الاستجابة من الخادم غير صحيحة'
+                    );
+
+                    return;
+                }
+
+                row.dataset.stock =
+                    Number(data.product.stock);
+
+                updateRow(row);
+
                 updateStats();
+
                 applyFilters();
 
-                modal.classList.remove('show');
-
-                selectedRow = null;
-
-                saveStockButton.disabled = false;
-                saveStockButton.textContent =
-                    'حفظ الكمية';
+                closeStockModal();
 
                 showToast(
                     'تم تحديث كمية المخزون بنجاح'
                 );
 
-            }, 450);
+            } catch (error) {
+
+                showToast(
+                    'تعذر الاتصال بالخادم'
+                );
+
+            } finally {
+
+                saveStockButton.disabled =
+                    false;
+
+                saveStockButton.textContent =
+                    'حفظ الكمية';
+            }
         }
     );
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Search and filters
+    |--------------------------------------------------------------------------
+    */
 
     searchInput.addEventListener(
         'input',
@@ -1401,20 +1889,36 @@ document.addEventListener('DOMContentLoaded', function () {
     );
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Reset
+    |--------------------------------------------------------------------------
+    */
+
     resetButton.addEventListener(
         'click',
         function () {
 
-            searchInput.value = '';
-            stockFilter.value = 'all';
-            categoryFilter.value = 'all';
+            searchInput.value =
+                '';
+
+            stockFilter.value =
+                'all';
+
+            categoryFilter.value =
+                'all';
 
             applyFilters();
         }
     );
 
 
-    // لا تغلق النافذة عند الضغط خارجها
+    /*
+    |--------------------------------------------------------------------------
+    | Modal behavior
+    |--------------------------------------------------------------------------
+    */
+
     modal.addEventListener(
         'click',
         function (event) {
@@ -1426,7 +1930,12 @@ document.addEventListener('DOMContentLoaded', function () {
     );
 
 
-    // لا تغلق النافذة بزر ESC
+    /*
+    |--------------------------------------------------------------------------
+    | Escape disabled
+    |--------------------------------------------------------------------------
+    */
+
     document.addEventListener(
         'keydown',
         function (event) {
@@ -1435,19 +1944,28 @@ document.addEventListener('DOMContentLoaded', function () {
                 event.key === 'Escape' &&
                 modal.classList.contains('show')
             ) {
+
                 event.preventDefault();
             }
         }
     );
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Initial UI
+    |--------------------------------------------------------------------------
+    */
+
     rows.forEach(row => {
         updateRow(row);
     });
 
     updateStats();
+
     applyFilters();
 
 });
 </script>
+
 @endsection

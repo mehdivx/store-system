@@ -1,16 +1,21 @@
 @extends('admin.layout')
 
 @section('title', 'العملاء')
+
 @section('page-title', 'العملاء')
+
 @section('page-description', 'إدارة ومتابعة عملاء المتجر')
 
 @section('styles')
+
 <style>
+
     .customers-page {
         padding-bottom: 30px;
     }
 
     /* Stats */
+
     .customers-stats {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -53,6 +58,7 @@
     }
 
     /* Toolbar */
+
     .customers-toolbar {
         background: #fff;
         border: 1px solid #e8e8e8;
@@ -111,6 +117,10 @@
         cursor: pointer;
     }
 
+    .customers-filter:focus {
+        border-color: #999;
+    }
+
     .customers-reset {
         height: 42px;
         padding: 0 15px;
@@ -122,6 +132,12 @@
         font-weight: 700;
         cursor: pointer;
         transition: .2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        color: #333;
     }
 
     .customers-reset:hover {
@@ -129,6 +145,7 @@
     }
 
     /* Table */
+
     .customers-table-card {
         background: #fff;
         border: 1px solid #e8e8e8;
@@ -197,6 +214,7 @@
     }
 
     /* Customer */
+
     .customer-cell {
         display: flex;
         align-items: center;
@@ -313,9 +331,56 @@
         background: #333;
     }
 
+    /* Pagination */
+
+    .customers-pagination {
+        padding: 16px 20px;
+        border-top: 1px solid #eee;
+        display: flex;
+        justify-content: center;
+    }
+
+    .customers-pagination nav {
+        display: flex;
+        justify-content: center;
+    }
+
+    .customers-pagination svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .customers-pagination a,
+    .customers-pagination span {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+        border: 1px solid #ddd;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 3px;
+        font-size: 11px;
+        text-decoration: none;
+        color: #333;
+        background: #fff;
+        box-sizing: border-box;
+    }
+
+    .customers-pagination span[aria-current="page"] {
+        background: #171717;
+        color: #fff;
+        border-color: #171717;
+    }
+
+    .customers-pagination a:hover {
+        background: #f5f5f5;
+    }
+
     /* Empty */
+
     .customers-empty {
-        display: none;
         text-align: center;
         padding: 60px 20px;
         color: #777;
@@ -338,6 +403,7 @@
     }
 
     /* Modal */
+
     .customer-modal-overlay {
         position: fixed;
         inset: 0;
@@ -424,6 +490,8 @@
     .customer-profile-contact {
         color: #888;
         font-size: 11px;
+        direction: ltr;
+        text-align: right;
     }
 
     .customer-detail-grid {
@@ -457,6 +525,12 @@
         margin-bottom: 10px;
     }
 
+    .customer-orders-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
     .customer-order-item {
         border: 1px solid #eee;
         border-radius: 9px;
@@ -465,7 +539,6 @@
         justify-content: space-between;
         align-items: center;
         gap: 12px;
-        margin-bottom: 8px;
     }
 
     .customer-order-number {
@@ -485,14 +558,41 @@
         white-space: nowrap;
     }
 
+    .customer-orders-empty {
+        border: 1px solid #eee;
+        border-radius: 9px;
+        padding: 18px;
+        text-align: center;
+        color: #888;
+        font-size: 11px;
+    }
+
+    .customer-modal-loading {
+        text-align: center;
+        padding: 40px 20px;
+        color: #777;
+        font-size: 12px;
+    }
+
+    .customer-modal-error {
+        text-align: center;
+        padding: 40px 20px;
+        color: #b42318;
+        font-size: 12px;
+    }
+
     /* Responsive */
+
     @media (max-width: 1000px) {
+
         .customers-stats {
             grid-template-columns: repeat(2, 1fr);
         }
+
     }
 
     @media (max-width: 600px) {
+
         .customers-stats {
             grid-template-columns: 1fr;
         }
@@ -510,8 +610,11 @@
         .customer-detail-grid {
             grid-template-columns: 1fr;
         }
+
     }
+
 </style>
+
 @endsection
 
 
@@ -520,80 +623,196 @@
 <div class="customers-page">
 
     <!-- Stats -->
+
     <div class="customers-stats">
 
         <div class="customer-stat">
-            <div class="customer-stat-icon">👥</div>
-            <div>
-                <div class="customer-stat-label">إجمالي العملاء</div>
-                <div class="customer-stat-value">864</div>
+
+            <div class="customer-stat-icon">
+                👥
             </div>
+
+            <div>
+
+                <div class="customer-stat-label">
+                    إجمالي العملاء
+                </div>
+
+                <div class="customer-stat-value">
+                    {{ number_format($stats['total']) }}
+                </div>
+
+            </div>
+
         </div>
 
-        <div class="customer-stat">
-            <div class="customer-stat-icon">🟢</div>
-            <div>
-                <div class="customer-stat-label">عملاء نشطون</div>
-                <div class="customer-stat-value">742</div>
-            </div>
-        </div>
 
         <div class="customer-stat">
-            <div class="customer-stat-icon">🛒</div>
-            <div>
-                <div class="customer-stat-label">عملاء اشتروا اليوم</div>
-                <div class="customer-stat-value">18</div>
+
+            <div class="customer-stat-icon">
+                🟢
             </div>
+
+            <div>
+
+                <div class="customer-stat-label">
+                    عملاء نشطون
+                </div>
+
+                <div class="customer-stat-value">
+                    {{ number_format($stats['active']) }}
+                </div>
+
+            </div>
+
         </div>
 
+
         <div class="customer-stat">
-            <div class="customer-stat-icon">⭐</div>
-            <div>
-                <div class="customer-stat-label">عملاء متكررون</div>
-                <div class="customer-stat-value">326</div>
+
+            <div class="customer-stat-icon">
+                🛒
             </div>
+
+            <div>
+
+                <div class="customer-stat-label">
+                    عملاء اشتروا اليوم
+                </div>
+
+                <div class="customer-stat-value">
+                    {{ number_format($stats['bought_today']) }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="customer-stat">
+
+            <div class="customer-stat-icon">
+                ⭐
+            </div>
+
+            <div>
+
+                <div class="customer-stat-label">
+                    عملاء متكررون
+                </div>
+
+                <div class="customer-stat-value">
+                    {{ number_format($stats['repeat']) }}
+                </div>
+
+            </div>
+
         </div>
 
     </div>
 
 
     <!-- Toolbar -->
-    <div class="customers-toolbar">
+
+    <form
+        method="GET"
+        action="{{ route('admin.customers.index') }}"
+        class="customers-toolbar"
+        id="customersFilterForm"
+    >
 
         <div class="customers-search">
-            <span class="customers-search-icon">⌕</span>
+
+            <span class="customers-search-icon">
+                ⌕
+            </span>
 
             <input
                 type="text"
+                name="q"
                 id="customerSearch"
+                value="{{ $filters['q'] }}"
                 placeholder="ابحث بالاسم أو الهاتف أو البريد..."
+                autocomplete="off"
             >
+
         </div>
 
-        <select class="customers-filter" id="customerStatusFilter">
-            <option value="">كل العملاء</option>
-            <option value="active">نشط</option>
-            <option value="inactive">غير نشط</option>
-        </select>
 
-        <select class="customers-filter" id="customerOrdersFilter">
-            <option value="">كل العملاء</option>
-            <option value="orders">لديه طلبات</option>
-            <option value="no-orders">بدون طلبات</option>
-        </select>
-
-        <button
-            type="button"
-            class="customers-reset"
-            onclick="resetCustomerFilters()"
+        <select
+            class="customers-filter"
+            name="status"
+            id="customerStatusFilter"
         >
-            إعادة ضبط
-        </button>
 
-    </div>
+            <option value="">
+                كل العملاء
+            </option>
+
+            <option
+                value="active"
+                @selected($filters['status'] === 'active')
+            >
+                نشط
+            </option>
+
+            <option
+                value="inactive"
+                @selected($filters['status'] === 'inactive')
+            >
+                غير نشط
+            </option>
+
+        </select>
+
+
+        <select
+            class="customers-filter"
+            name="orders"
+            id="customerOrdersFilter"
+        >
+
+            <option value="">
+                كل العملاء
+            </option>
+
+            <option
+                value="orders"
+                @selected($filters['orders'] === 'orders')
+            >
+                لديه طلبات
+            </option>
+
+            <option
+                value="no-orders"
+                @selected($filters['orders'] === 'no-orders')
+            >
+                بدون طلبات
+            </option>
+
+        </select>
+
+
+        @if(
+            $filters['q'] !== '' ||
+            $filters['status'] !== '' ||
+            $filters['orders'] !== ''
+        )
+
+            <a
+                href="{{ route('admin.customers.index') }}"
+                class="customers-reset"
+            >
+                إعادة ضبط
+            </a>
+
+        @endif
+
+    </form>
 
 
     <!-- Table -->
+
     <div class="customers-table-card">
 
         <div class="customers-table-header">
@@ -603,232 +822,222 @@
             </div>
 
             <div class="customers-count">
+
                 عدد النتائج:
-                <span id="customersCount">8</span>
+
+                <span>
+                    {{ number_format($customers->total()) }}
+                </span>
+
             </div>
 
         </div>
 
 
-        <div class="customers-table-wrapper">
+        @if($customers->count())
 
-            <table class="customers-table">
+            <div class="customers-table-wrapper">
 
-                <thead>
-                    <tr>
-                        <th>العميل</th>
-                        <th>الهاتف</th>
-                        <th>الطلبات</th>
-                        <th>إجمالي المشتريات</th>
-                        <th>آخر طلب</th>
-                        <th>الحالة</th>
-                        <th>الإجراء</th>
-                    </tr>
-                </thead>
+                <table class="customers-table">
 
-                <tbody id="customersBody">
+                    <thead>
 
-                    @php
-                        $customers = [
-                            [
-                                'name' => 'أحمد محمد',
-                                'email' => 'ahmed@example.com',
-                                'phone' => '07701234567',
-                                'orders' => 12,
-                                'total' => '1,245,000',
-                                'last_order' => '12 سبتمبر 2026',
-                                'status' => 'active',
-                                'initial' => 'أ',
-                            ],
-                            [
-                                'name' => 'علي حسن',
-                                'email' => 'ali@example.com',
-                                'phone' => '07801234567',
-                                'orders' => 8,
-                                'total' => '835,000',
-                                'last_order' => '9 سبتمبر 2026',
-                                'status' => 'active',
-                                'initial' => 'ع',
-                            ],
-                            [
-                                'name' => 'محمد علي',
-                                'email' => 'mohammed@example.com',
-                                'phone' => '07901234567',
-                                'orders' => 15,
-                                'total' => '2,180,000',
-                                'last_order' => '8 سبتمبر 2026',
-                                'status' => 'active',
-                                'initial' => 'م',
-                            ],
-                            [
-                                'name' => 'مصطفى كريم',
-                                'email' => 'mustafa@example.com',
-                                'phone' => '07711234567',
-                                'orders' => 4,
-                                'total' => '320,000',
-                                'last_order' => '20 أغسطس 2026',
-                                'status' => 'active',
-                                'initial' => 'م',
-                            ],
-                            [
-                                'name' => 'حسن جاسم',
-                                'email' => 'hassan@example.com',
-                                'phone' => '07811234567',
-                                'orders' => 0,
-                                'total' => '0',
-                                'last_order' => 'لا يوجد',
-                                'status' => 'active',
-                                'initial' => 'ح',
-                            ],
-                            [
-                                'name' => 'سيف أحمد',
-                                'email' => 'saif@example.com',
-                                'phone' => '07731234567',
-                                'orders' => 7,
-                                'total' => '640,000',
-                                'last_order' => '10 سبتمبر 2026',
-                                'status' => 'active',
-                                'initial' => 'س',
-                            ],
-                            [
-                                'name' => 'كرار محمود',
-                                'email' => 'krar@example.com',
-                                'phone' => '07921234567',
-                                'orders' => 3,
-                                'total' => '185,000',
-                                'last_order' => '5 سبتمبر 2026',
-                                'status' => 'inactive',
-                                'initial' => 'ك',
-                            ],
-                            [
-                                'name' => 'نور علي',
-                                'email' => 'noor@example.com',
-                                'phone' => '07751234567',
-                                'orders' => 1,
-                                'total' => '75,000',
-                                'last_order' => '28 أغسطس 2026',
-                                'status' => 'inactive',
-                                'initial' => 'ن',
-                            ],
-                        ];
-                    @endphp
+                        <tr>
 
+                            <th>العميل</th>
 
-                    @foreach ($customers as $customer)
+                            <th>الهاتف</th>
 
-                        <tr
-                            class="customer-row"
-                            data-name="{{ $customer['name'] }}"
-                            data-email="{{ $customer['email'] }}"
-                            data-phone="{{ $customer['phone'] }}"
-                            data-status="{{ $customer['status'] }}"
-                            data-orders="{{ $customer['orders'] }}"
-                        >
+                            <th>الطلبات</th>
 
-                            <td>
+                            <th>إجمالي المشتريات</th>
 
-                                <div class="customer-cell">
+                            <th>آخر طلب</th>
 
-                                    <div class="customer-avatar">
-                                        {{ $customer['initial'] }}
-                                    </div>
+                            <th>الحالة</th>
 
-                                    <div>
-
-                                        <div class="customer-name">
-                                            {{ $customer['name'] }}
-                                        </div>
-
-                                        <div class="customer-email">
-                                            {{ $customer['email'] }}
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-                            </td>
-
-
-                            <td>
-                                <div class="customer-phone">
-                                    {{ $customer['phone'] }}
-                                </div>
-                            </td>
-
-
-                            <td>
-                                <div class="orders-number">
-                                    {{ $customer['orders'] }}
-                                </div>
-                            </td>
-
-
-                            <td>
-                                <div class="customer-total">
-                                    {{ $customer['total'] }} د.ع
-                                </div>
-                            </td>
-
-
-                            <td>
-                                <div class="customer-date">
-                                    {{ $customer['last_order'] }}
-                                </div>
-                            </td>
-
-
-                            <td>
-
-                                <span class="customer-status {{ $customer['status'] }}">
-                                    {{ $customer['status'] === 'active' ? 'نشط' : 'غير نشط' }}
-                                </span>
-
-                            </td>
-
-
-                            <td>
-
-                                <div class="customer-actions">
-
-                                    <button
-                                        type="button"
-                                        class="customer-action primary"
-                                        onclick="openCustomerModal(this)"
-                                    >
-                                        التفاصيل
-                                    </button>
-
-                                </div>
-
-                            </td>
+                            <th>الإجراء</th>
 
                         </tr>
 
-                    @endforeach
-
-                </tbody>
-
-            </table>
-
-        </div>
+                    </thead>
 
 
-        <div class="customers-empty" id="customersEmpty">
+                    <tbody id="customersBody">
 
-            <div class="customers-empty-icon">
-                📭
+                        @foreach($customers as $customer)
+
+                            @php
+
+                                $name = trim($customer->name ?? '');
+
+                                $initial = mb_substr(
+                                    $name !== '' ? $name : 'م',
+                                    0,
+                                    1
+                                );
+
+                            @endphp
+
+
+                            <tr class="customer-row">
+
+                                <td>
+
+                                    <div class="customer-cell">
+
+                                        <div class="customer-avatar">
+                                            {{ $initial }}
+                                        </div>
+
+                                        <div>
+
+                                            <div class="customer-name">
+                                                {{ $name !== '' ? $name : 'مستخدم' }}
+                                            </div>
+
+                                            <div class="customer-email">
+                                                {{ $customer->email }}
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="customer-phone">
+                                        {{ $customer->phone ?: '—' }}
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="orders-number">
+                                        {{ number_format($customer->orders_count) }}
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="customer-total">
+
+                                        {{ number_format((int) ($customer->total_purchases ?? 0)) }}
+
+                                        د.ع
+
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="customer-date">
+
+                                        @if($customer->last_order_at)
+
+                                            {{ \Carbon\Carbon::parse($customer->last_order_at)
+                                                ->locale('ar')
+                                                ->translatedFormat('j F Y')
+                                            }}
+
+                                        @else
+
+                                            لا يوجد
+
+                                        @endif
+
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    @if($customer->email_verified_at)
+
+                                        <span class="customer-status active">
+                                            نشط
+                                        </span>
+
+                                    @else
+
+                                        <span class="customer-status inactive">
+                                            غير نشط
+                                        </span>
+
+                                    @endif
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="customer-actions">
+
+                                        <button
+                                            type="button"
+                                            class="customer-action primary"
+                                            onclick="openCustomerModal('{{ route('admin.customers.show', $customer) }}')"
+                                        >
+                                            التفاصيل
+                                        </button>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        @endforeach
+
+                    </tbody>
+
+                </table>
+
             </div>
 
-            <div class="customers-empty-title">
-                لا يوجد عملاء
+
+            <!-- Pagination -->
+
+            @if($customers->hasPages())
+
+                <div class="customers-pagination">
+
+                    {{ $customers->links() }}
+
+                </div>
+
+            @endif
+
+
+        @else
+
+            <div class="customers-empty">
+
+                <div class="customers-empty-icon">
+                    📭
+                </div>
+
+                <div class="customers-empty-title">
+                    لا يوجد عملاء
+                </div>
+
+                <div class="customers-empty-text">
+                    لم يتم العثور على عملاء مطابقين للبحث أو الفلترة
+                </div>
+
             </div>
 
-            <div class="customers-empty-text">
-                لم يتم العثور على عملاء مطابقين للبحث أو الفلترة
-            </div>
-
-        </div>
+        @endif
 
     </div>
 
@@ -837,13 +1046,25 @@
 
 <!-- Customer Details Modal -->
 
-<div class="customer-modal-overlay" id="customerModal">
+<div
+    class="customer-modal-overlay"
+    id="customerModal"
+    aria-hidden="true"
+>
 
-    <div class="customer-modal">
+    <div
+        class="customer-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="customerModalTitle"
+    >
 
         <div class="customer-modal-header">
 
-            <div class="customer-modal-title">
+            <div
+                class="customer-modal-title"
+                id="customerModalTitle"
+            >
                 تفاصيل العميل
             </div>
 
@@ -851,6 +1072,7 @@
                 type="button"
                 class="customer-modal-close"
                 onclick="closeCustomerModal()"
+                aria-label="إغلاق"
             >
                 ×
             </button>
@@ -858,201 +1080,13 @@
         </div>
 
 
-        <div class="customer-modal-body">
+        <div
+            class="customer-modal-body"
+            id="customerModalBody"
+        >
 
-            <div class="customer-profile">
-
-                <div
-                    class="customer-profile-avatar"
-                    id="modalCustomerInitial"
-                >
-                    —
-                </div>
-
-                <div>
-
-                    <div
-                        class="customer-profile-name"
-                        id="modalCustomerName"
-                    >
-                        —
-                    </div>
-
-                    <div
-                        class="customer-profile-contact"
-                        id="modalCustomerContact"
-                    >
-                        —
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div class="customer-detail-grid">
-
-                <div class="customer-detail-box">
-
-                    <div class="customer-detail-label">
-                        رقم الهاتف
-                    </div>
-
-                    <div
-                        class="customer-detail-value"
-                        id="modalCustomerPhone"
-                    >
-                        —
-                    </div>
-
-                </div>
-
-
-                <div class="customer-detail-box">
-
-                    <div class="customer-detail-label">
-                        البريد الإلكتروني
-                    </div>
-
-                    <div
-                        class="customer-detail-value"
-                        id="modalCustomerEmail"
-                    >
-                        —
-                    </div>
-
-                </div>
-
-
-                <div class="customer-detail-box">
-
-                    <div class="customer-detail-label">
-                        عدد الطلبات
-                    </div>
-
-                    <div
-                        class="customer-detail-value"
-                        id="modalCustomerOrders"
-                    >
-                        —
-                    </div>
-
-                </div>
-
-
-                <div class="customer-detail-box">
-
-                    <div class="customer-detail-label">
-                        إجمالي المشتريات
-                    </div>
-
-                    <div
-                        class="customer-detail-value"
-                        id="modalCustomerTotal"
-                    >
-                        —
-                    </div>
-
-                </div>
-
-
-                <div class="customer-detail-box">
-
-                    <div class="customer-detail-label">
-                        آخر طلب
-                    </div>
-
-                    <div
-                        class="customer-detail-value"
-                        id="modalCustomerLastOrder"
-                    >
-                        —
-                    </div>
-
-                </div>
-
-
-                <div class="customer-detail-box">
-
-                    <div class="customer-detail-label">
-                        الحالة
-                    </div>
-
-                    <div
-                        class="customer-detail-value"
-                        id="modalCustomerStatus"
-                    >
-                        —
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div class="customer-orders-title">
-                آخر الطلبات
-            </div>
-
-
-            <div>
-
-                <div class="customer-order-item">
-
-                    <div>
-                        <div class="customer-order-number">
-                            #ST-482731
-                        </div>
-
-                        <div class="customer-order-date">
-                            12 سبتمبر 2026
-                        </div>
-                    </div>
-
-                    <div class="customer-order-total">
-                        205,000 د.ع
-                    </div>
-
-                </div>
-
-
-                <div class="customer-order-item">
-
-                    <div>
-                        <div class="customer-order-number">
-                            #ST-391842
-                        </div>
-
-                        <div class="customer-order-date">
-                            9 سبتمبر 2026
-                        </div>
-                    </div>
-
-                    <div class="customer-order-total">
-                        135,000 د.ع
-                    </div>
-
-                </div>
-
-
-                <div class="customer-order-item">
-
-                    <div>
-                        <div class="customer-order-number">
-                            #ST-275416
-                        </div>
-
-                        <div class="customer-order-date">
-                            8 سبتمبر 2026
-                        </div>
-                    </div>
-
-                    <div class="customer-order-total">
-                        320,000 د.ع
-                    </div>
-
-                </div>
-
+            <div class="customer-modal-loading">
+                جاري تحميل بيانات العميل...
             </div>
 
         </div>
@@ -1065,237 +1099,316 @@
 
 
 @section('scripts')
+
 <script>
 
-    const customerSearch =
-        document.getElementById('customerSearch');
+    /*
+     * =========================================================
+     * Customer Modal
+     * =========================================================
+     */
 
-    const customerStatusFilter =
-        document.getElementById('customerStatusFilter');
+    async function openCustomerModal(url) {
 
-    const customerOrdersFilter =
-        document.getElementById('customerOrdersFilter');
+        const modal =
+            document.getElementById('customerModal');
 
-
-    function filterCustomers() {
-
-        const search =
-            customerSearch.value.trim().toLowerCase();
-
-        const status =
-            customerStatusFilter.value;
-
-        const ordersFilter =
-            customerOrdersFilter.value;
-
-        const rows =
-            document.querySelectorAll('.customer-row');
-
-        let visibleCount = 0;
+        const body =
+            document.getElementById('customerModalBody');
 
 
-        rows.forEach(row => {
+        body.innerHTML = `
 
-            const name =
-                row.dataset.name.toLowerCase();
+            <div class="customer-modal-loading">
+                جاري تحميل بيانات العميل...
+            </div>
 
-            const email =
-                row.dataset.email.toLowerCase();
+        `;
 
-            const phone =
-                row.dataset.phone.toLowerCase();
 
-            const rowStatus =
-                row.dataset.status;
+        modal.style.display = 'flex';
+
+        modal.setAttribute(
+            'aria-hidden',
+            'false'
+        );
+
+        document.body.style.overflow = 'hidden';
+
+
+        try {
+
+            const response = await fetch(url, {
+
+                method: 'GET',
+
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+
+            });
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    'تعذر تحميل بيانات العميل'
+                );
+
+            }
+
+
+            const data =
+                await response.json();
+
+
+            const customer =
+                data.customer;
+
 
             const orders =
-                Number(row.dataset.orders);
+                data.orders || [];
 
 
-            const matchesSearch =
-                !search ||
-                name.includes(search) ||
-                email.includes(search) ||
-                phone.includes(search);
+            const statusText =
+                customer.status === 'active'
+                    ? 'نشط'
+                    : 'غير نشط';
 
 
-            const matchesStatus =
-                !status ||
-                rowStatus === status;
+            const statusClass =
+                customer.status === 'active'
+                    ? 'active'
+                    : 'inactive';
 
 
-            let matchesOrders = true;
-
-            if (ordersFilter === 'orders') {
-                matchesOrders = orders > 0;
-            }
-
-            if (ordersFilter === 'no-orders') {
-                matchesOrders = orders === 0;
-            }
+            let ordersHtml = '';
 
 
-            if (
-                matchesSearch &&
-                matchesStatus &&
-                matchesOrders
-            ) {
+            if (orders.length) {
 
-                row.style.display = '';
-                visibleCount++;
+                ordersHtml = orders.map(order => {
+
+                    return `
+
+                        <div class="customer-order-item">
+
+                            <div>
+
+                                <div class="customer-order-number">
+                                    #${escapeHtml(order.order_number)}
+                                </div>
+
+                                <div class="customer-order-date">
+                                    ${escapeHtml(order.date)}
+                                </div>
+
+                            </div>
+
+                            <div class="customer-order-total">
+                                ${escapeHtml(order.total)} د.ع
+                            </div>
+
+                        </div>
+
+                    `;
+
+                }).join('');
 
             } else {
 
-                row.style.display = 'none';
+                ordersHtml = `
+
+                    <div class="customer-orders-empty">
+                        لا توجد طلبات لهذا العميل
+                    </div>
+
+                `;
 
             }
 
-        });
+
+            body.innerHTML = `
+
+                <div class="customer-profile">
+
+                    <div class="customer-profile-avatar">
+                        ${escapeHtml(customer.initial)}
+                    </div>
+
+                    <div>
+
+                        <div class="customer-profile-name">
+                            ${escapeHtml(customer.name)}
+                        </div>
+
+                        <div class="customer-profile-contact">
+
+                            ${escapeHtml(customer.email)}
+
+                            ·
+
+                            ${escapeHtml(
+                                customer.phone || 'لا يوجد هاتف'
+                            )}
+
+                        </div>
+
+                    </div>
+
+                </div>
 
 
-        document.getElementById('customersCount')
-            .textContent = visibleCount;
+                <div class="customer-detail-grid">
+
+                    <div class="customer-detail-box">
+
+                        <div class="customer-detail-label">
+                            رقم الهاتف
+                        </div>
+
+                        <div class="customer-detail-value">
+                            ${escapeHtml(
+                                customer.phone || 'لا يوجد'
+                            )}
+                        </div>
+
+                    </div>
 
 
-        document.getElementById('customersEmpty')
-            .style.display =
-            visibleCount === 0 ? 'block' : 'none';
+                    <div class="customer-detail-box">
 
-    }
+                        <div class="customer-detail-label">
+                            البريد الإلكتروني
+                        </div>
 
+                        <div class="customer-detail-value">
+                            ${escapeHtml(customer.email)}
+                        </div>
 
-    customerSearch.addEventListener(
-        'input',
-        filterCustomers
-    );
-
-    customerStatusFilter.addEventListener(
-        'change',
-        filterCustomers
-    );
-
-    customerOrdersFilter.addEventListener(
-        'change',
-        filterCustomers
-    );
+                    </div>
 
 
-    function resetCustomerFilters() {
+                    <div class="customer-detail-box">
 
-        customerSearch.value = '';
+                        <div class="customer-detail-label">
+                            عدد الطلبات
+                        </div>
 
-        customerStatusFilter.value = '';
+                        <div class="customer-detail-value">
 
-        customerOrdersFilter.value = '';
+                            ${escapeHtml(
+                                String(customer.orders_count)
+                            )}
 
-        filterCustomers();
+                            طلب
 
-    }
+                        </div>
 
-
-    function openCustomerModal(button) {
-
-        const row =
-            button.closest('.customer-row');
-
-
-        const name =
-            row.dataset.name;
-
-        const email =
-            row.dataset.email;
-
-        const phone =
-            row.dataset.phone;
-
-        const status =
-            row.dataset.status;
-
-        const orders =
-            row.dataset.orders;
+                    </div>
 
 
-        const initial =
-            row.querySelector('.customer-avatar')
-                .textContent.trim();
+                    <div class="customer-detail-box">
+
+                        <div class="customer-detail-label">
+                            إجمالي المشتريات
+                        </div>
+
+                        <div class="customer-detail-value">
+
+                            ${escapeHtml(
+                                customer.total_purchases
+                            )}
+
+                            د.ع
+
+                        </div>
+
+                    </div>
 
 
-        const total =
-            row.querySelector('.customer-total')
-                .textContent.trim();
+                    <div class="customer-detail-box">
+
+                        <div class="customer-detail-label">
+                            آخر طلب
+                        </div>
+
+                        <div class="customer-detail-value">
+
+                            ${escapeHtml(
+                                customer.last_order || 'لا يوجد'
+                            )}
+
+                        </div>
+
+                    </div>
 
 
-        const lastOrder =
-            row.querySelector('.customer-date')
-                .textContent.trim();
+                    <div class="customer-detail-box">
+
+                        <div class="customer-detail-label">
+                            الحالة
+                        </div>
+
+                        <div class="customer-detail-value">
+
+                            <span class="customer-status ${statusClass}">
+                                ${statusText}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
 
 
-        document.getElementById(
-            'modalCustomerInitial'
-        ).textContent = initial;
+                <div class="customer-orders-title">
+                    آخر الطلبات
+                </div>
 
 
-        document.getElementById(
-            'modalCustomerName'
-        ).textContent = name;
+                <div class="customer-orders-list">
 
+                    ${ordersHtml}
 
-        document.getElementById(
-            'modalCustomerContact'
-        ).textContent =
-            email + ' · ' + phone;
+                </div>
 
+            `;
 
-        document.getElementById(
-            'modalCustomerPhone'
-        ).textContent = phone;
+        } catch (error) {
 
+            body.innerHTML = `
 
-        document.getElementById(
-            'modalCustomerEmail'
-        ).textContent = email;
+                <div class="customer-modal-error">
 
+                    تعذر تحميل بيانات العميل.
+                    حاول مرة أخرى.
 
-        document.getElementById(
-            'modalCustomerOrders'
-        ).textContent =
-            orders + ' طلب';
+                </div>
 
+            `;
 
-        document.getElementById(
-            'modalCustomerTotal'
-        ).textContent = total;
+            console.error(error);
 
-
-        document.getElementById(
-            'modalCustomerLastOrder'
-        ).textContent = lastOrder;
-
-
-        document.getElementById(
-            'modalCustomerStatus'
-        ).textContent =
-            status === 'active'
-                ? 'نشط'
-                : 'غير نشط';
-
-
-        document.getElementById(
-            'customerModal'
-        ).style.display = 'flex';
-
-
-        document.body.style.overflow = 'hidden';
+        }
 
     }
 
 
     function closeCustomerModal() {
 
-        document.getElementById(
-            'customerModal'
-        ).style.display = 'none';
+        const modal =
+            document.getElementById('customerModal');
 
+
+        modal.style.display = 'none';
+
+        modal.setAttribute(
+            'aria-hidden',
+            'true'
+        );
 
         document.body.style.overflow = '';
 
@@ -1303,31 +1416,212 @@
 
 
     /*
-     * النافذة لا تغلق عند الضغط خارجها
-     * ولا تغلق بزر ESC
-     * الإغلاق فقط من زر X
+     * =========================================================
+     * Prevent closing by outside click
+     * =========================================================
      */
 
-    document.getElementById('customerModal')
-        .addEventListener('click', function(event) {
+    const customerModal =
+        document.getElementById('customerModal');
 
-            if (event.target === this) {
-                event.stopPropagation();
+
+    if (customerModal) {
+
+        customerModal.addEventListener(
+            'click',
+            function(event) {
+
+                if (event.target === this) {
+
+                    event.stopPropagation();
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /*
+     * =========================================================
+     * ESC does not close modal
+     * =========================================================
+     */
+
+    document.addEventListener(
+        'keydown',
+        function(event) {
+
+            if (event.key === 'Escape') {
+
+                const modal =
+                    document.getElementById('customerModal');
+
+
+                if (
+                    modal &&
+                    modal.style.display === 'flex'
+                ) {
+
+                    event.preventDefault();
+
+                    event.stopPropagation();
+
+                }
+
             }
 
-        });
+        }
+    );
 
 
-    document.addEventListener('keydown', function(event) {
+    /*
+     * =========================================================
+     * Basic HTML escaping
+     * =========================================================
+     */
 
-        if (event.key === 'Escape') {
+    function escapeHtml(value) {
 
-            event.preventDefault();
-            event.stopPropagation();
+        return String(value ?? '')
+
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+
+    }
+
+
+    /*
+     * =========================================================
+     * Automatic Search & Filters
+     * =========================================================
+     */
+
+    (function () {
+
+        const form =
+            document.getElementById('customersFilterForm');
+
+        const search =
+            document.getElementById('customerSearch');
+
+        const statusFilter =
+            document.getElementById('customerStatusFilter');
+
+        const ordersFilter =
+            document.getElementById('customerOrdersFilter');
+
+
+        if (!form) {
+            return;
+        }
+
+
+        let searchTimer = null;
+
+
+        /*
+         * =====================================================
+         * البحث تلقائياً أثناء الكتابة
+         * =====================================================
+         */
+
+        if (search) {
+
+            search.addEventListener(
+                'input',
+                function () {
+
+                    clearTimeout(searchTimer);
+
+
+                    searchTimer = setTimeout(
+                        function () {
+
+                            form.submit();
+
+                        },
+                        400
+                    );
+
+                }
+            );
+
+
+            /*
+             * =================================================
+             * بعد إعادة تحميل الصفحة
+             * رجع التركيز لحقل البحث
+             * =================================================
+             */
+
+            if (search.value.trim() !== '') {
+
+                search.focus();
+
+
+                /*
+                 * خلي المؤشر بنهاية النص
+                 */
+
+                const length =
+                    search.value.length;
+
+                search.setSelectionRange(
+                    length,
+                    length
+                );
+
+            }
 
         }
 
-    });
+
+        /*
+         * =====================================================
+         * فلتر الحالة
+         * =====================================================
+         */
+
+        if (statusFilter) {
+
+            statusFilter.addEventListener(
+                'change',
+                function () {
+
+                    form.submit();
+
+                }
+            );
+
+        }
+
+
+        /*
+         * =====================================================
+         * فلتر الطلبات
+         * =====================================================
+         */
+
+        if (ordersFilter) {
+
+            ordersFilter.addEventListener(
+                'change',
+                function () {
+
+                    form.submit();
+
+                }
+            );
+
+        }
+
+    })();
 
 </script>
+
 @endsection
