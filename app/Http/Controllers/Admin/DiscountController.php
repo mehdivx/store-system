@@ -276,111 +276,105 @@ class DiscountController extends Controller
         }
     }
 
-    public function toggle(
-        Request $request,
-        Discount $discount
-    ): JsonResponse {
-        $this->authorize('toggle', $discount);
+public function toggle(
+    Request $request,
+    Discount $discount
+): JsonResponse {
+    $this->authorize('toggle', $discount);
 
-        try {
-            $result = DB::transaction(
-                function () use ($discount) {
-                    /*
-                     * Lock the discount first so its current state
-                     * cannot change while this operation is running.
-                     */
-                    $lockedDiscount = Discount::query()
-                        ->whereKey($discount->getKey())
-                        ->lockForUpdate()
-                        ->firstOrFail();
+    try {
+        $result = DB::transaction(function () use ($discount) {
+            /*
+             * Read the current product ID, then lock the product
+             * before locking the discount to keep a consistent
+             * lock order with store() and update().
+             */
+            $productId = Discount::query()
+                ->whereKey($discount->getKey())
+                ->value('product_id');
 
-                    $now = now();
+            if ($productId === null) {
+                throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+            }
 
-                    /*
-                     * Expired discounts cannot be enabled again.
-                     */
-                    if (
-                        $now->gt(
-                            $lockedDiscount->ends_at
-                        )
-                    ) {
-                        if ($lockedDiscount->is_enabled) {
-                            $lockedDiscount->update([
-                                'is_enabled' => false,
-                            ]);
-                        }
+            $lockedProduct = Product::query()
+                ->whereKey($productId)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-                        throw ValidationException::withMessages([
-                            'discount' =>
-                                'هذا الخصم انتهت مدته ولا يمكن تشغيله مرة أخرى.',
-                        ]);
-                    }
+            $lockedDiscount = Discount::query()
+                ->whereKey($discount->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-                    /*
-                     * If currently enabled, simply disable it.
-                     */
-                    if ($lockedDiscount->is_enabled) {
-                        $lockedDiscount->update([
-                            'is_enabled' => false,
-                        ]);
+            /*
+             * The discount may have been moved to another product
+             * while this request was waiting for locks.
+             */
+            if ((string) $lockedDiscount->product_id !== (string) $lockedProduct->id) {
+                throw ValidationException::withMessages([
+                    'discount' => 'تغيّر المنتج المرتبط بالخصم. حدّث الصفحة وحاول مجددًا.',
+                ]);
+            }
 
-                        return $lockedDiscount->fresh();
-                    }
+            /*
+             * Disabling an enabled discount must always work,
+             * even when its end date has passed.
+             */
+            if ($lockedDiscount->is_enabled) {
+                $lockedDiscount->update([
+                    'is_enabled' => false,
+                ]);
 
-                    /*
-                     * To enable it, lock the product before checking
-                     * overlapping active discounts.
-                     */
-                    $lockedProduct = Product::query()
-                        ->whereKey(
-                            $lockedDiscount->product_id
-                        )
-                        ->lockForUpdate()
-                        ->firstOrFail();
+                return $lockedDiscount->fresh();
+            }
 
-                    $this->ensureNoOverlap(
-                        $lockedProduct->id,
-                        $lockedDiscount->starts_at,
-                        $lockedDiscount->ends_at,
-                        $lockedDiscount->id
-                    );
+            /*
+             * An expired disabled discount cannot be enabled.
+             */
+            if (now()->gt($lockedDiscount->ends_at)) {
+                throw ValidationException::withMessages([
+                    'discount' => 'انتهت مدة هذا الخصم ولا يمكن تفعيله مجددًا.',
+                ]);
+            }
 
-                    $lockedDiscount->update([
-                        'is_enabled' => true,
-                    ]);
-
-                    return $lockedDiscount->fresh();
-                }
+            $this->ensureNoOverlap(
+                $lockedProduct->id,
+                $lockedDiscount->starts_at,
+                $lockedDiscount->ends_at,
+                $lockedDiscount->id
             );
 
-            $isEnabled = (bool) $result->is_enabled;
-
-            return response()->json([
-                'message' => $isEnabled
-                    ? 'تم تشغيل الخصم.'
-                    : 'تم إيقاف الخصم.',
-
-                'is_enabled' =>
-                    $isEnabled,
-            ]);
-        } catch (ValidationException $e) {
-            throw $e;
-        } catch (Throwable $e) {
-            Log::error('Discount toggle failed.', [
-                'discount_id' =>
-                    $discount->id,
-
-                'user_id' =>
-                    $request->user()?->id,
-
-                'exception' => $e,
+            $lockedDiscount->update([
+                'is_enabled' => true,
             ]);
 
-            return response()->json([
-                'message' => 'تعذر تغيير حالة الخصم.',
-            ], 500);
-        }
+            return $lockedDiscount->fresh();
+        });
+
+$isEnabled = (bool) $result->is_enabled;
+
+return response()->json([
+    'message' => $isEnabled
+        ? 'تم تشغيل الخصم.'
+        : 'تم إيقاف الخصم.',
+    'is_enabled' => $isEnabled,
+]);
+
+    } catch (ValidationException $e) {
+        throw $e;
+    } catch (Throwable $e) {
+        Log::error('Discount toggle failed.', [
+            'discount_id' => $discount->id,
+            'user_id' => $request->user()?->id,
+            'exception' => $e,
+        ]);
+
+        return response()->json([
+            'message' => 'تعذر تغيير حالة الخصم.',
+        ], 500);
     }
+}
 
     /**
      * Validate common discount input.

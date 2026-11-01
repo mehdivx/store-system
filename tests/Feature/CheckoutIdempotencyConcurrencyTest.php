@@ -10,7 +10,6 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -59,17 +58,7 @@ class CheckoutIdempotencyConcurrencyTest extends TestCase
             'quantity' => 1,
         ]);
 
-        /*
-         * Both concurrent requests must use the exact same
-         * checkout token.
-         */
         $checkoutToken = (string) Str::uuid();
-
-        /*
-         * -------------------------------------------------------------
-         * Create worker.
-         * -------------------------------------------------------------
-         */
 
         $workerFile = base_path(
             'tests/Feature/ConcurrentSameTokenCheckoutWorker.php'
@@ -82,7 +71,6 @@ class CheckoutIdempotencyConcurrencyTest extends TestCase
 
 use App\Http\Controllers\CheckoutController;
 use App\Models\User;
-use Illuminate\Http\Request;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
@@ -95,10 +83,9 @@ $app->make(
 $userId = (string) $argv[1];
 $checkoutToken = (string) $argv[2];
 
-$user = User::query()
-    ->findOrFail($userId);
+$user = User::query()->findOrFail($userId);
 
-$request = Request::create(
+$request = \Illuminate\Http\Request::create(
     '/checkout',
     'POST',
     [
@@ -115,14 +102,15 @@ $request = Request::create(
     ]
 );
 
-$request->setUserResolver(
-    fn () => $user
-);
+$request->setUserResolver(fn () => $user);
 
 try {
     $response = app(
         CheckoutController::class
-    )->store($request);
+    )->store(
+        $request,
+        app(\App\Services\CartPricingService::class)
+    );
 
     $location = method_exists($response, 'getTargetUrl')
         ? $response->getTargetUrl()
@@ -135,9 +123,7 @@ try {
     ]);
 
     exit(0);
-
 } catch (Throwable $e) {
-
     echo json_encode([
         'success' => false,
         'exception' => get_class($e),
@@ -148,12 +134,6 @@ try {
 }
 PHP
         );
-
-        /*
-         * -------------------------------------------------------------
-         * Start both workers.
-         * -------------------------------------------------------------
-         */
 
         $php = PHP_BINARY;
 
@@ -194,49 +174,22 @@ PHP
         $this->assertIsResource($processOne);
         $this->assertIsResource($processTwo);
 
-        /*
-         * -------------------------------------------------------------
-         * Read outputs.
-         * -------------------------------------------------------------
-         */
+        $outputOne = stream_get_contents($pipesOne[1]);
+        $errorOne = stream_get_contents($pipesOne[2]);
 
-        $outputOne = stream_get_contents(
-            $pipesOne[1]
-        );
-
-        $errorOne = stream_get_contents(
-            $pipesOne[2]
-        );
-
-        $outputTwo = stream_get_contents(
-            $pipesTwo[1]
-        );
-
-        $errorTwo = stream_get_contents(
-            $pipesTwo[2]
-        );
+        $outputTwo = stream_get_contents($pipesTwo[1]);
+        $errorTwo = stream_get_contents($pipesTwo[2]);
 
         fclose($pipesOne[1]);
         fclose($pipesOne[2]);
-
         fclose($pipesTwo[1]);
         fclose($pipesTwo[2]);
 
-        $exitOne = proc_close(
-            $processOne
-        );
+        $exitOne = proc_close($processOne);
+        $exitTwo = proc_close($processTwo);
 
-        $exitTwo = proc_close(
-            $processTwo
-        );
-
+    
         @unlink($workerFile);
-
-        /*
-         * -------------------------------------------------------------
-         * Both requests must complete successfully.
-         * -------------------------------------------------------------
-         */
 
         $this->assertSame(
             0,
@@ -254,22 +207,9 @@ PHP
             . "STDERR:\n{$errorTwo}"
         );
 
-        /*
-         * -------------------------------------------------------------
-         * Database verification.
-         * -------------------------------------------------------------
-         */
-
-        /*
-         * Same user + same checkout token must produce
-         * exactly one order.
-         */
         $orders = Order::query()
             ->where('user_id', $user->id)
-            ->where(
-                'checkout_token',
-                $checkoutToken
-            )
+            ->where('checkout_token', $checkoutToken)
             ->get();
 
         $this->assertCount(
@@ -280,65 +220,43 @@ PHP
 
         $order = $orders->first();
 
-        /*
-         * Exactly one order item.
-         */
         $this->assertSame(
             1,
             OrderItem::query()
-                ->where(
-                    'order_id',
-                    $order->id
-                )
+                ->where('order_id', $order->id)
                 ->count()
         );
 
-        /*
-         * Exactly one item must have been ordered.
-         */
         $this->assertSame(
             1,
             (int) OrderItem::query()
-                ->where(
-                    'order_id',
-                    $order->id
-                )
+                ->where('order_id', $order->id)
                 ->sum('quantity')
         );
 
-        /*
-         * Stock must have been reduced exactly once:
-         *
-         * 5 -> 4
-         */
-        $finalProduct = Product::query()
-            ->findOrFail($product->id);
+        $finalProduct = Product::query()->findOrFail($product->id);
 
         $this->assertSame(
-            4,
+            5,
             (int) $finalProduct->stock,
-            'The same checkout must consume stock only once.'
+            'Checkout must not decrement physical stock before processing.'
         );
 
-        /*
-         * The cart must be empty after the successful checkout.
-         */
+        $this->assertSame(
+            1,
+            (int) $finalProduct->reserved_stock,
+            'Stock must be reserved only once.'
+        );
         $this->assertSame(
             0,
             $user->cartItems()->count(),
             'The cart must be cleared after the checkout.'
         );
 
-        /*
-         * There must be exactly one order belonging to this user.
-         */
         $this->assertSame(
             1,
             Order::query()
-                ->where(
-                    'user_id',
-                    $user->id
-                )
+                ->where('user_id', $user->id)
                 ->count()
         );
     }

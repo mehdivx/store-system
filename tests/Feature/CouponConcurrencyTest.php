@@ -1,5 +1,4 @@
 <?php
-
 namespace Tests\Feature;
 
 use App\Http\Controllers\CheckoutController;
@@ -53,9 +52,6 @@ class CouponConcurrencyTest extends TestCase
             'is_featured' => false,
         ]);
 
-        /*
-         * The coupon can only be used once globally.
-         */
         $coupon = Coupon::query()->create([
             'code' => 'RACE10',
             'type' => 'percentage',
@@ -87,12 +83,6 @@ class CouponConcurrencyTest extends TestCase
             'quantity' => 1,
         ]);
 
-        /*
-         * -------------------------------------------------------------
-         * Create worker.
-         * -------------------------------------------------------------
-         */
-
         $workerFile = base_path(
             'tests/Feature/ConcurrentCouponCheckoutWorker.php'
         );
@@ -118,8 +108,7 @@ $app->make(
 $userId = (string) $argv[1];
 $couponCode = (string) $argv[2];
 
-$user = User::query()
-    ->findOrFail($userId);
+$user = User::query()->findOrFail($userId);
 
 $request = Request::create(
     '/checkout',
@@ -138,14 +127,15 @@ $request = Request::create(
     ]
 );
 
-$request->setUserResolver(
-    fn () => $user
-);
+$request->setUserResolver(fn () => $user);
 
 try {
     $response = app(
         CheckoutController::class
-    )->store($request);
+    )->store(
+        $request,
+        app(\App\Services\CartPricingService::class)
+    );
 
     echo json_encode([
         'success' => true,
@@ -153,31 +143,17 @@ try {
     ]);
 
     exit(0);
-
 } catch (Throwable $e) {
-
     echo json_encode([
         'success' => false,
         'exception' => get_class($e),
         'message' => $e->getMessage(),
     ]);
 
-    /*
-     * Exit code 2 means the checkout was rejected.
-     *
-     * This is expected for one worker because the coupon
-     * has a global usage limit of exactly one.
-     */
     exit(2);
 }
 PHP
         );
-
-        /*
-         * -------------------------------------------------------------
-         * Start both workers.
-         * -------------------------------------------------------------
-         */
 
         $php = PHP_BINARY;
 
@@ -218,76 +194,45 @@ PHP
         $this->assertIsResource($processOne);
         $this->assertIsResource($processTwo);
 
-        /*
-         * -------------------------------------------------------------
-         * Read worker output.
-         * -------------------------------------------------------------
-         */
+        $outputOne = stream_get_contents($pipesOne[1]);
+        $errorOne = stream_get_contents($pipesOne[2]);
 
-        $outputOne = stream_get_contents(
-            $pipesOne[1]
-        );
-
-        $errorOne = stream_get_contents(
-            $pipesOne[2]
-        );
-
-        $outputTwo = stream_get_contents(
-            $pipesTwo[1]
-        );
-
-        $errorTwo = stream_get_contents(
-            $pipesTwo[2]
-        );
+        $outputTwo = stream_get_contents($pipesTwo[1]);
+        $errorTwo = stream_get_contents($pipesTwo[2]);
 
         fclose($pipesOne[1]);
         fclose($pipesOne[2]);
-
         fclose($pipesTwo[1]);
         fclose($pipesTwo[2]);
 
-        $exitOne = proc_close(
-            $processOne
-        );
+        $exitOne = proc_close($processOne);
+        $exitTwo = proc_close($processTwo);
 
-        $exitTwo = proc_close(
-            $processTwo
-        );
 
         @unlink($workerFile);
-
-        /*
-         * -------------------------------------------------------------
-         * Exactly one worker must succeed.
-         * -------------------------------------------------------------
-         */
 
         $successfulWorkers = 0;
         $rejectedWorkers = 0;
 
-        foreach (
+        foreach ([
             [
-                [
-                    'exit' => $exitOne,
-                    'output' => $outputOne,
-                    'error' => $errorOne,
-                ],
-                [
-                    'exit' => $exitTwo,
-                    'output' => $outputTwo,
-                    'error' => $errorTwo,
-                ],
-            ] as $worker
-        ) {
+                'exit' => $exitOne,
+                'output' => $outputOne,
+                'error' => $errorOne,
+            ],
+            [
+                'exit' => $exitTwo,
+                'output' => $outputTwo,
+                'error' => $errorTwo,
+            ],
+        ] as $worker) {
             if ($worker['exit'] === 0) {
                 $successfulWorkers++;
-
                 continue;
             }
 
             if ($worker['exit'] === 2) {
                 $rejectedWorkers++;
-
                 continue;
             }
 
@@ -299,32 +244,19 @@ PHP
             );
         }
 
-        /*
-         * Exactly one checkout must succeed.
-         */
         $this->assertSame(
             1,
             $successfulWorkers,
             'Exactly one concurrent checkout must successfully consume the coupon.'
         );
 
-        /*
-         * Exactly one checkout must be rejected.
-         */
         $this->assertSame(
             1,
             $rejectedWorkers,
             'Exactly one concurrent checkout must be rejected by the coupon usage limit.'
         );
 
-        /*
-         * -------------------------------------------------------------
-         * Verify coupon state.
-         * -------------------------------------------------------------
-         */
-
-        $freshCoupon = Coupon::query()
-            ->findOrFail($coupon->id);
+        $freshCoupon = Coupon::query()->findOrFail($coupon->id);
 
         $this->assertSame(
             1,
@@ -335,27 +267,12 @@ PHP
         $this->assertSame(
             1,
             CouponUsage::query()
-                ->where(
-                    'coupon_id',
-                    $coupon->id
-                )
+                ->where('coupon_id', $coupon->id)
                 ->count()
         );
 
-        /*
-         * -------------------------------------------------------------
-         * Verify orders.
-         * -------------------------------------------------------------
-         */
-
         $orders = Order::query()
-            ->whereIn(
-                'user_id',
-                [
-                    $userOne->id,
-                    $userTwo->id,
-                ]
-            )
+            ->whereIn('user_id', [$userOne->id, $userTwo->id])
             ->get();
 
         $this->assertCount(
@@ -366,34 +283,27 @@ PHP
 
         $order = $orders->first();
 
-        $this->assertSame(
-            $coupon->id,
-            $order->coupon_id
-        );
+        $this->assertSame($coupon->id, $order->coupon_id);
 
         $this->assertSame(
             1,
             OrderItem::query()
-                ->where(
-                    'order_id',
-                    $order->id
-                )
+                ->where('order_id', $order->id)
                 ->count()
         );
 
-        /*
-         * -------------------------------------------------------------
-         * Verify stock.
-         * -------------------------------------------------------------
-         */
-
-        $finalProduct = Product::query()
-            ->findOrFail($product->id);
+        $finalProduct = Product::query()->findOrFail($product->id);
 
         $this->assertSame(
-            9,
-            (int) $finalProduct->stock,
-            'Stock must be reduced only once.'
+        10,
+        (int) $finalProduct->stock,
+        'Physical stock must remain unchanged at checkout.'
+        );
+
+        $this->assertSame(
+            1,
+            (int) $finalProduct->reserved_stock,
+            'Exactly one unit must be reserved.'
         );
     }
 
@@ -416,18 +326,6 @@ PHP
             'email_verified_at' => now(),
         ]);
 
-        /*
-         * -------------------------------------------------------------
-         * Create two independent orders.
-         * -------------------------------------------------------------
-         *
-         * We intentionally test CouponService directly here.
-         *
-         * This avoids the user's cart becoming a shared resource
-         * and ensures the test actually targets the
-         * customer_usage_limit concurrency behavior.
-         */
-
         $orderOne = $this->createCouponConcurrencyOrder(
             $user,
             'CUSTOMER-LIMIT-1'
@@ -437,12 +335,6 @@ PHP
             $user,
             'CUSTOMER-LIMIT-2'
         );
-
-        /*
-         * -------------------------------------------------------------
-         * Create worker.
-         * -------------------------------------------------------------
-         */
 
         $workerFile = base_path(
             'tests/Feature/ConcurrentCouponUsageWorker.php'
@@ -472,32 +364,16 @@ $userId = (string) $argv[1];
 $couponId = (string) $argv[2];
 $orderId = (string) $argv[3];
 
-$user = User::query()
-    ->findOrFail($userId);
+$user = User::query()->findOrFail($userId);
+$coupon = Coupon::query()->findOrFail($couponId);
+$order = Order::query()->findOrFail($orderId);
 
-$coupon = Coupon::query()
-    ->findOrFail($couponId);
-
-$order = Order::query()
-    ->findOrFail($orderId);
-
-$request = Request::create(
-    '/checkout',
-    'POST'
-);
-
-$request->setUserResolver(
-    fn () => $user
-);
+$request = Request::create('/checkout', 'POST');
+$request->setUserResolver(fn () => $user);
 
 try {
     $usage = DB::transaction(
-        function () use (
-            $coupon,
-            $user,
-            $order,
-            $request
-        ) {
+        function () use ($coupon, $user, $order, $request) {
             return app(CouponService::class)->consume(
                 $coupon->code,
                 $user,
@@ -514,9 +390,7 @@ try {
     ]);
 
     exit(0);
-
 } catch (Throwable $e) {
-
     echo json_encode([
         'success' => false,
         'exception' => get_class($e),
@@ -527,12 +401,6 @@ try {
 }
 PHP
         );
-
-        /*
-         * -------------------------------------------------------------
-         * Start both workers.
-         * -------------------------------------------------------------
-         */
 
         $php = PHP_BINARY;
 
@@ -575,76 +443,44 @@ PHP
         $this->assertIsResource($processOne);
         $this->assertIsResource($processTwo);
 
-        /*
-         * -------------------------------------------------------------
-         * Read worker output.
-         * -------------------------------------------------------------
-         */
+        $outputOne = stream_get_contents($pipesOne[1]);
+        $errorOne = stream_get_contents($pipesOne[2]);
 
-        $outputOne = stream_get_contents(
-            $pipesOne[1]
-        );
-
-        $errorOne = stream_get_contents(
-            $pipesOne[2]
-        );
-
-        $outputTwo = stream_get_contents(
-            $pipesTwo[1]
-        );
-
-        $errorTwo = stream_get_contents(
-            $pipesTwo[2]
-        );
+        $outputTwo = stream_get_contents($pipesTwo[1]);
+        $errorTwo = stream_get_contents($pipesTwo[2]);
 
         fclose($pipesOne[1]);
         fclose($pipesOne[2]);
-
         fclose($pipesTwo[1]);
         fclose($pipesTwo[2]);
 
-        $exitOne = proc_close(
-            $processOne
-        );
-
-        $exitTwo = proc_close(
-            $processTwo
-        );
+        $exitOne = proc_close($processOne);
+        $exitTwo = proc_close($processTwo);
 
         @unlink($workerFile);
-
-        /*
-         * -------------------------------------------------------------
-         * Exactly one worker must succeed.
-         * -------------------------------------------------------------
-         */
 
         $successfulWorkers = 0;
         $rejectedWorkers = 0;
 
-        foreach (
+        foreach ([
             [
-                [
-                    'exit' => $exitOne,
-                    'output' => $outputOne,
-                    'error' => $errorOne,
-                ],
-                [
-                    'exit' => $exitTwo,
-                    'output' => $outputTwo,
-                    'error' => $errorTwo,
-                ],
-            ] as $worker
-        ) {
+                'exit' => $exitOne,
+                'output' => $outputOne,
+                'error' => $errorOne,
+            ],
+            [
+                'exit' => $exitTwo,
+                'output' => $outputTwo,
+                'error' => $errorTwo,
+            ],
+        ] as $worker) {
             if ($worker['exit'] === 0) {
                 $successfulWorkers++;
-
                 continue;
             }
 
             if ($worker['exit'] === 2) {
                 $rejectedWorkers++;
-
                 continue;
             }
 
@@ -656,12 +492,6 @@ PHP
             );
         }
 
-        /*
-         * Customer usage limit = 1.
-         *
-         * Therefore exactly one concurrent consumption may succeed
-         * for this user.
-         */
         $this->assertSame(
             1,
             $successfulWorkers,
@@ -674,14 +504,7 @@ PHP
             'Exactly one concurrent coupon consumption must be rejected by the customer usage limit.'
         );
 
-        /*
-         * -------------------------------------------------------------
-         * Verify coupon state.
-         * -------------------------------------------------------------
-         */
-
-        $freshCoupon = Coupon::query()
-            ->findOrFail($coupon->id);
+        $freshCoupon = Coupon::query()->findOrFail($coupon->id);
 
         $this->assertSame(
             1,
@@ -689,9 +512,6 @@ PHP
             'Coupon usage_count must be incremented exactly once.'
         );
 
-        /*
-         * Exactly one usage record for this customer.
-         */
         $this->assertSame(
             1,
             CouponUsage::query()
@@ -700,9 +520,6 @@ PHP
                 ->count()
         );
 
-        /*
-         * Exactly one usage record globally.
-         */
         $this->assertSame(
             1,
             CouponUsage::query()

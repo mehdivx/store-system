@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Http\Controllers\Admin\AdminAccountController;
 use App\Http\Controllers\Admin\AdminOrderController;
@@ -10,216 +10,102 @@ use App\Http\Controllers\Admin\DiscountController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\StoreSettingsController;
-use App\Http\Controllers\StoreCategoryController;
-use App\Http\Controllers\StoreProductController;
-use App\Http\Controllers\StoreOfferController;
-use App\Http\Controllers\LegalController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CheckoutCouponController;
-use App\Http\Controllers\StoreAboutController;
 use App\Http\Controllers\FavoriteController;
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\FaviconController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StoreAboutController;
+use App\Http\Controllers\StoreCategoryController;
+use App\Http\Controllers\StoreOfferController;
+use App\Http\Controllers\StoreProductController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
-
-
+use Illuminate\Support\Facades\Cookie;
 /*
 |--------------------------------------------------------------------------
-| Public Routes
+| Public storefront
 |--------------------------------------------------------------------------
 */
 
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/home/load-products', [HomeController::class, 'loadProducts'])
+    ->name('home.load-products');
+Route::get('/home/load-categories', [HomeController::class, 'loadCategories'])
+    ->name('home.load-categories');
 
-/*
- * Home
- */
+Route::get('/favicon.png', [FaviconController::class, 'show'])->name('favicon');
 
-Route::get('/', [
-    HomeController::class,
-    'index',
-])->name('home');
+Route::get('/terms', [LegalController::class, 'terms'])->name('terms');
+Route::get('/privacy', [LegalController::class, 'privacy'])->name('privacy');
 
+Route::get('/products', [StoreProductController::class, 'index'])
+    ->name('products.index');
+Route::get('/products/{id}', [StoreProductController::class, 'show'])
+    ->name('products.show');
 
+Route::get('/categories', [StoreCategoryController::class, 'index'])
+    ->name('categories.index');
+Route::get('/offers', [StoreOfferController::class, 'index'])
+    ->name('offers.index');
+Route::get('/about', [StoreAboutController::class, 'index'])
+    ->name('about');
 
-Route::get('/favicon.png', [
-    FaviconController::class,
-    'show',
-])->name('favicon');
-
-/*
- * terms privacy
- */
-Route::get('/terms', [
-    LegalController::class,
-    'terms',
-])->name('terms');
-
-Route::get('/privacy', [
-    LegalController::class,
-    'privacy',
-])->name('privacy');
-
-/*
- * Products
- */
-
-Route::get('/products', [
-    StoreProductController::class,
-    'index',
-])->name('products.index');
-
-Route::get('/products/{id}', [
-    StoreProductController::class,
-    'show',
-])->name('products.show');
-
-
-/*
- * Categories
- */
-
-Route::get('/categories', [
-    StoreCategoryController::class,
-    'index',
-])->name('categories.index');
-
-
-/*
- * Offers
- */
-
-Route::get('/offers', [
-    StoreOfferController::class,
-    'index',
-])->name('offers.index');/*
-/*
- * Offers
- */
-
-Route::get('/offers', [
-    StoreOfferController::class,
-    'index',
-])->name('offers.index');
-
-/*
- * about
- */
-
-
-Route::get('/about', [
-    StoreAboutController::class,
-    'index',
-])->name('about');
 /*
 |--------------------------------------------------------------------------
-| Guest Authentication Routes
+| Guest authentication
 |--------------------------------------------------------------------------
 */
 
 Route::middleware('guest')->group(function () {
-
-    /*
-     * Login
-     */
-
-    Route::get('/login', [
-        LoginController::class,
-        'create',
-    ])->name('login');
-
-    Route::post('/login', [
-        LoginController::class,
-        'store',
-    ])
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('login.store');
 
-
-    /*
-     * Register
-     */
-
-    Route::get('/register', [
-        RegisterController::class,
-        'create',
-    ])->name('register');
-
-    Route::post('/register', [
-        RegisterController::class,
-        'store',
-    ])
-        ->middleware('throttle:3,1')
+    Route::get('/register', [RegisterController::class, 'create'])
+        ->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])
+        ->middleware('throttle:5,1')
         ->name('register.store');
 
-
-    /*
-     * Google Authentication
-     */
-
-    Route::get('/auth/google', [
-        GoogleAuthController::class,
-        'redirectToGoogle',
-    ])->name('google.redirect');
-
-    Route::get('/auth/google/callback', [
-        GoogleAuthController::class,
-        'handleGoogleCallback',
-    ])->name('google.callback');
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle'])
+        ->name('google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback'])
+        ->name('google.callback');
 });
 
-
 /*
 |--------------------------------------------------------------------------
-| Password Reset Routes
+| Password reset
 |--------------------------------------------------------------------------
 */
-
-
-/*
- * Forgot Password Page
- */
 
 Route::get('/forgot-password', function () {
     return view('forgot-password');
 })->name('password.request');
 
-
-/*
- * Send Password Reset Link
- */
-
-Route::post('/forgot-password', function (
-    Request $request
-) {
-
+Route::post('/forgot-password', function (Request $request) {
     $validated = $request->validate([
-        'email' => [
-            'required',
-            'string',
-            'email',
-            'max:255',
-        ],
+        'email' => ['required', 'string', 'email', 'max:255'],
     ]);
 
-    $email = strtolower(
-        trim($validated['email'])
-    );
+    $email = strtolower(trim($validated['email']));
 
-    $status = Password::sendResetLink([
-        'email' => $email,
-    ]);
+    $status = Password::sendResetLink(['email' => $email]);
 
     if ($status === Password::RESET_LINK_SENT) {
         return back()->with(
@@ -228,117 +114,77 @@ Route::post('/forgot-password', function (
         );
     }
 
-    return back()->withErrors([
-        'email' =>
-            'تعذر إرسال رابط الاسترجاع. تأكد من البريد الإلكتروني وحاول مرة أخرى.',
-    ]);
+                return back()->withErrors([
+                    'email' => 'تعذر إرسال رابط الاسترجاع. تأكد من البريد الإلكتروني وحاول مرة أخرى.',
+                ]);
+            })
+                ->middleware('throttle:5,1')
+                ->name('password.email');
 
-})
-    ->middleware('throttle:3,1')
-    ->name('password.email');
+            Route::get('/reset-password/{token}', function (string $token) {
+                return view('reset-password', ['token' => $token]);
+            })->name('password.reset');
 
+            Route::post('/reset-password', function (Request $request) {
+                $validated = $request->validate([
+                    'token' => ['required', 'string'],
+                    'email' => ['required', 'string', 'email', 'max:255'],
+                    'password' => [
+                        'required',
+                        'confirmed',
+                        PasswordRule::min(12)->mixedCase()->numbers()->symbols(),
+                    ],
+                ]);
 
-/*
- * Reset Password Page
- */
+                $status = Password::reset(
+                    [
+                        'email' => strtolower(trim($validated['email'])),
+                        'password' => $validated['password'],
+                        'password_confirmation' => $request->input('password_confirmation'),
+                        'token' => $validated['token'],
+                    ],
+                function ($user, string $password): void {
+                $user->password = $password;
 
-Route::get('/reset-password/{token}', function (
-    string $token
-) {
-    return view('reset-password', [
-        'token' => $token,
-    ]);
-})->name('password.reset');
+                // إبطال Remember Me السابق.
+                $user->forceFill([
+                    'remember_token' => Str::random(60),
+                    'remember_expires_at' => null,
+                    'remember_token_rotated_at' => null,
+                ])->save();
 
+                // حذف جميع الجلسات المحفوظة لهذا الحساب.
+                if (config('session.driver') === 'database') {
+                    DB::table(config('session.table'))
+                        ->where('user_id', $user->getAuthIdentifier())
+                        ->delete();
+                }
 
-/*
- * Reset Password
- */
-
-Route::post('/reset-password', function (
-    Request $request
-) {
-
-    $validated = $request->validate([
-        'token' => [
-            'required',
-            'string',
-        ],
-
-        'email' => [
-            'required',
-            'string',
-            'email',
-            'max:255',
-        ],
-
-        'password' => [
-            'required',
-            'confirmed',
-            PasswordRule::min(12)
-                ->mixedCase()
-                ->numbers()
-                ->symbols(),
-        ],
-    ]);
-
-    $status = Password::reset(
-        [
-            'email' => strtolower(
-                trim($validated['email'])
-            ),
-
-            'password' => $validated['password'],
-
-            'password_confirmation' =>
-                $request->input(
-                    'password_confirmation'
-                ),
-
-            'token' => $validated['token'],
-        ],
-
-        function ($user, $password) {
-
-            $user->password = $password;
-
-            $user->setRememberToken(
-                Str::random(60)
-            );
-
-            $user->save();
-        }
-    );
+                // حذف Remember Cookie من المتصفح الحالي.
+                Cookie::queue(
+                    Cookie::forget(Auth::guard('web')->getRecallerName())
+                );
+            }
+                );
 
     if ($status === Password::PASSWORD_RESET) {
         return redirect()
             ->route('login')
-            ->with(
-                'status',
-                'تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.'
-            );
+            ->with('status', 'تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.');
     }
 
     return back()->withErrors([
-        'email' =>
-            'رابط استرجاع كلمة المرور غير صالح أو منتهي الصلاحية.',
+        'email' => 'رابط استرجاع كلمة المرور غير صالح أو منتهي الصلاحية.',
     ]);
-
 })
     ->middleware('throttle:5,1')
     ->name('password.update');
 
-
 /*
 |--------------------------------------------------------------------------
-| Email Verification Routes
+| Email verification
 |--------------------------------------------------------------------------
 */
-
-
-/*
- * Email Verification Notice
- */
 
 Route::get('/email/verify', function () {
     return view('verify-email');
@@ -346,536 +192,273 @@ Route::get('/email/verify', function () {
     ->middleware('auth')
     ->name('verification.notice');
 
-
-/*
- * Verify Email
- */
-
-Route::get('/email/verify/{id}/{hash}', function (
-    EmailVerificationRequest $request
-) {
-
+Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
     $request->fulfill();
 
-    return redirect('/')
-        ->with('verified', true);
-
+    return redirect('/')->with('verified', true);
 })
-    ->middleware([
-        'auth',
-        'signed',
-    ])
+    ->middleware(['auth', 'signed'])
     ->name('verification.verify');
 
-
-/*
- * Resend Verification Email
- */
-
-Route::post('/email/verification-notification', function (
-    Request $request
-) {
-
+Route::post('/email/verification-notification', function (Request $request) {
     $user = $request->user();
 
     if ($user->hasVerifiedEmail()) {
-        return back()->with(
-            'status',
-            'بريدك الإلكتروني مؤكد مسبقًا.'
-        );
+        return back()->with('status', 'بريدك الإلكتروني مؤكد مسبقًا.');
     }
 
     $user->sendEmailVerificationNotification();
 
-    return back()->with(
-        'status',
-        'تم إرسال رابط تأكيد جديد إلى بريدك الإلكتروني.'
-    );
-
+    return back()->with('status', 'تم إرسال رابط تأكيد جديد إلى بريدك الإلكتروني.');
 })
-    ->middleware([
-        'auth',
-        'throttle:6,1',
-    ])
+    ->middleware(['auth', 'throttle:6,1'])
     ->name('verification.send');
 
-
 /*
 |--------------------------------------------------------------------------
-| Authenticated User Routes
+| Authenticated customer routes
 |--------------------------------------------------------------------------
 */
 
-Route::middleware([
-    'auth',
-    'verified',
-])->group(function () {
-
+Route::post('/logout', [ProfileController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+Route::middleware(['auth', 'verified'])->group(function () {
     /*
-     * Profile
-     */
+    | Profile
+    */
 
-    Route::get('/profile', [
-        ProfileController::class,
-        'show',
-    ])->name('profile');
-
-    Route::put('/profile', [
-        ProfileController::class,
-        'update',
-    ])
-        ->middleware('throttle:10,1')
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->middleware('throttle:15,1')
         ->name('profile.update');
-
-    Route::put('/profile/password', [
-        ProfileController::class,
-        'updatePassword',
-    ])
-        ->middleware('throttle:5,1')
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->middleware('throttle:10,1')
         ->name('profile.password.update');
 
-
     /*
-     * Favorites
-     */
+    | Favorites
+    */
 
-    Route::get('/favorites', [
-        FavoriteController::class,
-        'index',
-    ])->name('favorites.index');
-
-    Route::post('/favorites/{product}', [
-        FavoriteController::class,
-        'store',
-    ])
-        ->middleware('throttle:30,1')
+    Route::get('/favorites', [FavoriteController::class, 'index'])
+        ->name('favorites.index');
+    Route::post('/favorites/{product}', [FavoriteController::class, 'store'])
+        ->middleware('throttle:60,1')
         ->name('favorites.store');
-
-    Route::delete('/favorites/{product}', [
-        FavoriteController::class,
-        'destroy',
-    ])
-        ->middleware('throttle:30,1')
+    Route::delete('/favorites/{product}', [FavoriteController::class, 'destroy'])
+        ->middleware('throttle:60,1')
         ->name('favorites.destroy');
-
-    Route::delete('/favorites', [
-        FavoriteController::class,
-        'clear',
-    ])
-        ->middleware('throttle:10,1')
+    Route::delete('/favorites', [FavoriteController::class, 'clear'])
+        ->middleware('throttle:15,1')
         ->name('favorites.clear');
 
-
     /*
-     * Cart
-     */
+    | Cart
+    */
 
-    Route::get('/cart', [
-        CartController::class,
-        'index',
-    ])->name('cart.index');
-
-    Route::post('/cart/items', [
-        CartController::class,
-        'store',
-    ])
-        ->middleware('throttle:30,1')
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart/items', [CartController::class, 'store'])
+        ->middleware('throttle:60,1')
         ->name('cart.items.store');
-
-    Route::patch('/cart/items/{cartItem}', [
-        CartController::class,
-        'update',
-    ])
-        ->middleware('throttle:30,1')
+    Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])
+        ->middleware('throttle:60,1')
         ->name('cart.items.update');
-
-    Route::delete('/cart/items/{cartItem}', [
-        CartController::class,
-        'destroy',
-    ])
-        ->middleware('throttle:30,1')
+    Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])
+        ->middleware('throttle:60,1')
         ->name('cart.items.destroy');
-
-    Route::delete('/cart', [
-        CartController::class,
-        'clear',
-    ])
-        ->middleware('throttle:10,1')
+    Route::delete('/cart', [CartController::class, 'clear'])
+        ->middleware('throttle:15,1')
         ->name('cart.clear');
 
-
     /*
-     * Checkout
-     */
+    | Checkout and coupon validation
+    |
+    | Throttling limits request frequency; it does not replace stock,
+    | quantity, transaction, or duplicate-order protections in the controllers.
+    */
 
-    Route::get('/checkout', [
-        CheckoutController::class,
-        'index',
-    ])->name('checkout.index');
-
-    Route::post('/checkout', [
-        CheckoutController::class,
-        'store',
-    ])
-        ->middleware('throttle:10,1')
+    Route::get('/checkout', [CheckoutController::class, 'index'])
+        ->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->middleware('throttle:15,1')
         ->name('checkout.store');
 
-
-    /*
-     * Orders
-     *
-     * Customer Orders
-     */
-
-    Route::get('/orders', [
-        OrderController::class,
-        'index',
-    ])->name('orders.index');
-
-    Route::get('/orders/{order}/success', [
-        OrderController::class,
-        'success',
-    ])->name('orders.success');
-
-    Route::get('/orders/{order}', [
-        OrderController::class,
-        'show',
-    ])->name('orders.show');
-
-
-    /*
-     * Coupon Validation
-     */
-
-    Route::post('/checkout/coupon/validate', [
-        CheckoutCouponController::class,
-        'check',
-    ])
-        ->middleware('throttle:10,1')
+    Route::post('/checkout/coupon/validate', [CheckoutCouponController::class, 'check'])
+        ->middleware('throttle:30,1')
         ->name('checkout.coupon.validate');
 
+    /*
+    | Customer orders
+    */
+
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}/success', [OrderController::class, 'success'])
+        ->name('orders.success');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->name('orders.show');
 
     /*
-     * User Logout
-     */
+    | Logout
+    */
 
-    Route::post('/logout', function (
-        Request $request
-    ) {
 
-        Auth::logout();
-
-        $request->session()->invalidate();
-
-        $request->session()->regenerateToken();
-
-        return redirect('/')
-            ->with(
-                'status',
-                'تم تسجيل الخروج بنجاح.'
-            );
-
-    })->name('logout');
 });
-
 
 /*
 |--------------------------------------------------------------------------
-| Admin Routes
+| Admin routes
 |--------------------------------------------------------------------------
 |
-| auth     = المستخدم مسجل دخول
-| verified = البريد الإلكتروني مؤكد
-| admin    = عنده Role باسم admin
+| auth     = user is authenticated
+| verified = email is verified
+| admin    = user has the admin role
 |
 */
 
-Route::middleware([
-    'auth',
-    'verified',
-    'admin',
-])
+Route::middleware(['auth', 'verified', 'admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-
         /*
-         * Dashboard
-         */
+        | Dashboard and store settings
+        */
 
-      Route::get('/', [
-    DashboardController::class,
-    'index',
-])->name('admin.dashboard');
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-        /*
-         * Store Settings
-         */
-
-        Route::get('/store-settings', [
-            StoreSettingsController::class,
-            'edit',
-        ])->name('store-settings.edit');
-
-        Route::put('/store-settings', [
-            StoreSettingsController::class,
-            'update',
-        ])
+        Route::get('/store-settings', [StoreSettingsController::class, 'edit'])
+            ->name('store-settings.edit');
+        Route::put('/store-settings', [StoreSettingsController::class, 'update'])
             ->middleware('throttle:30,1')
             ->name('store-settings.update');
 
-
         /*
-         * Categories
-         */
+        | Categories
+        */
 
-        Route::get('/categories', [
-            CategoryController::class,
-            'index',
-        ])->name('categories.index');
-
-        Route::post('/categories', [
-            CategoryController::class,
-            'store',
-        ])
+        Route::get('/categories', [CategoryController::class, 'index'])
+            ->name('categories.index');
+        Route::post('/categories/encrypted-action-urls', [CategoryController::class, 'encryptedActionUrls'])
+            ->middleware('throttle:60,1')
+            ->name('categories.encrypted-action-urls');
+        Route::post('/categories', [CategoryController::class, 'store'])
             ->middleware('throttle:30,1')
             ->name('categories.store');
-
-        Route::put('/categories/{category}', [
-            CategoryController::class,
-            'update',
-        ])
+        Route::put('/categories/{category}', [CategoryController::class, 'update'])
             ->middleware('throttle:30,1')
             ->name('categories.update');
-
-        Route::delete('/categories/{category}', [
-            CategoryController::class,
-            'destroy',
-        ])
-            ->middleware('throttle:30,1')
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])
+            ->middleware('throttle:15,1')
             ->name('categories.destroy');
-
-        Route::patch('/categories/{category}/toggle', [
-            CategoryController::class,
-            'toggle',
-        ])
+        Route::patch('/categories/{category}/toggle', [CategoryController::class, 'toggle'])
             ->middleware('throttle:30,1')
             ->name('categories.toggle');
 
-
         /*
-         * Products
-         */
+        | Products
+        */
 
-        Route::get('/products', [
-            ProductController::class,
-            'index',
-        ])->name('products.index');
-
-        Route::post('/products', [
-            ProductController::class,
-            'store',
-        ])
+        Route::get('/products', [ProductController::class, 'index'])
+            ->name('products.index');
+        Route::post('/products', [ProductController::class, 'store'])
             ->middleware('throttle:30,1')
             ->name('products.store');
-
-        Route::put('/products/{product}', [
-            ProductController::class,
-            'update',
-        ])
+        Route::put('/products/{product}', [ProductController::class, 'update'])
             ->middleware('throttle:30,1')
             ->name('products.update');
-
-        Route::delete('/products/{product}', [
-            ProductController::class,
-            'destroy',
-        ])
-            ->middleware('throttle:10,1')
+        Route::delete('/products/{product}', [ProductController::class, 'destroy'])
+            ->middleware('throttle:15,1')
             ->name('products.destroy');
-
-        Route::patch('/products/{product}/toggle', [
-            ProductController::class,
-            'toggle',
-        ])
+        Route::patch('/products/{product}/toggle', [ProductController::class, 'toggle'])
             ->middleware('throttle:30,1')
             ->name('products.toggle');
 
-
         /*
-         * Inventory
-         */
+        | Inventory
+        */
 
-        Route::get('/inventory', [
-            InventoryController::class,
-            'index',
-        ])->name('inventory.index');
-
-        Route::put('/inventory/{product}', [
-            InventoryController::class,
-            'update',
-        ])
-            ->middleware('throttle:30,1')
+        Route::get('/inventory', [InventoryController::class, 'index'])
+            ->name('inventory.index');
+        Route::put('/inventory/{product}', [InventoryController::class, 'update'])
+            ->middleware('throttle:60,1')
             ->name('inventory.update');
-
-        Route::patch('/inventory/{product}/adjust', [
-            InventoryController::class,
-            'adjust',
-        ])
+        Route::patch('/inventory/{product}/adjust', [InventoryController::class, 'adjust'])
             ->middleware('throttle:60,1')
             ->name('inventory.adjust');
 
-
         /*
-         * Discounts
-         */
+        | Discounts
+        */
 
-        Route::get('/discounts', [
-            DiscountController::class,
-            'index',
-        ])->name('discounts.index');
-
-        Route::post('/discounts', [
-            DiscountController::class,
-            'store',
-        ])
+        Route::get('/discounts', [DiscountController::class, 'index'])
+            ->name('discounts.index');
+        Route::post('/discounts', [DiscountController::class, 'store'])
             ->middleware('throttle:30,1')
             ->name('discounts.store');
-
-        Route::put('/discounts/{discount}', [
-            DiscountController::class,
-            'update',
-        ])
+        Route::put('/discounts/{discount}', [DiscountController::class, 'update'])
             ->middleware('throttle:30,1')
             ->name('discounts.update');
-
-        Route::delete('/discounts/{discount}', [
-            DiscountController::class,
-            'destroy',
-        ])
-            ->middleware('throttle:10,1')
+        Route::delete('/discounts/{discount}', [DiscountController::class, 'destroy'])
+            ->middleware('throttle:15,1')
             ->name('discounts.destroy');
-
-        Route::patch('/discounts/{discount}/toggle', [
-            DiscountController::class,
-            'toggle',
-        ])
-            ->middleware('throttle:60,1')
+        Route::patch('/discounts/{discount}/toggle', [DiscountController::class, 'toggle'])
+            ->middleware('throttle:30,1')
             ->name('discounts.toggle');
 
-
         /*
-         * Orders
-         *
-         * Admin Orders
-         */
+        | Orders
+        */
 
-        Route::get('/orders', [
-            AdminOrderController::class,
-            'index',
-        ])->name('orders.index');
-
-        Route::get('/orders/{order}', [
-            AdminOrderController::class,
-            'show',
-        ])
-            ->middleware('throttle:60,1')
+        Route::get('/orders', [AdminOrderController::class, 'index'])
+            ->name('orders.index');
+        Route::get('/orders/{order}', [AdminOrderController::class, 'show'])
             ->name('orders.show');
-
-        Route::patch('/orders/{order}/status', [
-            AdminOrderController::class,
-            'updateStatus',
-        ])
-            ->middleware('throttle:30,1')
+        Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])
+            ->middleware('throttle:60,1')
             ->name('orders.status');
 
-
         /*
-         * Customers
-         */
+        | Customers
+        */
 
-        Route::get('/customers', [
-            CustomerController::class,
-            'index',
-        ])->name('customers.index');
-
-        Route::get('/customers/{customer}', [
-            CustomerController::class,
-            'show',
-        ])
-            ->middleware('throttle:60,1')
+        Route::get('/customers', [CustomerController::class, 'index'])
+            ->name('customers.index');
+        Route::get('/customers/{customer}', [CustomerController::class, 'show'])
             ->name('customers.show');
 
-
         /*
-         * Coupons
-         */
+        | Coupons
+        */
 
-        Route::get('/coupons', [
-            CouponController::class,
-            'index',
-        ])->name('coupons.index');
-
-        Route::post('/coupons', [
-            CouponController::class,
-            'store',
-        ])
+        Route::get('/coupons', [CouponController::class, 'index'])
+            ->name('coupons.index');
+        Route::post('/coupons', [CouponController::class, 'store'])
             ->middleware('throttle:30,1')
             ->name('coupons.store');
-
-        Route::put('/coupons/{coupon}', [
-            CouponController::class,
-            'update',
-        ])
+        Route::get('/coupons/{coupon}', [CouponController::class, 'show'])
+            ->name('coupons.show');
+        Route::put('/coupons/{coupon}', [CouponController::class, 'update'])
             ->middleware('throttle:30,1')
             ->name('coupons.update');
-
-        Route::patch('/coupons/{coupon}/toggle', [
-            CouponController::class,
-            'toggle',
-        ])
+        Route::patch('/coupons/{coupon}/toggle', [CouponController::class, 'toggle'])
             ->middleware('throttle:30,1')
             ->name('coupons.toggle');
-
-        Route::get('/coupons/{coupon}', [
-            CouponController::class,
-            'show',
-        ])->name('coupons.show');
-
-        Route::delete('/coupons/{coupon}', [
-            CouponController::class,
-            'destroy',
-        ])
-            ->middleware('throttle:10,1')
+        Route::delete('/coupons/{coupon}', [CouponController::class, 'destroy'])
+            ->middleware('throttle:15,1')
             ->name('coupons.destroy');
 
-
         /*
-         * Admin Account
-         */
+        | Admin account
+        */
 
-        Route::get('/account', [
-            AdminAccountController::class,
-            'edit',
-        ])->name('account');
-
-        Route::put('/account', [
-            AdminAccountController::class,
-            'update',
-        ])
-            ->middleware('throttle:10,1')
+        Route::get('/account', [AdminAccountController::class, 'edit'])
+            ->name('account');
+        Route::put('/account', [AdminAccountController::class, 'update'])
+            ->middleware('throttle:15,1')
             ->name('account.update');
-
-        Route::put('/account/password', [
-            AdminAccountController::class,
-            'updatePassword',
-        ])
+        Route::put('/account/password', [AdminAccountController::class, 'updatePassword'])
             ->middleware('throttle:5,1')
             ->name('account.password.update');
-
-        Route::post('/account/logout', [
-            AdminAccountController::class,
-            'logout',
-        ])
-            ->middleware('throttle:5,1')
+        Route::post('/account/logout', [AdminAccountController::class, 'logout'])
+            ->middleware('throttle:10,1')
             ->name('account.logout');
     });

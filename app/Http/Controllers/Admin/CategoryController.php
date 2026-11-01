@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCategoryRequest;
 use App\Http\Requests\Admin\UpdateCategoryRequest;
@@ -10,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class CategoryController extends Controller
@@ -37,7 +39,6 @@ class CategoryController extends Controller
             $category = DB::transaction(function () use ($validated) {
                 $sortOrder = (int) $validated['sort_order'];
 
-                // Serialize operations that modify category ordering.
                 Category::query()
                     ->orderBy('id')
                     ->lockForUpdate()
@@ -87,13 +88,11 @@ class CategoryController extends Controller
                 $category,
                 $validated
             ) {
-                // Serialize operations that modify category ordering.
                 Category::query()
                     ->orderBy('id')
                     ->lockForUpdate()
                     ->get();
 
-                // Use the latest database state after acquiring locks.
                 $category->refresh();
 
                 $oldSortOrder = (int) $category->sort_order;
@@ -155,14 +154,25 @@ class CategoryController extends Controller
 
         try {
             DB::transaction(function () use ($category) {
-                // Serialize operations that modify category ordering.
+                // Lock categories to serialize ordering changes.
                 Category::query()
                     ->orderBy('id')
                     ->lockForUpdate()
                     ->get();
 
-                // Use the latest database state after acquiring locks.
+                // Refresh the category after acquiring the locks.
                 $category->refresh();
+
+                /*
+                 * Do not delete a category that still has products.
+                 * The foreign key also protects against orphaned products.
+                 */
+                if ($category->products()->exists()) {
+                    throw ValidationException::withMessages([
+                        'category' =>
+                            'لا يمكن حذف هذا القسم لأنه يحتوي على منتجات. انقل منتجاته إلى قسم آخر أولاً.',
+                    ]);
+                }
 
                 $sortOrder = (int) $category->sort_order;
 
@@ -176,6 +186,11 @@ class CategoryController extends Controller
             return response()->json([
                 'message' => 'تم حذف القسم بنجاح.',
             ]);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => $e->errors()['category'][0]
+                    ?? 'لا يمكن حذف هذا القسم.',
+            ], 422);
         } catch (Throwable $e) {
             Log::error('Category deletion failed.', [
                 'category_id' => $category->id,
@@ -183,7 +198,7 @@ class CategoryController extends Controller
             ]);
 
             return response()->json([
-                'message' => 'حدث خطأ غير متوقع. حاول مرة أخرى.',
+                'message' => 'تعذر حذف القسم حاليًا. حاول مرة أخرى.',
             ], 500);
         }
     }
@@ -195,7 +210,6 @@ class CategoryController extends Controller
 
         try {
             $isVisible = DB::transaction(function () use ($category) {
-                // Lock and retrieve the latest database state.
                 $category = Category::query()
                     ->whereKey($category->id)
                     ->lockForUpdate()
@@ -253,5 +267,38 @@ class CategoryController extends Controller
         }
 
         return $slug;
+    }
+
+    public function encryptedActionUrls(
+        Request $request
+    ): JsonResponse {
+        $validated = $request->validate([
+            'category_id' => [
+                'required',
+                'string',
+                'ulid',
+            ],
+        ]);
+
+        $category = Category::query()->findOrFail(
+            $validated['category_id']
+        );
+
+        $this->authorize('viewAny', Category::class);
+
+        $service = app(\App\Support\EncryptedUrl::class);
+        $id = $category->getKey();
+
+        return response()->json([
+            'update' => '/' . $service->encrypt(
+                '/admin/categories/' . $id
+            ),
+            'delete' => '/' . $service->encrypt(
+                '/admin/categories/' . $id
+            ),
+            'toggle' => '/' . $service->encrypt(
+                '/admin/categories/' . $id . '/toggle'
+            ),
+        ]);
     }
 }

@@ -1,8 +1,6 @@
 <?php
-
 namespace Tests\Feature;
 
-use App\Http\Controllers\Admin\AdminOrderController;
 use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
@@ -36,6 +34,18 @@ class OrderCancellationDoubleConcurrencyTest extends TestCase
 
     public function test_concurrent_cancellation_of_same_order_restores_inventory_and_coupon_only_once(): void
     {
+        /*
+        |--------------------------------------------------------------------------
+        | 1. Product
+        |--------------------------------------------------------------------------
+        |
+        | The pending order reserves one physical unit.
+        |
+        | stock          = 1
+        | reserved_stock = 1
+        | available      = 0
+        */
+
         $category = Category::query()->create([
             'name' => 'Concurrency Category',
             'slug' => 'concurrency-category-' . uniqid(),
@@ -47,10 +57,17 @@ class OrderCancellationDoubleConcurrencyTest extends TestCase
             'slug' => 'double-cancellation-product-' . uniqid(),
             'sku' => 'DOUBLE-CANCEL-' . strtoupper(uniqid()),
             'price' => 10000,
-            'stock' => 0,
+            'stock' => 1,
+            'reserved_stock' => 1,
             'is_visible' => true,
             'is_featured' => false,
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | 2. User and coupon
+        |--------------------------------------------------------------------------
+        */
 
         $user = User::factory()->create([
             'email_verified_at' => now(),
@@ -69,34 +86,47 @@ class OrderCancellationDoubleConcurrencyTest extends TestCase
             'is_enabled' => true,
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | 3. Existing pending order
+        |--------------------------------------------------------------------------
+        */
+
         $order = Order::query()->create([
             'order_number' => 'DOUBLE-CANCEL-ORDER-1',
             'user_id' => $user->id,
             'coupon_id' => $coupon->id,
             'checkout_token' => (string) Str::uuid(),
+
             'customer_name' => $user->name,
             'customer_phone' => '07701234567',
             'customer_email' => $user->email,
+
             'province' => 'basra',
             'city' => 'Basra',
             'address' => 'Cancellation Test Address',
             'notes' => null,
+
             'payment_method' => 'cash_on_delivery',
+
             'subtotal' => 10000,
             'discount_amount' => 1000,
             'coupon_discount' => 1000,
             'shipping_fee' => 0,
             'delivery_fee' => 0,
             'total' => 9000,
+
             'status' => 'pending',
         ]);
 
         OrderItem::query()->create([
             'order_id' => $order->id,
             'product_id' => $product->id,
+
             'product_name' => $product->name,
             'product_sku' => $product->sku,
             'product_image' => null,
+
             'unit_price' => 10000,
             'quantity' => 1,
             'line_total' => 10000,
@@ -106,18 +136,27 @@ class OrderCancellationDoubleConcurrencyTest extends TestCase
             'coupon_id' => $coupon->id,
             'user_id' => $user->id,
             'order_id' => $order->id,
+
             'code_snapshot' => $coupon->code,
             'discount_type' => $coupon->type,
             'discount_value' => $coupon->value,
             'order_subtotal' => 10000,
             'discount_amount' => 1000,
+
             'customer_name' => $user->name,
             'customer_email' => $user->email,
             'customer_phone' => $user->phone,
+
             'ip_address' => '127.0.0.1',
             'user_agent' => 'Concurrency Test',
             'used_at' => now(),
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | 4. Create cancellation worker
+        |--------------------------------------------------------------------------
+        */
 
         $worker = base_path(
             'tests/Feature/ConcurrentSameOrderCancellationWorker.php'
@@ -142,8 +181,7 @@ $app->make(
 
 $orderId = (string) $argv[1];
 
-$order = Order::query()
-    ->findOrFail($orderId);
+$order = Order::query()->findOrFail($orderId);
 
 $request = Request::create(
     '/admin/orders/' . $order->id . '/status',
@@ -154,9 +192,7 @@ $request = Request::create(
 );
 
 try {
-    $response = app(
-        AdminOrderController::class
-    )->updateStatus(
+    $response = app(AdminOrderController::class)->updateStatus(
         $request,
         $order
     );
@@ -167,9 +203,7 @@ try {
     ]);
 
     exit(0);
-
 } catch (Throwable $e) {
-
     echo json_encode([
         'success' => false,
         'exception' => get_class($e),
@@ -180,6 +214,12 @@ try {
 }
 PHP
         );
+
+        /*
+        |--------------------------------------------------------------------------
+        | 5. Start two cancellation workers
+        |--------------------------------------------------------------------------
+        */
 
         $php = PHP_BINARY;
 
@@ -218,21 +258,17 @@ PHP
         $this->assertIsResource($processOne);
         $this->assertIsResource($processTwo);
 
-        $outputOne = stream_get_contents(
-            $pipesOne[1]
-        );
+        /*
+        |--------------------------------------------------------------------------
+        | 6. Collect worker results
+        |--------------------------------------------------------------------------
+        */
 
-        $errorOne = stream_get_contents(
-            $pipesOne[2]
-        );
+        $outputOne = stream_get_contents($pipesOne[1]);
+        $errorOne = stream_get_contents($pipesOne[2]);
 
-        $outputTwo = stream_get_contents(
-            $pipesTwo[1]
-        );
-
-        $errorTwo = stream_get_contents(
-            $pipesTwo[2]
-        );
+        $outputTwo = stream_get_contents($pipesTwo[1]);
+        $errorTwo = stream_get_contents($pipesTwo[2]);
 
         fclose($pipesOne[1]);
         fclose($pipesOne[2]);
@@ -240,13 +276,8 @@ PHP
         fclose($pipesTwo[1]);
         fclose($pipesTwo[2]);
 
-        $exitOne = proc_close(
-            $processOne
-        );
-
-        $exitTwo = proc_close(
-            $processTwo
-        );
+        $exitOne = proc_close($processOne);
+        $exitTwo = proc_close($processTwo);
 
         @unlink($worker);
 
@@ -268,27 +299,27 @@ PHP
             );
         }
 
-        $finalOrder = Order::query()
-            ->findOrFail($order->id);
+        /*
+        |--------------------------------------------------------------------------
+        | 7. Reload final state
+        |--------------------------------------------------------------------------
+        */
 
-        $finalProduct = Product::query()
-            ->findOrFail($product->id);
+        $finalOrder = Order::query()->findOrFail($order->id);
 
-        $finalCoupon = Coupon::query()
-            ->findOrFail($coupon->id);
+        $finalProduct = Product::query()->findOrFail($product->id);
+
+        $finalCoupon = Coupon::query()->findOrFail($coupon->id);
 
         $remainingCouponUsage = CouponUsage::query()
-            ->where(
-                'order_id',
-                $order->id
-            )
+            ->where('order_id', $order->id)
             ->count();
 
         /*
-         * ==========================================================
-         * Final state
-         * ==========================================================
-         */
+        |--------------------------------------------------------------------------
+        | 8. Verify cancellation
+        |--------------------------------------------------------------------------
+        */
 
         $this->assertSame(
             'cancelled',
@@ -297,64 +328,78 @@ PHP
         );
 
         /*
-         * Original stock was zero because the order had already
-         * consumed one unit.
-         *
-         * Cancellation must restore exactly one unit.
-         *
-         * If restoration happened twice, stock would become 2.
-         */
+        |--------------------------------------------------------------------------
+        | 9. Verify inventory
+        |--------------------------------------------------------------------------
+        |
+        | Cancellation releases the reservation only.
+        | Physical stock is unchanged.
+        |
+        | Expected final state:
+        |
+        | stock          = 1
+        | reserved_stock = 0
+        | available      = 1
+        */
+
         $this->assertSame(
             1,
             (int) $finalProduct->stock,
-            'Concurrent cancellation must restore inventory exactly once.'
+            'Cancellation must not change physical stock for a pending order.'
+        );
+
+        $this->assertSame(
+            0,
+            (int) $finalProduct->reserved_stock,
+            'The reservation must be released exactly once.'
+        );
+
+        $this->assertGreaterThanOrEqual(
+            0,
+            (int) $finalProduct->reserved_stock,
+            'Reserved stock cannot be negative.'
+        );
+
+        $this->assertLessThanOrEqual(
+            (int) $finalProduct->stock,
+            (int) $finalProduct->reserved_stock,
+            'Reserved stock cannot exceed physical stock.'
         );
 
         /*
-         * The coupon had exactly one usage before cancellation.
-         *
-         * Both requests must not decrement it twice.
-         */
+        |--------------------------------------------------------------------------
+        | 10. Verify coupon usage
+        |--------------------------------------------------------------------------
+        */
+
         $this->assertSame(
             0,
             (int) $finalCoupon->usage_count,
             'Coupon usage_count must be decremented exactly once.'
         );
 
-        /*
-         * CouponUsage does not use SoftDeletes in this project.
-         *
-         * Therefore cancellation must physically delete the usage
-         * record, and the second concurrent cancellation must not
-         * cause an additional deletion or any other corruption.
-         */
         $this->assertSame(
             0,
             $remainingCouponUsage,
-            'The coupon usage record must be deleted exactly once.'
+            'The coupon usage record must no longer exist.'
         );
 
         /*
-         * There must still be exactly one order.
-         *
-         * The second cancellation must never create another order.
-         */
+        |--------------------------------------------------------------------------
+        | 11. Verify order and order items were preserved
+        |--------------------------------------------------------------------------
+        */
+
         $this->assertSame(
             1,
             Order::query()->count(),
             'Concurrent cancellation must not create additional orders.'
         );
 
-        /*
-         * The order must still contain exactly one item.
-         */
         $this->assertSame(
             1,
             OrderItem::query()
-                ->where(
-                    'order_id',
-                    $order->id
-                )
+                ->where('order_id', $order->id)
                 ->count(),
             'Cancellation must not alter the order items.'
         );

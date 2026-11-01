@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'price',
     'old_price',
     'stock',
+    'reserved_stock',
     'image_path',
     'icon',
     'is_featured',
@@ -34,6 +35,7 @@ class Product extends Model
             'price' => 'integer',
             'old_price' => 'integer',
             'stock' => 'integer',
+            'reserved_stock' => 'integer',
             'is_featured' => 'boolean',
             'is_visible' => 'boolean',
         ];

@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\RememberCookieManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterController extends Controller
@@ -18,11 +20,15 @@ class RegisterController extends Controller
         return view('register');
     }
 
-    public function store(Request $request): RedirectResponse
-    {
-        // توحيد البيانات قبل الـ validation
+    public function store(
+        Request $request,
+        RememberCookieManager $rememberCookieManager
+    ): RedirectResponse {
         $request->merge([
-            'email' => strtolower(trim((string) $request->input('email'))),
+            'name' => trim((string) $request->input('name')),
+            'email' => strtolower(trim(
+                (string) $request->input('email')
+            )),
             'phone' => $this->normalizePhone(
                 (string) $request->input('phone')
             ),
@@ -35,7 +41,6 @@ class RegisterController extends Controller
                 'min:3',
                 'max:100',
             ],
-
             'email' => [
                 'required',
                 'string',
@@ -43,14 +48,12 @@ class RegisterController extends Controller
                 'max:255',
                 'unique:users,email',
             ],
-
             'phone' => [
                 'required',
                 'string',
                 'regex:/^\+9647\d{9}$/',
                 'unique:users,phone',
             ],
-
             'password' => [
                 'required',
                 'confirmed',
@@ -59,7 +62,6 @@ class RegisterController extends Controller
                     ->numbers()
                     ->symbols(),
             ],
-
             'terms' => [
                 'accepted',
             ],
@@ -67,7 +69,7 @@ class RegisterController extends Controller
 
         $user = DB::transaction(function () use ($validated) {
             $user = User::create([
-                'name' => trim($validated['name']),
+                'name' => $validated['name'],
                 'email' => $validated['email'],
                 'phone' => $validated['phone'],
                 'password' => $validated['password'],
@@ -82,10 +84,25 @@ class RegisterController extends Controller
             return $user;
         });
 
-        Auth::login($user);
+        // تسجيل الدخول دون استخدام Remember Me الافتراضي من Laravel.
+        Auth::login($user, false);
 
+        // تجديد معرّف الجلسة بعد إنشاء الحساب.
         $request->session()->regenerate();
 
+        $expiresAt = now()->addDays(30);
+
+        // إنشاء Remember Token جديد وتحديد انتهاء صلاحيته.
+        $user->forceFill([
+            'remember_token' => Str::random(60),
+            'remember_expires_at' => $expiresAt,
+            'remember_token_rotated_at' => now(),
+        ])->save();
+
+        // إصدار Remember Cookie من خلال الخدمة المخصصة.
+        $rememberCookieManager->queue($user);
+
+        // إرسال رسالة تأكيد البريد الإلكتروني.
         $user->sendEmailVerificationNotification();
 
         return redirect('/')
@@ -99,17 +116,14 @@ class RegisterController extends Controller
     {
         $phone = trim($phone);
 
-        // 07XXXXXXXXX → +9647XXXXXXXXX
         if (str_starts_with($phone, '07')) {
             return '+964' . substr($phone, 1);
         }
 
-        // 009647XXXXXXXXX → +9647XXXXXXXXX
         if (str_starts_with($phone, '00964')) {
             return '+964' . substr($phone, 5);
         }
 
-        // +9647XXXXXXXXX
         return $phone;
     }
 }

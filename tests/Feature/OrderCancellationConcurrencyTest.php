@@ -1,9 +1,6 @@
 <?php
-
 namespace Tests\Feature;
 
-use App\Http\Controllers\Admin\AdminOrderController;
-use App\Http\Controllers\CheckoutController;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -11,7 +8,6 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -39,6 +35,12 @@ class OrderCancellationConcurrencyTest extends TestCase
          * -------------------------------------------------------------
          * Product
          * -------------------------------------------------------------
+         *
+         * The existing pending order reserves one physical unit.
+         *
+         * stock          = 1
+         * reserved_stock = 1
+         * available      = 0
          */
 
         $category = Category::query()->create([
@@ -51,18 +53,16 @@ class OrderCancellationConcurrencyTest extends TestCase
             'name' => 'Cancellation Concurrency Product',
             'slug' => 'cancellation-concurrency-product-' . uniqid(),
             'sku' => 'CANCEL-' . strtoupper(uniqid()),
-            /*
-             * The existing order already consumed the only unit.
-             */
             'price' => 10000,
-            'stock' => 0,
+            'stock' => 1,
+            'reserved_stock' => 1,
             'is_visible' => true,
             'is_featured' => false,
         ]);
 
         /*
          * -------------------------------------------------------------
-         * Existing customer/order
+         * Existing customer/order and checkout customer
          * -------------------------------------------------------------
          */
 
@@ -74,18 +74,11 @@ class OrderCancellationConcurrencyTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        /*
-         * The checkout user wants to buy the same product.
-         */
         $checkoutUser->cartItems()->create([
             'product_id' => $product->id,
             'quantity' => 1,
         ]);
 
-        /*
-         * This order represents the unit that has already been
-         * deducted from inventory.
-         */
         $existingOrder = Order::query()->create([
             'order_number' => 'CONCURRENCY-ORDER-1',
             'user_id' => $existingUser->id,
@@ -128,8 +121,7 @@ class OrderCancellationConcurrencyTest extends TestCase
 
         /*
          * -------------------------------------------------------------
-         * Worker 1:
-         * Checkout the same product.
+         * Worker 1: checkout
          * -------------------------------------------------------------
          */
 
@@ -157,8 +149,7 @@ $app->make(
 
 $userId = (string) $argv[1];
 
-$user = User::query()
-    ->findOrFail($userId);
+$user = User::query()->findOrFail($userId);
 
 $request = Request::create(
     '/checkout',
@@ -177,14 +168,10 @@ $request = Request::create(
     ]
 );
 
-$request->setUserResolver(
-    fn () => $user
-);
+$request->setUserResolver(fn () => $user);
 
 try {
-    $response = app(
-        CheckoutController::class
-    )->store($request);
+    $response = app(CheckoutController::class)->store($request);
 
     echo json_encode([
         'success' => true,
@@ -192,9 +179,7 @@ try {
     ]);
 
     exit(0);
-
 } catch (Throwable $e) {
-
     echo json_encode([
         'success' => false,
         'exception' => get_class($e),
@@ -202,10 +187,7 @@ try {
     ]);
 
     /*
-     * Exit code 2 means the checkout was rejected.
-     *
-     * This is expected when checkout obtains the product lock
-     * before cancellation restores the stock.
+     * Exit code 2 represents a rejected checkout.
      */
     exit(2);
 }
@@ -214,8 +196,7 @@ PHP
 
         /*
          * -------------------------------------------------------------
-         * Worker 2:
-         * Cancel the existing order.
+         * Worker 2: cancel the existing order
          * -------------------------------------------------------------
          */
 
@@ -242,8 +223,7 @@ $app->make(
 
 $orderId = (string) $argv[1];
 
-$order = Order::query()
-    ->findOrFail($orderId);
+$order = Order::query()->findOrFail($orderId);
 
 $request = Request::create(
     '/admin/orders/' . $order->id . '/status',
@@ -254,9 +234,7 @@ $request = Request::create(
 );
 
 try {
-    $response = app(
-        AdminOrderController::class
-    )->updateStatus(
+    $response = app(AdminOrderController::class)->updateStatus(
         $request,
         $order
     );
@@ -267,9 +245,7 @@ try {
     ]);
 
     exit(0);
-
 } catch (Throwable $e) {
-
     echo json_encode([
         'success' => false,
         'exception' => get_class($e),
@@ -283,7 +259,7 @@ PHP
 
         /*
          * -------------------------------------------------------------
-         * Start both workers.
+         * Start both workers
          * -------------------------------------------------------------
          */
 
@@ -326,25 +302,15 @@ PHP
 
         /*
          * -------------------------------------------------------------
-         * Read outputs.
+         * Read worker output
          * -------------------------------------------------------------
          */
 
-        $checkoutOutput = stream_get_contents(
-            $checkoutPipes[1]
-        );
+        $checkoutOutput = stream_get_contents($checkoutPipes[1]);
+        $checkoutError = stream_get_contents($checkoutPipes[2]);
 
-        $checkoutError = stream_get_contents(
-            $checkoutPipes[2]
-        );
-
-        $cancelOutput = stream_get_contents(
-            $cancelPipes[1]
-        );
-
-        $cancelError = stream_get_contents(
-            $cancelPipes[2]
-        );
+        $cancelOutput = stream_get_contents($cancelPipes[1]);
+        $cancelError = stream_get_contents($cancelPipes[2]);
 
         fclose($checkoutPipes[1]);
         fclose($checkoutPipes[2]);
@@ -352,20 +318,15 @@ PHP
         fclose($cancelPipes[1]);
         fclose($cancelPipes[2]);
 
-        $checkoutExit = proc_close(
-            $checkoutProcess
-        );
-
-        $cancelExit = proc_close(
-            $cancelProcess
-        );
+        $checkoutExit = proc_close($checkoutProcess);
+        $cancelExit = proc_close($cancelProcess);
 
         @unlink($checkoutWorker);
         @unlink($cancelWorker);
 
         /*
          * -------------------------------------------------------------
-         * Cancellation must always succeed.
+         * Cancellation must succeed
          * -------------------------------------------------------------
          */
 
@@ -380,17 +341,15 @@ PHP
 
         /*
          * -------------------------------------------------------------
-         * Checkout may either succeed or be rejected.
+         * Checkout can succeed or be rejected
          * -------------------------------------------------------------
          *
-         * Both outcomes are valid depending on which transaction
-         * obtains the product lock first.
+         * Success means cancellation released the reservation first.
+         * Rejection means checkout checked availability while the
+         * existing order's reservation was still active.
          */
 
-        if (
-            $checkoutExit !== 0
-            && $checkoutExit !== 2
-        ) {
+        if ($checkoutExit !== 0 && $checkoutExit !== 2) {
             $this->fail(
                 "Unexpected checkout worker failure.\n"
                 . "Exit code: {$checkoutExit}\n"
@@ -403,27 +362,21 @@ PHP
 
         /*
          * -------------------------------------------------------------
-         * Reload final state.
+         * Reload final database state
          * -------------------------------------------------------------
          */
 
-        $finalProduct = Product::query()
-            ->findOrFail($product->id);
+        $finalProduct = Product::query()->findOrFail($product->id);
 
         $finalExistingOrder = Order::query()
             ->findOrFail($existingOrder->id);
 
         $checkoutOrders = Order::query()
-            ->where(
-                'user_id',
-                $checkoutUser->id
-            )
+            ->where('user_id', $checkoutUser->id)
             ->get();
 
         /*
-         * -------------------------------------------------------------
-         * Cancellation must have happened exactly once.
-         * -------------------------------------------------------------
+         * Cancellation must happen exactly once.
          */
 
         $this->assertSame(
@@ -433,33 +386,66 @@ PHP
         );
 
         /*
+         * General inventory invariants:
+         *
+         * stock must not be negative.
+         * reserved_stock must not be negative.
+         * reserved_stock cannot exceed physical stock.
+         */
+
+        $this->assertGreaterThanOrEqual(
+            0,
+            (int) $finalProduct->stock,
+            'Physical stock must not be negative.'
+        );
+
+        $this->assertGreaterThanOrEqual(
+            0,
+            (int) $finalProduct->reserved_stock,
+            'Reserved stock must not be negative.'
+        );
+
+        $this->assertLessThanOrEqual(
+            (int) $finalProduct->stock,
+            (int) $finalProduct->reserved_stock,
+            'Reserved stock cannot exceed physical stock.'
+        );
+
+        /*
          * -------------------------------------------------------------
-         * Outcome A:
-         *
-         * Cancellation obtained the product lock first.
-         *
-         * Stock:
-         *
-         *   0
-         *   +1 cancellation restore
-         *   -1 successful checkout
-         *   = 0
-         *
-         * There should be two orders total.
+         * Outcome A: checkout succeeds
          * -------------------------------------------------------------
+         *
+         * Cancellation releases the old reservation:
+         *
+         * stock          = 1
+         * reserved_stock = 0
+         *
+         * Checkout reserves the available unit:
+         *
+         * stock          = 1
+         * reserved_stock = 1
+         *
+         * The new order remains pending.
          */
 
         if ($checkoutSucceeded) {
             $this->assertSame(
-                0,
+                1,
                 (int) $finalProduct->stock,
-                'When checkout succeeds after cancellation, final stock must be zero.'
+                'Successful checkout must not decrement physical stock.'
+            );
+
+            $this->assertSame(
+                1,
+                (int) $finalProduct->reserved_stock,
+                'Successful checkout must reserve exactly one unit.'
             );
 
             $this->assertCount(
                 1,
                 $checkoutOrders,
-                'A successful concurrent checkout must create exactly one order.'
+                'Successful checkout must create exactly one order.'
             );
 
             $checkoutOrder = $checkoutOrders->first();
@@ -467,27 +453,29 @@ PHP
             $this->assertSame(
                 'pending',
                 $checkoutOrder->status,
-                'The successful checkout order must remain pending.'
+                'The new order must remain pending.'
             );
 
             $this->assertSame(
                 1,
                 OrderItem::query()
-                    ->where(
-                        'order_id',
-                        $checkoutOrder->id
-                    )
+                    ->where('order_id', $checkoutOrder->id)
                     ->count(),
-                'The successful checkout must contain exactly one order item.'
+                'The new order must contain exactly one order item.'
             );
 
-            /*
-             * The cancelled order + the new checkout order.
-             */
+            $this->assertSame(
+                0,
+                $checkoutUser->cartItems()
+                    ->where('product_id', $product->id)
+                    ->count(),
+                'Successful checkout must clear the purchased cart item.'
+            );
+
             $this->assertSame(
                 2,
                 Order::query()->count(),
-                'Cancellation plus successful checkout must result in exactly two orders.'
+                'Successful checkout must leave exactly two orders.'
             );
 
             return;
@@ -495,54 +483,48 @@ PHP
 
         /*
          * -------------------------------------------------------------
-         * Outcome B:
-         *
-         * Checkout obtained the product lock first.
-         *
-         * It sees stock = 0 and is rejected.
-         *
-         * Cancellation then restores the unit.
-         *
-         * Final stock = 1.
+         * Outcome B: checkout is rejected
          * -------------------------------------------------------------
+         *
+         * Checkout sees the existing reservation and cannot reserve
+         * the same unit a second time.
+         *
+         * Cancellation releases the original reservation:
+         *
+         * stock          = 1
+         * reserved_stock = 0
          */
 
         $this->assertSame(
             1,
             (int) $finalProduct->stock,
-            'When checkout loses the race, cancellation must restore the stock to one.'
+            'Rejected checkout must leave one physical unit in stock.'
         );
 
-        /*
-         * The rejected checkout must not create an order.
-         */
+        $this->assertSame(
+            0,
+            (int) $finalProduct->reserved_stock,
+            'Cancellation must release the original reservation.'
+        );
+
         $this->assertCount(
             0,
             $checkoutOrders,
-            'A rejected checkout must not create an order.'
+            'Rejected checkout must not create an order.'
         );
 
-        /*
-         * Only the original cancelled order remains.
-         */
         $this->assertSame(
             1,
             Order::query()->count(),
-            'A rejected checkout must not create an additional order.'
+            'Rejected checkout must not create an additional order.'
         );
 
-        /*
-         * The cart must remain because checkout was rejected.
-         */
         $this->assertSame(
             1,
             $checkoutUser->cartItems()
-                ->where(
-                    'product_id',
-                    $product->id
-                )
+                ->where('product_id', $product->id)
                 ->count(),
-            'The rejected checkout must not remove the cart item.'
+            'Rejected checkout must leave the cart item intact.'
         );
     }
 }

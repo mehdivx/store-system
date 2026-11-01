@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -23,8 +24,10 @@ class AuthTest extends TestCase
         ]);
     }
 
-    public function test_user_can_register_with_valid_data(): void
+    public function test_user_can_register_with_valid_data_and_receives_remember_login(): void
     {
+        $oldSessionId = session()->getId();
+
         $response = $this->post('/register', [
             'name' => 'Mahdi Muslim',
             'email' => 'mahdi@example.com',
@@ -43,6 +46,23 @@ class AuthTest extends TestCase
         $this->assertNotNull($user);
         $this->assertTrue($user->hasRole('customer'));
         $this->assertTrue(Hash::check('StrongPassword123!', $user->password));
+
+        $this->assertNotNull($user->remember_token);
+        $this->assertNotNull($user->remember_token_rotated_at);
+        $this->assertNotNull($user->remember_expires_at);
+
+        $this->assertTrue(
+            $user->remember_expires_at->between(
+                now()->addDays(29)->subMinute(),
+                now()->addDays(30)->addMinute()
+            )
+        );
+
+        $this->assertNotSame($oldSessionId, session()->getId());
+
+        $response->assertCookie(
+            Auth::guard('web')->getRecallerName()
+        );
     }
 
     public function test_registration_rejects_duplicate_email(): void
@@ -102,7 +122,7 @@ class AuthTest extends TestCase
         ]);
     }
 
-    public function test_user_can_login_with_valid_credentials(): void
+    public function test_user_can_login_with_valid_credentials_and_receives_remember_login(): void
     {
         $user = User::factory()->create([
             'email' => 'mahdi@example.com',
@@ -120,15 +140,29 @@ class AuthTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
 
-        $this->assertNotSame(
-            $oldSessionId,
-            session()->getId()
+        $user->refresh();
+
+        $this->assertNotNull($user->remember_token);
+        $this->assertNotNull($user->remember_token_rotated_at);
+        $this->assertNotNull($user->remember_expires_at);
+
+        $this->assertTrue(
+            $user->remember_expires_at->between(
+                now()->addDays(29)->subMinute(),
+                now()->addDays(30)->addMinute()
+            )
+        );
+
+        $this->assertNotSame($oldSessionId, session()->getId());
+
+        $response->assertCookie(
+            Auth::guard('web')->getRecallerName()
         );
     }
 
     public function test_login_rejects_wrong_password(): void
     {
-        $user = User::factory()->create([
+        User::factory()->create([
             'email' => 'mahdi@example.com',
             'password' => 'StrongPassword123!',
         ]);

@@ -8,7 +8,7 @@ class UpdateStoreSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->hasRole('admin') === true;
     }
 
     public function rules(): array
@@ -29,6 +29,7 @@ class UpdateStoreSettingsRequest extends FormRequest
             'description' => [
                 'nullable',
                 'string',
+                'max:10000',
             ],
 
             'phone' => [
@@ -54,12 +55,6 @@ class UpdateStoreSettingsRequest extends FormRequest
                 'string',
                 'max:255',
             ],
-
-            /*
-            |--------------------------------------------------------------------------
-            | Social Media
-            |--------------------------------------------------------------------------
-            */
 
             'instagram_url' => [
                 'nullable',
@@ -91,27 +86,17 @@ class UpdateStoreSettingsRequest extends FormRequest
                 'max:500',
             ],
 
-            /*
-            |--------------------------------------------------------------------------
-            | Legal Pages
-            |--------------------------------------------------------------------------
-            */
-
             'terms' => [
                 'nullable',
                 'string',
+                'max:50000',
             ],
 
             'privacy_policy' => [
                 'nullable',
                 'string',
+                'max:50000',
             ],
-
-            /*
-            |--------------------------------------------------------------------------
-            | Store Settings
-            |--------------------------------------------------------------------------
-            */
 
             'currency' => [
                 'required',
@@ -142,12 +127,6 @@ class UpdateStoreSettingsRequest extends FormRequest
                 'nullable',
                 'boolean',
             ],
-
-            /*
-            |--------------------------------------------------------------------------
-            | Logo
-            |--------------------------------------------------------------------------
-            */
 
             'logo' => [
                 'nullable',
@@ -213,6 +192,15 @@ class UpdateStoreSettingsRequest extends FormRequest
 
             'minimum_order.min' =>
                 'الحد الأدنى للطلب لا يمكن أن يكون سالباً.',
+
+            'description.max' =>
+                'وصف المتجر طويل جدًا.',
+
+            'terms.max' =>
+                'الشروط والأحكام طويلة جدًا.',
+
+            'privacy_policy.max' =>
+                'سياسة الخصوصية طويلة جدًا.',
 
             'logo.image' =>
                 'الملف المرفوع يجب أن يكون صورة.',

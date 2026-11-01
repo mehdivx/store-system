@@ -32,43 +32,60 @@ class AdminAccessTest extends TestCase
             ->get('/__test/admin-access', function () {
                 return response('OK');
             });
+
+        Route::middleware(['web', 'auth', 'verified', 'admin'])
+            ->get('/__test/admin-access-verified', function () {
+                return response('OK');
+            });
+    }
+
+    private function createAuthenticatedUser(string $role, bool $verified = true): User
+    {
+        $user = User::factory()->create([
+            'email_verified_at' => $verified ? now() : null,
+            'remember_token' => str_repeat('a', 60),
+            'remember_expires_at' => now()->addDays(30),
+            'remember_token_rotated_at' => now(),
+        ]);
+
+        $user->roles()->attach(
+            Role::where('slug', $role)->firstOrFail()->id
+        );
+
+        return $user;
     }
 
     public function test_guest_cannot_access_admin_middleware(): void
     {
-        $response = $this->get('/__test/admin-access');
-
-        $response->assertRedirect();
+        $this->get('/__test/admin-access')
+            ->assertRedirect('/login');
     }
 
     public function test_customer_is_forbidden_from_admin_middleware(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createAuthenticatedUser('customer');
 
-        $user->roles()->attach(
-            Role::where('slug', 'customer')->first()->id
-        );
-
-        $response = $this
-            ->actingAs($user)
-            ->get('/__test/admin-access');
-
-        $response->assertForbidden();
+        $this->actingAs($user)
+            ->get('/__test/admin-access')
+            ->assertForbidden();
     }
 
     public function test_admin_can_pass_admin_middleware(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createAuthenticatedUser('admin');
 
-        $user->roles()->attach(
-            Role::where('slug', 'admin')->first()->id
-        );
+        $this->actingAs($user)
+            ->get('/__test/admin-access')
+            ->assertOk()
+            ->assertSee('OK');
+    }
 
-        $response = $this
-            ->actingAs($user)
-            ->get('/__test/admin-access');
+    public function test_unverified_admin_cannot_access_verified_admin_route(): void
+    {
+        $user = $this->createAuthenticatedUser('admin', false);
 
-        $response->assertOk();
-        $response->assertSee('OK');
+        $this->actingAs($user)
+            ->get('/__test/admin-access-verified')
+            ->assertRedirect('/email/verify');
     }
 }

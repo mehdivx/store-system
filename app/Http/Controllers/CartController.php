@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Store;
+use App\Models\User;
 use App\Services\CartPricingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,6 +13,9 @@ use Illuminate\View\View;
 
 class CartController extends Controller
 {
+    /**
+     * Display the authenticated user's cart.
+     */
     public function index(
         Request $request,
         CartPricingService $pricing
@@ -20,35 +24,19 @@ class CartController extends Controller
             $request->user()
         );
 
-        /*
-        |--------------------------------------------------------------------------
-        | تحميل التصنيف بدون تكرار استعلامات لكل منتج
-        |--------------------------------------------------------------------------
-        */
-
         $cartItems->load([
             'product.category',
         ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | التسعير المركزي
-        |--------------------------------------------------------------------------
-        */
 
         $subtotal = $pricing->subtotal(
             $cartItems
         );
 
-        /*
-        |--------------------------------------------------------------------------
-        | سعر التوصيل من إعدادات المتجر
-        |--------------------------------------------------------------------------
-        */
-
         $store = Store::query()->first();
 
-        $shipping = (int) ($store?->delivery_fee ?? 0);
+        $shipping = (int) (
+            $store?->delivery_fee ?? 0
+        );
 
         return view('cart', [
             'cartItems' => $cartItems,
@@ -57,8 +45,12 @@ class CartController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
-    {
+    /**
+     * Add a product to the authenticated user's cart.
+     */
+    public function store(
+        Request $request
+    ): JsonResponse {
         $validated = $request->validate([
             'product_id' => [
                 'required',
@@ -75,132 +67,136 @@ class CartController extends Controller
 
         $user = $request->user();
 
-        $cartItem = DB::transaction(function () use (
-            $validated,
-            $user
-        ) {
-            /*
-            |--------------------------------------------------------------------------
-            | التحقق من حالة المتجر
-            |--------------------------------------------------------------------------
-            */
-
-            $store = Store::query()
-                ->lockForUpdate()
-                ->first();
-
-            if (
-                ! $store ||
-                ! $store->is_active ||
-                ! $store->accept_orders
+        $cartItem = DB::transaction(
+            function () use (
+                $validated,
+                $user
             ) {
-                abort(response()->json([
-                    'message' =>
-                        'المتجر متوقف حالياً عن استقبال الطلبات. يمكنك المحاولة لاحقاً.',
-                ], 422));
-            }
+                /*
+                 * Lock order:
+                 * user -> store -> cart item -> product.
+                 *
+                 * Locking the user serializes cart mutations
+                 * for this user and helps prevent duplicate
+                 * cart rows during concurrent additions.
+                 */
+                $lockedUser = User::query()
+                    ->whereKey($user->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            /*
-            |--------------------------------------------------------------------------
-            | التحقق من المنتج
-            |--------------------------------------------------------------------------
-            */
+                $store = Store::query()
+                    ->lockForUpdate()
+                    ->first();
 
-            $product = Product::query()
-                ->whereKey($validated['product_id'])
-                ->where('is_visible', true)
-                ->with('activeDiscount')
-                ->lockForUpdate()
-                ->first();
+                if (
+                    ! $store ||
+                    ! $store->is_active ||
+                    ! $store->accept_orders
+                ) {
+                    abort(response()->json([
+                        'message' =>
+                            'المتجر متوقف حالياً عن استقبال الطلبات. يمكنك المحاولة لاحقاً.',
+                    ], 422));
+                }
 
-            if (! $product) {
-                abort(response()->json([
-                    'message' =>
-                        'المنتج غير متوفر حالياً.',
-                ], 404));
-            }
+                /*
+                 * Lock an existing cart row before locking
+                 * the product, matching checkout's item-first
+                 * inventory locking strategy.
+                 */
+                $existingItem = $lockedUser
+                    ->cartItems()
+                    ->where(
+                        'product_id',
+                        $validated['product_id']
+                    )
+                    ->lockForUpdate()
+                    ->first();
 
-            $requestedQuantity =
-                (int) $validated['quantity'];
+                $product = Product::query()
+                    ->whereKey(
+                        $validated['product_id']
+                    )
+                    ->where('is_visible', true)
+                    ->with('activeDiscount')
+                    ->lockForUpdate()
+                    ->first();
 
-            if ((int) $product->stock < 1) {
-                abort(response()->json([
-                    'message' =>
-                        'المنتج غير متوفر حالياً.',
-                ], 422));
-            }
+                if (! $product) {
+                    abort(response()->json([
+                        'message' =>
+                            'المنتج غير متوفر حالياً.',
+                    ], 404));
+                }
 
-            /*
-            |--------------------------------------------------------------------------
-            | البحث عن المنتج الموجود بالسلة
-            |--------------------------------------------------------------------------
-            */
-
-            $existingItem = $user
-                ->cartItems()
-                ->where(
-                    'product_id',
-                    $product->id
-                )
-                ->lockForUpdate()
-                ->first();
-
-            $currentQuantity = $existingItem
-                ? (int) $existingItem->quantity
-                : 0;
-
-            $newQuantity =
-                $currentQuantity +
-                $requestedQuantity;
-
-            /*
-            |--------------------------------------------------------------------------
-            | التحقق من المخزون
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                $newQuantity >
-                (int) $product->stock
-            ) {
-                abort(response()->json([
-                    'message' =>
-                        'الكمية المطلوبة تتجاوز الكمية المتوفرة في المخزون.',
-
-                    'available_stock' =>
-                        (int) $product->stock,
-
-                    'current_quantity' =>
-                        $currentQuantity,
-                ], 422));
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | تحديث أو إنشاء عنصر السلة
-            |--------------------------------------------------------------------------
-            */
-
-            if ($existingItem) {
-                $existingItem->update([
-                    'quantity' => $newQuantity,
-                ]);
-
-                return $existingItem->fresh(
-                    'product'
+                $requestedQuantity = (int) (
+                    $validated['quantity']
                 );
-            }
 
-            return $user
-                ->cartItems()
-                ->create([
-                    'product_id' =>
-                        $product->id,
+                $currentQuantity = $existingItem
+                    ? (int) $existingItem->quantity
+                    : 0;
 
-                    'quantity' =>
-                        $requestedQuantity,
-                ]);
-        });
+                $newQuantity =
+                    $currentQuantity +
+                    $requestedQuantity;
+
+                /*
+                 * Stock includes units reserved by pending orders.
+                 * Only stock minus reservations is available.
+                 *
+                 * Adding to the cart does not reserve inventory.
+                 */
+                $availableStock = $this->availableStock(
+                    $product
+                );
+
+                if ($availableStock < 1) {
+                    abort(response()->json([
+                        'message' =>
+                            'المنتج غير متوفر حالياً.',
+
+                        'available_stock' =>
+                            $availableStock,
+                    ], 422));
+                }
+
+                if ($newQuantity > $availableStock) {
+                    abort(response()->json([
+                        'message' =>
+                            'الكمية المطلوبة تتجاوز الكمية المتوفرة في المخزون.',
+
+                        'available_stock' =>
+                            $availableStock,
+
+                        'current_quantity' =>
+                            $currentQuantity,
+                    ], 422));
+                }
+
+                if ($existingItem) {
+                    $existingItem->update([
+                        'quantity' => $newQuantity,
+                    ]);
+
+                    return $existingItem->fresh(
+                        'product'
+                    );
+                }
+
+                return $lockedUser
+                    ->cartItems()
+                    ->create([
+                        'product_id' =>
+                            $product->id,
+
+                        'quantity' =>
+                            $requestedQuantity,
+                    ]);
+            },
+            3
+        );
 
         $cartCount = (int) $user
             ->cartItems()
@@ -226,6 +222,9 @@ class CartController extends Controller
         ], 201);
     }
 
+    /**
+     * Update the quantity of an existing cart item.
+     */
     public function update(
         Request $request,
         string $cartItem
@@ -240,75 +239,67 @@ class CartController extends Controller
 
         $user = $request->user();
 
-        DB::transaction(function () use (
-            $validated,
-            $cartItem,
-            $user
-        ) {
-            /*
-            |--------------------------------------------------------------------------
-            | قفل عنصر السلة
-            |--------------------------------------------------------------------------
-            */
+        DB::transaction(
+            function () use (
+                $validated,
+                $cartItem,
+                $user
+            ): void {
+                /*
+                 * Keep the user-first lock order consistent
+                 * with checkout and cart additions.
+                 */
+                $lockedUser = User::query()
+                    ->whereKey($user->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            $item = $user
-                ->cartItems()
-                ->whereKey($cartItem)
-                ->lockForUpdate()
-                ->firstOrFail();
+                $item = $lockedUser
+                    ->cartItems()
+                    ->whereKey($cartItem)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            /*
-            |--------------------------------------------------------------------------
-            | قفل المنتج والتحقق منه
-            |--------------------------------------------------------------------------
-            */
+                $product = Product::query()
+                    ->whereKey($item->product_id)
+                    ->where('is_visible', true)
+                    ->lockForUpdate()
+                    ->first();
 
-            $product = Product::query()
-                ->whereKey($item->product_id)
-                ->where('is_visible', true)
-                ->lockForUpdate()
-                ->first();
+                if (! $product) {
+                    abort(response()->json([
+                        'message' =>
+                            'المنتج غير متوفر حالياً.',
+                    ], 422));
+                }
 
-            if (! $product) {
-                abort(response()->json([
-                    'message' =>
-                        'المنتج غير متوفر حالياً.',
-                ], 422));
-            }
+                $quantity = (int) (
+                    $validated['quantity']
+                );
 
-            if ((int) $product->stock < 1) {
-                abort(response()->json([
-                    'message' =>
-                        'المنتج غير متوفر حالياً.',
-                ], 422));
-            }
+                $availableStock = $this->availableStock(
+                    $product
+                );
 
-            $quantity =
-                (int) $validated['quantity'];
+                if (
+                    $availableStock < 1 ||
+                    $quantity > $availableStock
+                ) {
+                    abort(response()->json([
+                        'message' =>
+                            'الكمية المطلوبة تتجاوز الكمية المتوفرة في المخزون.',
 
-            if (
-                $quantity >
-                (int) $product->stock
-            ) {
-                abort(response()->json([
-                    'message' =>
-                        'الكمية المطلوبة تتجاوز الكمية المتوفرة في المخزون.',
+                        'available_stock' =>
+                            $availableStock,
+                    ], 422));
+                }
 
-                    'available_stock' =>
-                        (int) $product->stock,
-                ], 422));
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | تحديث الكمية
-            |--------------------------------------------------------------------------
-            */
-
-            $item->update([
-                'quantity' => $quantity,
-            ]);
-        });
+                $item->update([
+                    'quantity' => $quantity,
+                ]);
+            },
+            3
+        );
 
         return response()->json([
             'message' =>
@@ -316,33 +307,99 @@ class CartController extends Controller
         ]);
     }
 
-    public function destroy(
-        Request $request,
-        string $cartItem
-    ): JsonResponse {
-        $item = $request->user()
-            ->cartItems()
-            ->whereKey($cartItem)
-            ->firstOrFail();
+    /**
+     * Remove one item from the authenticated user's cart.
+     */
 
-        $item->delete();
+public function destroy(
+    Request $request,
+    string $cartItem
+): JsonResponse {
+    $user = $request->user();
 
+    $deleted = DB::transaction(
+        function () use (
+            $user,
+            $cartItem
+        ): bool {
+            $lockedUser = User::query()
+                ->whereKey($user->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if (!$lockedUser) {
+                return false;
+            }
+
+            $item = $lockedUser
+                ->cartItems()
+                ->whereKey($cartItem)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$item) {
+                return false;
+            }
+
+            $item->delete();
+
+            return true;
+        },
+        3
+    );
+
+    if (!$deleted) {
         return response()->json([
-            'message' =>
-                'تمت إزالة المنتج من السلة.',
-        ]);
+            'message' => 'المنتج غير موجود في السلة.',
+        ], 404);
     }
 
+    return response()->json([
+        'message' => 'تمت إزالة المنتج من السلة.',
+    ]);
+}
+
+    /**
+     * Remove all items from the authenticated user's cart.
+     */
     public function clear(
         Request $request
     ): JsonResponse {
-        $request->user()
-            ->cartItems()
-            ->delete();
+        $user = $request->user();
+
+        DB::transaction(
+            function () use ($user): void {
+                $lockedUser = User::query()
+                    ->whereKey($user->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $lockedUser
+                    ->cartItems()
+                    ->delete();
+            },
+            3
+        );
 
         return response()->json([
             'message' =>
                 'تم تفريغ السلة.',
         ]);
+    }
+
+    /**
+     * Calculate sellable inventory.
+     *
+     * stock = physical inventory, including reserved units.
+     * reserved_stock = inventory reserved by pending orders.
+     */
+    private function availableStock(
+        Product $product
+    ): int {
+        return max(
+            0,
+            (int) $product->stock -
+            (int) $product->reserved_stock
+        );
     }
 }

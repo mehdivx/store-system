@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -100,15 +101,27 @@ return new class extends Migration
 
     public function down(): void
     {
+        /*
+        |--------------------------------------------------------------------------
+        | 1. Remove financial integrity constraints
+        |--------------------------------------------------------------------------
+        */
+
         DB::statement(
             'ALTER TABLE orders
-             DROP CHECK chk_orders_financial_total'
+             DROP CONSTRAINT chk_orders_financial_total'
         );
 
         DB::statement(
             'ALTER TABLE order_items
-             DROP CHECK chk_order_items_line_total'
+             DROP CONSTRAINT chk_order_items_line_total'
         );
+
+        /*
+        |--------------------------------------------------------------------------
+        | 2. Restore nullable checkout token
+        |--------------------------------------------------------------------------
+        */
 
         Schema::table('orders', function (Blueprint $table) {
             $table->uuid('checkout_token')

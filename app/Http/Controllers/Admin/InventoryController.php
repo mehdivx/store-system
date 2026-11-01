@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
-use App\Policies\InventoryPolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,10 +16,7 @@ class InventoryController extends Controller
 {
     public function index(): View
     {
-        $this->authorize(
-            'viewAny',
-            [InventoryPolicy::class, Product::class]
-        );
+        $this->authorize('inventory.viewAny');
 
         $products = Product::query()
             ->with('category')
@@ -43,10 +39,7 @@ class InventoryController extends Controller
         Request $request,
         Product $product
     ): JsonResponse {
-        $this->authorize(
-            'update',
-            [InventoryPolicy::class, $product]
-        );
+        $this->authorize('inventory.update', $product);
 
         $validated = $request->validate([
             'stock' => [
@@ -60,31 +53,61 @@ class InventoryController extends Controller
             $result = DB::transaction(function () use (
                 $product,
                 $validated
-            ) {
+            ): array {
                 $lockedProduct = Product::query()
                     ->whereKey($product->getKey())
                     ->lockForUpdate()
                     ->firstOrFail();
 
                 $oldStock = (int) $lockedProduct->stock;
+                $reservedStock = max(
+                    0,
+                    (int) $lockedProduct->reserved_stock
+                );
                 $newStock = (int) $validated['stock'];
 
-                $lockedProduct->update([
-                    'stock' => $newStock,
-                ]);
+                if ($newStock < $reservedStock) {
+                    return [
+                        'invalid' => true,
+                        'old_stock' => $oldStock,
+                        'new_stock' => $newStock,
+                        'reserved_stock' => $reservedStock,
+                    ];
+                }
+
+                $lockedProduct->stock = $newStock;
+                $lockedProduct->save();
 
                 return [
+                    'invalid' => false,
                     'product' => $lockedProduct,
                     'old_stock' => $oldStock,
                     'new_stock' => (int) $lockedProduct->stock,
+                    'reserved_stock' => $reservedStock,
                 ];
             });
+
+            if ($result['invalid']) {
+                return response()->json([
+                    'message' => 'لا يمكن أن يكون المخزون أقل من الكمية المحجوزة للطلبات.',
+                    'reserved_stock' => $result['reserved_stock'],
+                    'available_stock' => max(
+                        0,
+                        $result['old_stock'] - $result['reserved_stock']
+                    ),
+                ], 422);
+            }
 
             return response()->json([
                 'message' => 'تم تحديث كمية المخزون بنجاح.',
                 'product' => [
                     'id' => $result['product']->id,
                     'stock' => $result['new_stock'],
+                    'reserved_stock' => $result['reserved_stock'],
+                    'available_stock' => max(
+                        0,
+                        $result['new_stock'] - $result['reserved_stock']
+                    ),
                 ],
                 'old_stock' => $result['old_stock'],
                 'new_stock' => $result['new_stock'],
@@ -106,10 +129,7 @@ class InventoryController extends Controller
         Request $request,
         Product $product
     ): JsonResponse {
-        $this->authorize(
-            'update',
-            [InventoryPolicy::class, $product]
-        );
+        $this->authorize('inventory.update', $product);
 
         $validated = $request->validate([
             'amount' => [
@@ -123,47 +143,62 @@ class InventoryController extends Controller
             $result = DB::transaction(function () use (
                 $product,
                 $validated
-            ) {
+            ): array {
                 $lockedProduct = Product::query()
                     ->whereKey($product->getKey())
                     ->lockForUpdate()
                     ->firstOrFail();
 
                 $oldStock = (int) $lockedProduct->stock;
+                $reservedStock = max(
+                    0,
+                    (int) $lockedProduct->reserved_stock
+                );
                 $amount = (int) $validated['amount'];
                 $newStock = $oldStock + $amount;
 
-                if ($newStock < 0) {
+                if ($newStock < $reservedStock) {
                     return [
                         'invalid' => true,
                         'old_stock' => $oldStock,
                         'new_stock' => $newStock,
+                        'reserved_stock' => $reservedStock,
                     ];
                 }
 
-                $lockedProduct->update([
-                    'stock' => $newStock,
-                ]);
+                $lockedProduct->stock = $newStock;
+                $lockedProduct->save();
 
                 return [
                     'invalid' => false,
                     'product' => $lockedProduct,
                     'old_stock' => $oldStock,
                     'new_stock' => (int) $lockedProduct->stock,
+                    'reserved_stock' => $reservedStock,
                 ];
             });
 
             if ($result['invalid']) {
                 return response()->json([
-                    'message' => 'ما يصير المخزون يصير أقل من صفر.',
+                    'message' => 'لا يمكن أن يكون المخزون أقل من الكمية المحجوزة للطلبات.',
+                    'reserved_stock' => $result['reserved_stock'],
+                    'available_stock' => max(
+                        0,
+                        $result['old_stock'] - $result['reserved_stock']
+                    ),
                 ], 422);
             }
 
             return response()->json([
-                'message' => 'تم تحديث المخزون بنجاح.',
+                'message' => 'تم تعديل المخزون بنجاح.',
                 'product' => [
                     'id' => $result['product']->id,
                     'stock' => $result['new_stock'],
+                    'reserved_stock' => $result['reserved_stock'],
+                    'available_stock' => max(
+                        0,
+                        $result['new_stock'] - $result['reserved_stock']
+                    ),
                 ],
                 'old_stock' => $result['old_stock'],
                 'new_stock' => $result['new_stock'],

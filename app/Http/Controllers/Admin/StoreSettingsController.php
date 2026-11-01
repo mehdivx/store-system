@@ -22,9 +22,6 @@ class StoreSettingsController extends Controller
          *
          * The store must already exist through the initial
          * database seeding/deployment process.
-         *
-         * Creating it from a request could cause duplicate
-         * initialization under concurrent requests.
          */
         $store = Store::query()->first();
 
@@ -52,9 +49,6 @@ class StoreSettingsController extends Controller
         try {
             /*
              * Upload the new logo before changing the database.
-             *
-             * If the database transaction fails, the new file
-             * is removed in the catch block.
              */
             if ($request->hasFile('logo')) {
                 $newLogo = $request
@@ -75,10 +69,8 @@ class StoreSettingsController extends Controller
                 &$storeId
             ) {
                 /*
-                 * There is only one store in this MVP.
-                 *
-                 * Lock the row so concurrent settings updates
-                 * operate on the latest database state.
+                 * Lock the single store row to protect concurrent
+                 * settings updates.
                  */
                 $store = Store::query()
                     ->lockForUpdate()
@@ -95,12 +87,7 @@ class StoreSettingsController extends Controller
                 $oldLogo = $store->logo_path;
 
                 $store->update([
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Store Information
-                    |--------------------------------------------------------------------------
-                    */
-
+                    // Store information
                     'name' =>
                         $validated['name'],
 
@@ -110,12 +97,7 @@ class StoreSettingsController extends Controller
                     'description' =>
                         $validated['description'] ?? null,
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Contact Information
-                    |--------------------------------------------------------------------------
-                    */
-
+                    // Contact information
                     'phone' =>
                         $validated['phone'] ?? null,
 
@@ -128,12 +110,7 @@ class StoreSettingsController extends Controller
                     'address' =>
                         $validated['address'] ?? null,
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Social Media
-                    |--------------------------------------------------------------------------
-                    */
-
+                    // Social media
                     'instagram_url' =>
                         $validated['instagram_url'] ?? null,
 
@@ -149,24 +126,14 @@ class StoreSettingsController extends Controller
                     'x_url' =>
                         $validated['x_url'] ?? null,
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Legal Pages
-                    |--------------------------------------------------------------------------
-                    */
-
+                    // Legal pages
                     'terms' =>
                         $validated['terms'] ?? null,
 
                     'privacy_policy' =>
                         $validated['privacy_policy'] ?? null,
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Store Settings
-                    |--------------------------------------------------------------------------
-                    */
-
+                    // Store settings
                     'currency' =>
                         $validated['currency'],
 
@@ -182,12 +149,7 @@ class StoreSettingsController extends Controller
                     'is_active' =>
                         $validated['is_active'] ?? false,
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Logo
-                    |--------------------------------------------------------------------------
-                    */
-
+                    // Logo
                     'logo_path' =>
                         $newLogo ?? $store->logo_path,
                 ]);
@@ -196,9 +158,8 @@ class StoreSettingsController extends Controller
             });
 
             /*
-             * The database transaction has committed successfully.
-             *
-             * Only now remove the old physical logo.
+             * Delete the old logo only after the database transaction
+             * succeeds and the new logo is saved in the database.
              */
             if (
                 $newLogo !== null
@@ -206,25 +167,25 @@ class StoreSettingsController extends Controller
                 && $oldLogo !== $newLogo
             ) {
                 try {
-                    Storage::disk('public')->delete($oldLogo);
+                    $deleted = Storage::disk('public')
+                        ->delete($oldLogo);
+
+                    if (! $deleted) {
+                        Log::warning(
+                            'Failed to delete old store logo.',
+                            [
+                                'store_id' => $store->id,
+                                'old_logo' => $oldLogo,
+                            ]
+                        );
+                    }
                 } catch (Throwable $e) {
-                    /*
-                     * The database already references the new logo.
-                     *
-                     * A failed cleanup should not turn a successful
-                     * settings update into a failed request.
-                     */
                     Log::warning(
                         'Failed to delete old store logo.',
                         [
-                            'store_id' =>
-                                $store->id,
-
-                            'old_logo' =>
-                                $oldLogo,
-
-                            'exception' =>
-                                $e,
+                            'store_id' => $store->id,
+                            'old_logo' => $oldLogo,
+                            'exception' => $e,
                         ]
                     );
                 }
@@ -239,21 +200,30 @@ class StoreSettingsController extends Controller
             ]);
         } catch (Throwable $e) {
             /*
-             * If the database update failed after the new logo was
-             * uploaded, remove the unreferenced new file.
+             * If the database update failed after uploading the new
+             * logo, try to remove the unreferenced uploaded file.
              */
             if ($newLogo !== null) {
                 try {
-                    Storage::disk('public')->delete($newLogo);
+                    $deleted = Storage::disk('public')
+                        ->delete($newLogo);
+
+                    if (! $deleted) {
+                        Log::error(
+                            'Failed to clean up new store logo after update failure.',
+                            [
+                                'store_id' => $storeId,
+                                'new_logo' => $newLogo,
+                            ]
+                        );
+                    }
                 } catch (Throwable $cleanupException) {
                     Log::error(
                         'Failed to clean up new store logo after update failure.',
                         [
-                            'new_logo' =>
-                                $newLogo,
-
-                            'cleanup_exception' =>
-                                $cleanupException,
+                            'store_id' => $storeId,
+                            'new_logo' => $newLogo,
+                            'cleanup_exception' => $cleanupException,
                         ]
                     );
                 }
@@ -262,14 +232,9 @@ class StoreSettingsController extends Controller
             Log::error(
                 'Store settings update failed.',
                 [
-                    'store_id' =>
-                        $storeId,
-
-                    'user_id' =>
-                        $request->user()?->id,
-
-                    'exception' =>
-                        $e,
+                    'store_id' => $storeId,
+                    'user_id' => $request->user()?->id,
+                    'exception' => $e,
                 ]
             );
 

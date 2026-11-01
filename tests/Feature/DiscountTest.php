@@ -74,31 +74,36 @@ class DiscountTest extends TestCase
         }
     }
 
-    private function createAdmin(): User
-    {
-        $user = User::factory()->create([
-            'email_verified_at' => now(),
-        ]);
+private function createAdmin(): User
+{
+    $user = User::factory()->create([
+        'email_verified_at' => now(),
+        'remember_token' => str_repeat('a', 60),
+        'remember_expires_at' => now()->addDays(30),
+        'remember_token_rotated_at' => now(),
+    ]);
 
-        $user->roles()->attach(
-            $this->adminRole->id
-        );
+    $user->roles()->attach(
+        $this->adminRole->id
+    );
 
-        return $user;
-    }
+    return $user;
+}
+ private function createCustomer(): User
+{
+    $user = User::factory()->create([
+        'email_verified_at' => now(),
+        'remember_token' => str_repeat('a', 60),
+        'remember_expires_at' => now()->addDays(30),
+        'remember_token_rotated_at' => now(),
+    ]);
 
-    private function createCustomer(): User
-    {
-        $user = User::factory()->create([
-            'email_verified_at' => now(),
-        ]);
+    $user->roles()->attach(
+        $this->customerRole->id
+    );
 
-        $user->roles()->attach(
-            $this->customerRole->id
-        );
-
-        return $user;
-    }
+    return $user;
+}
 
     private function createProduct(
         array $attributes = []
@@ -820,6 +825,35 @@ class DiscountTest extends TestCase
         ]);
     }
 
+public function test_expired_enabled_discount_can_be_disabled(): void
+{
+    $admin = $this->admin();
+
+    $product = $this->createProduct();
+
+    $discount = $this->createDiscount($product, [
+        'starts_at' => now()->subDays(10),
+        'ends_at' => now()->subDay(),
+        'is_enabled' => true,
+    ]);
+
+    $response = $this
+        ->actingAs($admin)
+        ->patchJson(
+            route('admin.discounts.toggle', $discount)
+        );
+
+    $response
+        ->assertOk()
+        ->assertJson([
+            'is_enabled' => false,
+        ]);
+
+    $this->assertDatabaseHas('discounts', [
+        'id' => $discount->id,
+        'is_enabled' => false,
+    ]);
+}
     public function test_disabled_discount_cannot_be_enabled_when_another_enabled_discount_overlaps(): void
     {
         $admin = $this->admin();

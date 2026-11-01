@@ -45,35 +45,37 @@ class AdminOrderTest extends TestCase
         ]);
     }
 
-    private function createAdmin(): User
-    {
-        $admin = User::factory()->create();
+private function createAdmin(): User
+{
+    $admin = User::factory()->create([
+        'email_verified_at' => now(),
+        'remember_token' => str_repeat('a', 60),
+        'remember_expires_at' => now()->addDays(30),
+        'remember_token_rotated_at' => now(),
+    ]);
 
-        $admin->forceFill([
-            'email_verified_at' => now(),
-        ])->save();
+    $admin->roles()->attach(
+        Role::where('slug', 'admin')->firstOrFail()->id
+    );
 
-        $admin->roles()->attach(
-            Role::where('slug', 'admin')->firstOrFail()->id
-        );
+    return $admin;
+}
 
-        return $admin;
-    }
+private function createCustomer(): User
+{
+    $customer = User::factory()->create([
+        'email_verified_at' => now(),
+        'remember_token' => str_repeat('a', 60),
+        'remember_expires_at' => now()->addDays(30),
+        'remember_token_rotated_at' => now(),
+    ]);
 
-    private function createCustomer(): User
-    {
-        $customer = User::factory()->create();
+    $customer->roles()->attach(
+        Role::where('slug', 'customer')->firstOrFail()->id
+    );
 
-        $customer->forceFill([
-            'email_verified_at' => now(),
-        ])->save();
-
-        $customer->roles()->attach(
-            Role::where('slug', 'customer')->firstOrFail()->id
-        );
-
-        return $customer;
-    }
+    return $customer;
+}
 
     private function createProduct(
         array $attributes = []

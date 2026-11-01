@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\EnsureAdminAccess;
+use App\Http\Middleware\EnforceRememberLoginExpiry;
+use App\Http\Middleware\EncryptedUrlMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureAdminAccess::class,
         ]);
+
+        $middleware->appendToGroup('web', [
+            EnforceRememberLoginExpiry::class,
+        ]);
+
+        $middleware->prepend(EncryptedUrlMiddleware::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

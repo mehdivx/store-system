@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\RememberCookieManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
-
+use Illuminate\Support\Facades\Cookie;
 class ProfileController extends Controller
 {
     public function show(Request $request): View
@@ -34,6 +38,16 @@ class ProfileController extends Controller
     ): JsonResponse|RedirectResponse {
         $user = $request->user();
 
+        $request->merge([
+            'name' => trim((string) $request->input('name')),
+            'email' => strtolower(trim(
+                (string) $request->input('email')
+            )),
+            'phone' => $this->normalizePhone(
+                (string) $request->input('phone')
+            ),
+        ]);
+
         $validated = $request->validate([
             'name' => [
                 'required',
@@ -45,9 +59,8 @@ class ProfileController extends Controller
             'phone' => [
                 'required',
                 'string',
-                'regex:/^(07\d{9}|009647\d{9}|\+9647\d{9})$/',
-                Rule::unique('users', 'phone')
-                    ->ignore($user->id),
+                'regex:/^\+9647\d{9}$/',
+                Rule::unique('users', 'phone')->ignore($user->id),
             ],
 
             'email' => [
@@ -55,32 +68,19 @@ class ProfileController extends Controller
                 'string',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')
-                    ->ignore($user->id),
+                Rule::unique('users', 'email')->ignore($user->id),
             ],
         ]);
 
-        $name = trim($validated['name']);
-        $phone = trim($validated['phone']);
-        $email = strtolower(trim($validated['email']));
+        $name = $validated['name'];
+        $phone = $validated['phone'];
+        $email = $validated['email'];
 
-        /*
-        |--------------------------------------------------------------------------
-        | Google accounts
-        |--------------------------------------------------------------------------
-        |
-        | البريد المرتبط بحساب Google لا يمكن تغييره
-        | من صفحة الملف الشخصي.
-        |
-        */
-        if (
-            $user->google_id
-            && $email !== $user->email
-        ) {
+        // لا يمكن تغيير بريد حساب Google من الملف الشخصي.
+        if ($user->google_id && $email !== $user->email) {
             return response()->json([
                 'message' =>
                     'لا يمكن تغيير البريد الإلكتروني المرتبط بحساب Google.',
-
                 'errors' => [
                     'email' => [
                         'لا يمكن تغيير البريد الإلكتروني المرتبط بحساب Google.',
@@ -98,16 +98,6 @@ class ProfileController extends Controller
             $user->email = $email;
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Email verification
-        |--------------------------------------------------------------------------
-        |
-        | إذا المستخدم العادي غيّر بريده:
-        | - نلغي حالة التحقق القديمة.
-        | - نرسل رابط تحقق للبريد الجديد.
-        |
-        */
         if ($emailChanged) {
             $user->email_verified_at = null;
         }
@@ -125,16 +115,11 @@ class ProfileController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => $message,
-
                 'user' => [
                     'name' => $user->name,
                     'email' => $user->email,
                     'phone' => $user->phone,
-                    'initial' => mb_substr(
-                        $user->name,
-                        0,
-                        1
-                    ),
+                    'initial' => mb_substr($user->name, 0, 1),
                 ],
             ]);
         }
@@ -145,7 +130,8 @@ class ProfileController extends Controller
     }
 
     public function updatePassword(
-        Request $request
+        Request $request,
+        RememberCookieManager $rememberCookieManager
     ): JsonResponse|RedirectResponse {
         $user = $request->user();
 
@@ -165,22 +151,12 @@ class ProfileController extends Controller
             ],
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Verify current password
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            ! Hash::check(
-                $validated['current_password'],
-                $user->password
-            )
-        ) {
+        if (! Hash::check(
+            $validated['current_password'],
+            $user->password
+        )) {
             return response()->json([
-                'message' =>
-                    'كلمة المرور الحالية غير صحيحة.',
-
+                'message' => 'كلمة المرور الحالية غير صحيحة.',
                 'errors' => [
                     'current_password' => [
                         'كلمة المرور الحالية غير صحيحة.',
@@ -189,15 +165,30 @@ class ProfileController extends Controller
             ], 422);
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Update password
-        |--------------------------------------------------------------------------
-        */
+        $expiresAt = now()->addDays(30);
 
+        // تحديث كلمة المرور وإصدار Remember Token جديد.
         $user->password = $validated['new_password'];
 
-        $user->save();
+        $user->forceFill([
+            'remember_token' => Str::random(60),
+            'remember_expires_at' => $expiresAt,
+            'remember_token_rotated_at' => now(),
+        ])->save();
+
+        // حذف الجلسات الأخرى مع الاحتفاظ بالجلسة الحالية.
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table'))
+                ->where('user_id', $user->getAuthIdentifier())
+                ->where('id', '!=', $request->session()->getId())
+                ->delete();
+        }
+
+        // تجديد معرّف الجلسة الحالية.
+        $request->session()->regenerate();
+
+        // إصدار Remember Cookie جديدة بصلاحيتها المتبقية.
+        $rememberCookieManager->queue($user);
 
         $message = 'تم تغيير كلمة المرور بنجاح.';
 
@@ -212,19 +203,48 @@ class ProfileController extends Controller
             ->with('status', $message);
     }
 
-    public function logout(
-        Request $request
-    ): RedirectResponse {
-        auth()->logout();
+public function logout(Request $request): RedirectResponse
+{
+    $user = $request->user();
 
-        $request->session()->invalidate();
+    if ($user) {
+        // إبطال رموز Remember Me السابقة.
+        $user->forceFill([
+            'remember_token' => Str::random(60),
+            'remember_expires_at' => null,
+            'remember_token_rotated_at' => null,
+        ])->save();
+    }
 
-        $request->session()->regenerateToken();
+    Auth::logout();
 
-        return redirect('/')
-            ->with(
-                'status',
-                'تم تسجيل الخروج بنجاح.'
-            );
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    // حذف Remember Cookie من المتصفح.
+    Cookie::queue(
+        Cookie::forget(
+            Auth::guard('web')->getRecallerName(),
+            config('session.path', '/'),
+            config('session.domain')
+        )
+    );
+
+    return redirect('/')
+        ->with('status', 'تم تسجيل الخروج بنجاح.');
+}
+    private function normalizePhone(string $phone): string
+    {
+        $phone = trim($phone);
+
+        if (str_starts_with($phone, '07')) {
+            return '+964' . substr($phone, 1);
+        }
+
+        if (str_starts_with($phone, '00964')) {
+            return '+964' . substr($phone, 5);
+        }
+
+        return $phone;
     }
 }

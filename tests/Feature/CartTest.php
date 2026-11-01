@@ -27,6 +27,15 @@ class CartTest extends TestCase
         ]);
     }
 
+    private function createUser(): User
+    {
+        return User::factory()->create([
+            'remember_token' => str_repeat('a', 60),
+            'remember_expires_at' => now()->addDays(30),
+            'remember_token_rotated_at' => now(),
+        ]);
+    }
+
     private function createProduct(array $attributes = []): Product
     {
         $category = Category::create([
@@ -60,7 +69,7 @@ class CartTest extends TestCase
 
     public function test_user_can_add_product_to_cart(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createUser();
         $product = $this->createProduct();
 
         $response = $this->actingAs($user)->postJson('/cart/items', [
@@ -82,7 +91,8 @@ class CartTest extends TestCase
 
     public function test_adding_same_product_increases_existing_quantity(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createUser();
+
         $product = $this->createProduct([
             'stock' => 10,
         ]);
@@ -110,7 +120,7 @@ class CartTest extends TestCase
 
     public function test_user_cannot_add_quantity_greater_than_stock(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createUser();
 
         $product = $this->createProduct([
             'stock' => 3,
@@ -135,7 +145,7 @@ class CartTest extends TestCase
 
     public function test_existing_cart_quantity_cannot_be_increased_beyond_stock(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createUser();
 
         $product = $this->createProduct([
             'stock' => 5,
@@ -166,7 +176,7 @@ class CartTest extends TestCase
 
     public function test_user_cannot_add_hidden_product_to_cart(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createUser();
 
         $product = $this->createProduct([
             'is_visible' => false,
@@ -187,7 +197,7 @@ class CartTest extends TestCase
 
     public function test_user_cannot_add_out_of_stock_product_to_cart(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createUser();
 
         $product = $this->createProduct([
             'stock' => 0,
@@ -212,7 +222,7 @@ class CartTest extends TestCase
 
     public function test_user_can_update_cart_quantity(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createUser();
 
         $product = $this->createProduct([
             'stock' => 10,
@@ -249,7 +259,7 @@ class CartTest extends TestCase
 
     public function test_user_cannot_update_cart_quantity_beyond_stock(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createUser();
 
         $product = $this->createProduct([
             'stock' => 3,
@@ -285,7 +295,7 @@ class CartTest extends TestCase
 
     public function test_user_can_remove_cart_item(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createUser();
 
         $product = $this->createProduct();
 
@@ -314,7 +324,7 @@ class CartTest extends TestCase
 
     public function test_user_can_clear_cart(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createUser();
 
         $productA = $this->createProduct();
         $productB = $this->createProduct();
@@ -345,8 +355,8 @@ class CartTest extends TestCase
 
     public function test_users_cannot_access_each_others_cart_items(): void
     {
-        $userA = User::factory()->create();
-        $userB = User::factory()->create();
+        $userA = $this->createUser();
+        $userB = $this->createUser();
 
         $product = $this->createProduct();
 
@@ -375,10 +385,39 @@ class CartTest extends TestCase
         ]);
     }
 
+    public function test_user_cannot_remove_another_users_cart_item(): void
+    {
+        $userA = $this->createUser();
+        $userB = $this->createUser();
+
+        $product = $this->createProduct();
+
+        $this->actingAs($userA)->postJson('/cart/items', [
+            'product_id' => $product->id,
+            'quantity' => 2,
+        ])->assertCreated();
+
+        $cartItem = $userA->cartItems()
+            ->where('product_id', $product->id)
+            ->firstOrFail();
+
+        $response = $this->actingAs($userB)->deleteJson(
+            "/cart/items/{$cartItem->id}"
+        );
+
+        $response->assertNotFound();
+
+        $this->assertDatabaseHas('cart_items', [
+            'id' => $cartItem->id,
+            'user_id' => $userA->id,
+            'quantity' => 2,
+        ]);
+    }
+
     public function test_user_can_only_see_their_own_cart(): void
     {
-        $userA = User::factory()->create();
-        $userB = User::factory()->create();
+        $userA = $this->createUser();
+        $userB = $this->createUser();
 
         $productA = $this->createProduct([
             'name' => 'Product A',
@@ -407,7 +446,7 @@ class CartTest extends TestCase
 
     public function test_user_cannot_add_to_cart_when_store_is_inactive(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createUser();
         $product = $this->createProduct();
 
         Store::query()->update([
@@ -433,7 +472,7 @@ class CartTest extends TestCase
 
     public function test_user_cannot_add_to_cart_when_store_does_not_accept_orders(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createUser();
         $product = $this->createProduct();
 
         Store::query()->update([

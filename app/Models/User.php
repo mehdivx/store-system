@@ -69,6 +69,8 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'remember_expires_at' => 'datetime',
+            'remember_token_rotated_at' => 'datetime',
         ];
     }
 
@@ -80,17 +82,17 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     public function cartItems(): HasMany
-{
-    return $this->hasMany(CartItem::class);
-}
-public function orders(): HasMany
-{
-    return $this->hasMany(Order::class);
-}
-public function couponUsages(): HasMany
-{
-    return $this->hasMany(
-        CouponUsage::class
-    );
-}
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function couponUsages(): HasMany
+    {
+        return $this->hasMany(CouponUsage::class);
+    }
 }

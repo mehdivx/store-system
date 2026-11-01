@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\RememberCookieManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -13,15 +14,9 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
-
+use Illuminate\Support\Facades\Cookie;
 class AdminAccountController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Show Admin Account
-    |--------------------------------------------------------------------------
-    */
-
     public function edit(Request $request): Response
     {
         $user = $request->user();
@@ -40,25 +35,12 @@ class AdminAccountController extends Controller
                 'Cache-Control',
                 'no-store, no-cache, must-revalidate, max-age=0'
             )
-            ->header(
-                'Pragma',
-                'no-cache'
-            )
-            ->header(
-                'Expires',
-                '0'
-            );
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Update Admin Information
-    |--------------------------------------------------------------------------
-    */
-
-    public function update(
-        Request $request
-    ): RedirectResponse {
+    public function update(Request $request): RedirectResponse
+    {
         $user = $request->user();
 
         abort_unless(
@@ -66,6 +48,13 @@ class AdminAccountController extends Controller
             SymfonyResponse::HTTP_FORBIDDEN,
             'حدث خطأ'
         );
+
+        $request->merge([
+            'name' => trim((string) $request->input('name')),
+            'email' => strtolower(trim(
+                (string) $request->input('email')
+            )),
+        ]);
 
         $validated = $request->validate([
             'name' => [
@@ -80,24 +69,15 @@ class AdminAccountController extends Controller
                 'string',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')
-                    ->ignore($user->id),
+                Rule::unique('users', 'email')->ignore($user->id),
             ],
         ]);
 
-        $name = trim($validated['name']);
-        $email = strtolower(trim($validated['email']));
+        $name = $validated['name'];
+        $email = $validated['email'];
 
-        /*
-        |--------------------------------------------------------------------------
-        | Google-linked account
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            $user->google_id
-            && $email !== $user->email
-        ) {
+        // لا يمكن تغيير بريد حساب Google.
+        if ($user->google_id && $email !== $user->email) {
             return back()
                 ->withErrors([
                     'email' =>
@@ -127,12 +107,6 @@ class AdminAccountController extends Controller
             $user->save();
         });
 
-        /*
-        |--------------------------------------------------------------------------
-        | Send verification email
-        |--------------------------------------------------------------------------
-        */
-
         if ($emailChanged) {
             $user->sendEmailVerificationNotification();
         }
@@ -141,20 +115,12 @@ class AdminAccountController extends Controller
             ? 'تم تحديث معلوماتك. أرسلنا رابط تأكيد إلى بريدك الإلكتروني الجديد.'
             : 'تم تحديث معلومات حسابك بنجاح.';
 
-        return back()->with(
-            'status',
-            $message
-        );
+        return back()->with('status', $message);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Update Admin Password
-    |--------------------------------------------------------------------------
-    */
-
     public function updatePassword(
-        Request $request
+        Request $request,
+        RememberCookieManager $rememberCookieManager
     ): RedirectResponse {
         $user = $request->user();
 
@@ -180,47 +146,41 @@ class AdminAccountController extends Controller
             ],
         ]);
 
-        if (
-            ! Hash::check(
-                $validated['current_password'],
-                $user->password
-            )
-        ) {
+        if (! Hash::check(
+            $validated['current_password'],
+            $user->password
+        )) {
             return back()
                 ->withErrors([
                     'current_password' =>
                         'كلمة المرور الحالية غير صحيحة.',
-                ])
-                ->withInput();
+                ]);
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Change password
-        |--------------------------------------------------------------------------
-        */
+        $expiresAt = now()->addDays(30);
 
+        // تغيير كلمة المرور وإصدار Remember Token جديد.
         $user->password = $validated['new_password'];
 
-        /*
-        |--------------------------------------------------------------------------
-        | Invalidate Remember Me tokens
-        |--------------------------------------------------------------------------
-        */
+        $user->forceFill([
+            'remember_token' => Str::random(60),
+            'remember_expires_at' => $expiresAt,
+            'remember_token_rotated_at' => now(),
+        ])->save();
 
-        $user->setRememberToken(
-            Str::random(60)
-        );
+        // حذف الجلسات الأخرى مع الإبقاء على الجلسة الحالية.
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table'))
+                ->where('user_id', $user->getAuthIdentifier())
+                ->where('id', '!=', $request->session()->getId())
+                ->delete();
+        }
 
-        $user->save();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Regenerate current session
-        |--------------------------------------------------------------------------
-        */
-
+        // تجديد معرّف الجلسة الحالية.
         $request->session()->regenerate();
+
+        // إصدار Remember Cookie جديدة.
+        $rememberCookieManager->queue($user);
 
         return back()->with(
             'status',
@@ -228,58 +188,34 @@ class AdminAccountController extends Controller
         );
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Admin Logout
-    |--------------------------------------------------------------------------
-    */
+ public function logout(Request $request): RedirectResponse
+{
+    $user = $request->user();
 
-    public function logout(
-        Request $request
-    ): RedirectResponse {
-        $user = $request->user();
-
-        abort_unless(
-            $user && $user->hasRole('admin'),
-            SymfonyResponse::HTTP_FORBIDDEN,
-            'حدث خطأ'
-        );
-
-        Auth::logout();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Destroy the authenticated session
-        |--------------------------------------------------------------------------
-        */
-
-        $request->session()->invalidate();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Generate a new CSRF token
-        |--------------------------------------------------------------------------
-        */
-
-        $request->session()->regenerateToken();
-
-        return redirect('/login')
-            ->with(
-                'status',
-                'تم تسجيل الخروج بنجاح.'
-            )
-            ->withHeaders([
-                'Cache-Control' =>
-                    'no-store, no-cache, must-revalidate, max-age=0',
-
-                'Pragma' =>
-                    'no-cache',
-
-                'Expires' =>
-                    '0',
-
-                'Clear-Site-Data' =>
-                    '"cache", "cookies", "storage"',
-            ]);
+    if ($user) {
+        // إبطال رموز Remember Me السابقة.
+        $user->forceFill([
+            'remember_token' => Str::random(60),
+            'remember_expires_at' => null,
+            'remember_token_rotated_at' => null,
+        ])->save();
     }
+
+    Auth::logout();
+
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    // حذف Remember Cookie من المتصفح.
+    Cookie::queue(
+        Cookie::forget(
+            Auth::guard('web')->getRecallerName(),
+            config('session.path', '/'),
+            config('session.domain')
+        )
+    );
+
+    return redirect('/')
+        ->with('status', 'تم تسجيل الخروج بنجاح.');
+}
 }

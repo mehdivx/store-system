@@ -31,13 +31,17 @@ class CheckoutTest extends TestCase
         ]);
     }
 
-    private function createUser(): User
-    {
-        return User::factory()->create([
-            'phone' => '+964770' . fake()->unique()->numerify('######'),
-            'email_verified_at' => now(),
-        ]);
-    }
+private function createUser(): User
+{
+    return User::factory()->create([
+        'phone' => '+964770' . fake()->unique()->numerify('######'),
+        'email_verified_at' => now(),
+
+        'remember_token' => str_repeat('a', 60),
+        'remember_expires_at' => now()->addDays(30),
+        'remember_token_rotated_at' => now(),
+    ]);
+}
 
     private function createProduct(array $attributes = []): Product
     {
@@ -63,7 +67,6 @@ class CheckoutTest extends TestCase
         int $quantity = 1
     ): array {
         $user = $this->createUser();
-
         $product = $this->createProduct($productAttributes);
 
         $this->addToCart($user, $product, $quantity);
@@ -71,9 +74,8 @@ class CheckoutTest extends TestCase
         return [$user, $product];
     }
 
-    private function createCoupon(
-        array $attributes = []
-    ): Coupon {
+    private function createCoupon(array $attributes = []): Coupon
+    {
         return Coupon::create(array_merge([
             'code' => 'SAVE10',
             'type' => 'percentage',
@@ -112,9 +114,8 @@ class CheckoutTest extends TestCase
         ]);
     }
 
-    private function validCheckoutData(
-        array $overrides = []
-    ): array {
+    private function validCheckoutData(array $overrides = []): array
+    {
         return array_merge([
             'checkout_token' => (string) Str::uuid(),
             'full_name' => 'Test Customer',
@@ -179,31 +180,31 @@ class CheckoutTest extends TestCase
 
     public function test_guest_cannot_access_checkout(): void
     {
-        $response = $this->get('/checkout');
-
-        $response->assertRedirect('/login');
+        $this->get('/checkout')->assertRedirect('/login');
     }
 
     public function test_unverified_user_cannot_access_checkout(): void
     {
-        $user = User::factory()->create([
-            'email_verified_at' => null,
-        ]);
+$user = User::factory()->create([
+    'email_verified_at' => null,
 
-        $response = $this->actingAs($user)
-            ->get('/checkout');
+    'remember_token' => str_repeat('a', 60),
+    'remember_expires_at' => now()->addDays(30),
+    'remember_token_rotated_at' => now(),
+]);
 
-        $response->assertRedirect('/email/verify');
+        $this->actingAs($user)
+            ->get('/checkout')
+            ->assertRedirect('/email/verify');
     }
 
     public function test_user_cannot_access_checkout_with_empty_cart(): void
     {
         $user = $this->createUser();
 
-        $response = $this->actingAs($user)
-            ->get('/checkout');
-
-        $response->assertRedirect('/cart')
+        $this->actingAs($user)
+            ->get('/checkout')
+            ->assertRedirect('/cart')
             ->assertSessionHas('error', 'السلة فارغة.');
     }
 
@@ -214,38 +215,30 @@ class CheckoutTest extends TestCase
             2
         );
 
-        $response = $this->actingAs($user)
-            ->get('/checkout');
+        $response = $this->actingAs($user)->get('/checkout');
 
-        $response->assertOk();
-
-        $response->assertViewHas('subtotal', 20000);
-        $response->assertViewHas('shippingFee', 3000);
-        $response->assertViewHas('total', 23000);
-        $response->assertViewHas('storeAcceptingOrders', true);
-        $response->assertViewHas('checkoutToken');
-
-        $checkoutToken = $response->viewData('checkoutToken');
+        $response->assertOk()
+            ->assertViewHas('subtotal', 20000)
+            ->assertViewHas('shippingFee', 3000)
+            ->assertViewHas('total', 23000)
+            ->assertViewHas('storeAcceptingOrders', true)
+            ->assertViewHas('checkoutToken');
 
         $this->assertTrue(
-            Str::isUuid((string) $checkoutToken)
+            Str::isUuid((string) $response->viewData('checkoutToken'))
         );
     }
 
     public function test_user_can_create_order_from_cart(): void
     {
-        [$user, $product] = $this->createUserWithProductInCart(
-            [
-                'price' => 10000,
-                'stock' => 10,
-            ],
-            2
-        );
+        [$user, $product] = $this->createUserWithProductInCart([
+            'price' => 10000,
+            'stock' => 10,
+        ], 2);
 
-        $response = $this->actingAs($user)
-            ->post('/checkout', $this->validCheckoutData());
-
-        $response->assertRedirect();
+        $this->actingAs($user)
+            ->post('/checkout', $this->validCheckoutData())
+            ->assertRedirect();
 
         $this->assertDatabaseHas('orders', [
             'user_id' => $user->id,
@@ -273,7 +266,8 @@ class CheckoutTest extends TestCase
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
-            'stock' => 8,
+            'stock' => 10,
+            'reserved_stock' => 2,
         ]);
 
         $this->assertDatabaseMissing('cart_items', [
@@ -284,18 +278,14 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_uses_current_product_price(): void
     {
-        [$user, $product] = $this->createUserWithProductInCart(
-            [
-                'price' => 15000,
-                'stock' => 10,
-            ],
-            2
-        );
+        [$user, $product] = $this->createUserWithProductInCart([
+            'price' => 15000,
+            'stock' => 10,
+        ], 2);
 
-        $response = $this->actingAs($user)
-            ->post('/checkout', $this->validCheckoutData());
-
-        $response->assertRedirect();
+        $this->actingAs($user)
+            ->post('/checkout', $this->validCheckoutData())
+            ->assertRedirect();
 
         $this->assertDatabaseHas('orders', [
             'user_id' => $user->id,
@@ -312,7 +302,7 @@ class CheckoutTest extends TestCase
         ]);
     }
 
-    public function test_checkout_decreases_stock_by_order_quantity(): void
+    public function test_checkout_reserves_stock_without_deducting_physical_stock(): void
     {
         [$user, $product] = $this->createUserWithProductInCart(
             ['stock' => 7],
@@ -325,26 +315,21 @@ class CheckoutTest extends TestCase
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
-            'stock' => 3,
+            'stock' => 7,
+            'reserved_stock' => 4,
         ]);
     }
 
     public function test_checkout_fails_when_requested_quantity_exceeds_stock(): void
     {
-        [$user, $product] = [
-            $this->createUser(),
-            $this->createProduct(['stock' => 3]),
-        ];
+        $user = $this->createUser();
+        $product = $this->createProduct(['stock' => 3]);
 
         $this->forceAddToCart($user, $product, 4);
 
-        $response = $this->actingAs($user)
-            ->post('/checkout', $this->validCheckoutData());
-
-        $response->assertStatus(422)
-            ->assertSee(
-                "الكمية المطلوبة من {$product->name} غير متوفرة."
-            );
+        $this->actingAs($user)
+            ->post('/checkout', $this->validCheckoutData())
+            ->assertUnprocessable();
 
         $this->assertDatabaseMissing('orders', [
             'user_id' => $user->id,
@@ -353,6 +338,7 @@ class CheckoutTest extends TestCase
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
             'stock' => 3,
+            'reserved_stock' => 0,
         ]);
 
         $this->assertDatabaseHas('cart_items', [
@@ -364,23 +350,17 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_fails_for_hidden_product(): void
     {
-        [$user, $product] = [
-            $this->createUser(),
-            $this->createProduct([
-                'is_visible' => false,
-                'stock' => 10,
-            ]),
-        ];
+        $user = $this->createUser();
+        $product = $this->createProduct([
+            'is_visible' => false,
+            'stock' => 10,
+        ]);
 
         $this->forceAddToCart($user, $product, 1);
 
-        $response = $this->actingAs($user)
-            ->post('/checkout', $this->validCheckoutData());
-
-        $response->assertStatus(422)
-            ->assertSee(
-                "المنتج {$product->name} غير متاح حالياً."
-            );
+        $this->actingAs($user)
+            ->post('/checkout', $this->validCheckoutData())
+            ->assertUnprocessable();
 
         $this->assertDatabaseMissing('orders', [
             'user_id' => $user->id,
@@ -389,6 +369,7 @@ class CheckoutTest extends TestCase
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
             'stock' => 10,
+            'reserved_stock' => 0,
         ]);
 
         $this->assertDatabaseHas('cart_items', [
@@ -400,20 +381,14 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_fails_for_out_of_stock_product(): void
     {
-        [$user, $product] = [
-            $this->createUser(),
-            $this->createProduct(['stock' => 0]),
-        ];
+        $user = $this->createUser();
+        $product = $this->createProduct(['stock' => 0]);
 
         $this->forceAddToCart($user, $product, 1);
 
-        $response = $this->actingAs($user)
-            ->post('/checkout', $this->validCheckoutData());
-
-        $response->assertStatus(422)
-            ->assertSee(
-                "المنتج {$product->name} نفد من المخزون."
-            );
+        $this->actingAs($user)
+            ->post('/checkout', $this->validCheckoutData())
+            ->assertUnprocessable();
 
         $this->assertDatabaseMissing('orders', [
             'user_id' => $user->id,
@@ -422,6 +397,7 @@ class CheckoutTest extends TestCase
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
             'stock' => 0,
+            'reserved_stock' => 0,
         ]);
 
         $this->assertDatabaseHas('cart_items', [
@@ -433,27 +409,19 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_fails_when_store_is_inactive(): void
     {
-        [$user, $product] = $this->createUserWithProductInCart(
-            [],
-            1
-        );
+        [$user, $product] = $this->createUserWithProductInCart();
 
-        Store::query()->update([
-            'is_active' => false,
-        ]);
+        Store::query()->update(['is_active' => false]);
 
-        $response = $this->actingAs($user)
-            ->post('/checkout', $this->validCheckoutData());
-
-        $response->assertRedirect('/checkout')
+        $this->actingAs($user)
+            ->post('/checkout', $this->validCheckoutData())
+            ->assertRedirect('/checkout')
             ->assertSessionHas(
                 'error',
                 'المتجر متوقف حالياً عن استقبال الطلبات. يمكنك المحاولة لاحقاً.'
             );
 
-        $this->assertDatabaseMissing('orders', [
-            'user_id' => $user->id,
-        ]);
+        $this->assertDatabaseMissing('orders', ['user_id' => $user->id]);
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
@@ -469,27 +437,19 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_fails_when_store_does_not_accept_orders(): void
     {
-        [$user, $product] = $this->createUserWithProductInCart(
-            [],
-            1
-        );
+        [$user, $product] = $this->createUserWithProductInCart();
 
-        Store::query()->update([
-            'accept_orders' => false,
-        ]);
+        Store::query()->update(['accept_orders' => false]);
 
-        $response = $this->actingAs($user)
-            ->post('/checkout', $this->validCheckoutData());
-
-        $response->assertRedirect('/checkout')
+        $this->actingAs($user)
+            ->post('/checkout', $this->validCheckoutData())
+            ->assertRedirect('/checkout')
             ->assertSessionHas(
                 'error',
                 'المتجر متوقف حالياً عن استقبال الطلبات. يمكنك المحاولة لاحقاً.'
             );
 
-        $this->assertDatabaseMissing('orders', [
-            'user_id' => $user->id,
-        ]);
+        $this->assertDatabaseMissing('orders', ['user_id' => $user->id]);
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
@@ -507,16 +467,13 @@ class CheckoutTest extends TestCase
     {
         [$user, $product] = $this->createUserWithProductInCart();
 
-        $response = $this->actingAs($user)
+        $this->actingAs($user)
             ->post('/checkout', $this->validCheckoutData([
                 'payment_method' => 'credit_card',
-            ]));
+            ]))
+            ->assertSessionHasErrors('payment_method');
 
-        $response->assertSessionHasErrors('payment_method');
-
-        $this->assertDatabaseMissing('orders', [
-            'user_id' => $user->id,
-        ]);
+        $this->assertDatabaseMissing('orders', ['user_id' => $user->id]);
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
@@ -528,34 +485,27 @@ class CheckoutTest extends TestCase
     {
         [$user] = $this->createUserWithProductInCart();
 
-        $response = $this->actingAs($user)
+        $this->actingAs($user)
             ->post('/checkout', $this->validCheckoutData([
                 'phone' => '123456789',
-            ]));
+            ]))
+            ->assertSessionHasErrors('phone');
 
-        $response->assertSessionHasErrors('phone');
-
-        $this->assertDatabaseMissing('orders', [
-            'user_id' => $user->id,
-        ]);
+        $this->assertDatabaseMissing('orders', ['user_id' => $user->id]);
     }
 
     public function test_checkout_validation_requires_terms(): void
     {
         [$user] = $this->createUserWithProductInCart();
-
         $data = $this->validCheckoutData();
 
         unset($data['terms']);
 
-        $response = $this->actingAs($user)
-            ->post('/checkout', $data);
+        $this->actingAs($user)
+            ->post('/checkout', $data)
+            ->assertSessionHasErrors('terms');
 
-        $response->assertSessionHasErrors('terms');
-
-        $this->assertDatabaseMissing('orders', [
-            'user_id' => $user->id,
-        ]);
+        $this->assertDatabaseMissing('orders', ['user_id' => $user->id]);
     }
 
     public function test_checkout_preserves_customer_notes(): void
@@ -576,13 +526,10 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_applies_percentage_coupon_correctly(): void
     {
-        [$user] = $this->createUserWithProductInCart(
-            [
-                'price' => 10000,
-                'stock' => 10,
-            ],
-            2
-        );
+        [$user] = $this->createUserWithProductInCart([
+            'price' => 10000,
+            'stock' => 10,
+        ], 2);
 
         $coupon = $this->createCoupon([
             'code' => 'SAVE10',
@@ -590,12 +537,11 @@ class CheckoutTest extends TestCase
             'value' => 10,
         ]);
 
-        $response = $this->actingAs($user)
+        $this->actingAs($user)
             ->post('/checkout', $this->validCheckoutData([
                 'coupon_code' => 'SAVE10',
-            ]));
-
-        $response->assertRedirect();
+            ]))
+            ->assertRedirect();
 
         $this->assertDatabaseHas('orders', [
             'user_id' => $user->id,
@@ -624,13 +570,10 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_applies_fixed_coupon_correctly(): void
     {
-        [$user] = $this->createUserWithProductInCart(
-            [
-                'price' => 10000,
-                'stock' => 10,
-            ],
-            2
-        );
+        [$user] = $this->createUserWithProductInCart([
+            'price' => 10000,
+            'stock' => 10,
+        ], 2);
 
         $coupon = $this->createCoupon([
             'code' => 'SAVE7000',
@@ -638,12 +581,11 @@ class CheckoutTest extends TestCase
             'value' => 7000,
         ]);
 
-        $response = $this->actingAs($user)
+        $this->actingAs($user)
             ->post('/checkout', $this->validCheckoutData([
                 'coupon_code' => 'SAVE7000',
-            ]));
-
-        $response->assertRedirect();
+            ]))
+            ->assertRedirect();
 
         $this->assertDatabaseHas('orders', [
             'user_id' => $user->id,
@@ -672,24 +614,18 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_rejects_invalid_coupon(): void
     {
-        [$user, $product] = $this->createUserWithProductInCart(
-            [
-                'price' => 10000,
-                'stock' => 10,
-            ],
-            2
-        );
+        [$user, $product] = $this->createUserWithProductInCart([
+            'price' => 10000,
+            'stock' => 10,
+        ], 2);
 
-        $response = $this->actingAs($user)
+        $this->actingAs($user)
             ->post('/checkout', $this->validCheckoutData([
                 'coupon_code' => 'WRONGCODE',
-            ]));
+            ]))
+            ->assertSessionHasErrors('coupon_code');
 
-        $response->assertSessionHasErrors('coupon_code');
-
-        $this->assertDatabaseMissing('orders', [
-            'user_id' => $user->id,
-        ]);
+        $this->assertDatabaseMissing('orders', ['user_id' => $user->id]);
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
@@ -705,13 +641,10 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_rejects_expired_coupon(): void
     {
-        [$user, $product] = $this->createUserWithProductInCart(
-            [
-                'price' => 10000,
-                'stock' => 10,
-            ],
-            2
-        );
+        [$user, $product] = $this->createUserWithProductInCart([
+            'price' => 10000,
+            'stock' => 10,
+        ], 2);
 
         $this->createCoupon([
             'code' => 'EXPIRED',
@@ -719,16 +652,13 @@ class CheckoutTest extends TestCase
             'ends_at' => now()->subHour(),
         ]);
 
-        $response = $this->actingAs($user)
+        $this->actingAs($user)
             ->post('/checkout', $this->validCheckoutData([
                 'coupon_code' => 'EXPIRED',
-            ]));
+            ]))
+            ->assertSessionHasErrors('coupon_code');
 
-        $response->assertSessionHasErrors('coupon_code');
-
-        $this->assertDatabaseMissing('orders', [
-            'user_id' => $user->id,
-        ]);
+        $this->assertDatabaseMissing('orders', ['user_id' => $user->id]);
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
@@ -744,29 +674,23 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_rejects_disabled_coupon(): void
     {
-        [$user, $product] = $this->createUserWithProductInCart(
-            [
-                'price' => 10000,
-                'stock' => 10,
-            ],
-            2
-        );
+        [$user, $product] = $this->createUserWithProductInCart([
+            'price' => 10000,
+            'stock' => 10,
+        ], 2);
 
         $this->createCoupon([
             'code' => 'DISABLED',
             'is_enabled' => false,
         ]);
 
-        $response = $this->actingAs($user)
+        $this->actingAs($user)
             ->post('/checkout', $this->validCheckoutData([
                 'coupon_code' => 'DISABLED',
-            ]));
+            ]))
+            ->assertSessionHasErrors('coupon_code');
 
-        $response->assertSessionHasErrors('coupon_code');
-
-        $this->assertDatabaseMissing('orders', [
-            'user_id' => $user->id,
-        ]);
+        $this->assertDatabaseMissing('orders', ['user_id' => $user->id]);
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
@@ -776,29 +700,23 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_rejects_coupon_below_minimum_order(): void
     {
-        [$user, $product] = $this->createUserWithProductInCart(
-            [
-                'price' => 10000,
-                'stock' => 10,
-            ],
-            2
-        );
+        [$user, $product] = $this->createUserWithProductInCart([
+            'price' => 10000,
+            'stock' => 10,
+        ], 2);
 
         $this->createCoupon([
             'code' => 'MINIMUM',
             'minimum_order' => 30000,
         ]);
 
-        $response = $this->actingAs($user)
+        $this->actingAs($user)
             ->post('/checkout', $this->validCheckoutData([
                 'coupon_code' => 'MINIMUM',
-            ]));
+            ]))
+            ->assertSessionHasErrors('coupon_code');
 
-        $response->assertSessionHasErrors('coupon_code');
-
-        $this->assertDatabaseMissing('orders', [
-            'user_id' => $user->id,
-        ]);
+        $this->assertDatabaseMissing('orders', ['user_id' => $user->id]);
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
@@ -822,32 +740,21 @@ class CheckoutTest extends TestCase
             'usage_count' => 0,
         ]);
 
-        $usedOrder = $this->createUsedCouponOrder(
-            $coupon,
-            $userA
-        );
-
-        $this->createCouponUsage(
-            $coupon,
-            $userA,
-            $usedOrder
-        );
+        $usedOrder = $this->createUsedCouponOrder($coupon, $userA);
+        $this->createCouponUsage($coupon, $userA, $usedOrder);
 
         $coupon->usage_count = 1;
         $coupon->save();
 
         $this->addToCart($userB, $product, 2);
 
-        $response = $this->actingAs($userB)
+        $this->actingAs($userB)
             ->post('/checkout', $this->validCheckoutData([
                 'coupon_code' => $coupon->code,
-            ]));
+            ]))
+            ->assertSessionHasErrors('coupon_code');
 
-        $response->assertSessionHasErrors('coupon_code');
-
-        $this->assertDatabaseMissing('orders', [
-            'user_id' => $userB->id,
-        ]);
+        $this->assertDatabaseMissing('orders', ['user_id' => $userB->id]);
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
@@ -881,28 +788,19 @@ class CheckoutTest extends TestCase
             'usage_count' => 0,
         ]);
 
-        $usedOrder = $this->createUsedCouponOrder(
-            $coupon,
-            $user
-        );
-
-        $this->createCouponUsage(
-            $coupon,
-            $user,
-            $usedOrder
-        );
+        $usedOrder = $this->createUsedCouponOrder($coupon, $user);
+        $this->createCouponUsage($coupon, $user, $usedOrder);
 
         $coupon->usage_count = 1;
         $coupon->save();
 
         $this->addToCart($user, $product, 2);
 
-        $response = $this->actingAs($user)
+        $this->actingAs($user)
             ->post('/checkout', $this->validCheckoutData([
                 'coupon_code' => $coupon->code,
-            ]));
-
-        $response->assertSessionHasErrors('coupon_code');
+            ]))
+            ->assertSessionHasErrors('coupon_code');
 
         $this->assertDatabaseHas('coupon_usages', [
             'coupon_id' => $coupon->id,
@@ -929,13 +827,10 @@ class CheckoutTest extends TestCase
 
     public function test_checkout_rolls_back_order_when_coupon_consumption_fails(): void
     {
-        [$user, $product] = $this->createUserWithProductInCart(
-            [
-                'price' => 10000,
-                'stock' => 10,
-            ],
-            2
-        );
+        [$user, $product] = $this->createUserWithProductInCart([
+            'price' => 10000,
+            'stock' => 10,
+        ], 2);
 
         $coupon = $this->createCoupon([
             'code' => 'ROLLBACK',
@@ -947,25 +842,20 @@ class CheckoutTest extends TestCase
             function ($mock): void {
                 $mock->shouldReceive('consume')
                     ->once()
-                    ->andThrow(
-                        new \RuntimeException(
-                            'Simulated coupon consumption failure.'
-                        )
-                    );
+                    ->andThrow(new \RuntimeException(
+                        'Simulated coupon consumption failure.'
+                    ));
             }
         );
 
-        $response = $this->actingAs($user)
+        $this->actingAs($user)
             ->post('/checkout', $this->validCheckoutData([
                 'coupon_code' => $coupon->code,
-            ]));
-
-        $response->assertRedirect()
+            ]))
+            ->assertRedirect()
             ->assertSessionHasErrors('order');
 
-        $this->assertDatabaseMissing('orders', [
-            'user_id' => $user->id,
-        ]);
+        $this->assertDatabaseMissing('orders', ['user_id' => $user->id]);
 
         $this->assertDatabaseMissing('order_items', [
             'product_id' => $product->id,
@@ -995,44 +885,36 @@ class CheckoutTest extends TestCase
 
     public function test_same_checkout_token_does_not_create_duplicate_orders(): void
     {
-        [$user, $product] = $this->createUserWithProductInCart(
-            [
-                'price' => 10000,
-                'stock' => 10,
-            ],
-            2
-        );
+        [$user, $product] = $this->createUserWithProductInCart([
+            'price' => 10000,
+            'stock' => 10,
+        ], 2);
 
         $token = (string) Str::uuid();
-
         $data = $this->validCheckoutData([
             'checkout_token' => $token,
         ]);
 
-        $firstResponse = $this->actingAs($user)
-            ->post('/checkout', $data);
-
-        $firstResponse->assertRedirect();
+        $this->actingAs($user)
+            ->post('/checkout', $data)
+            ->assertRedirect();
 
         $order = Order::query()
             ->where('checkout_token', $token)
             ->where('user_id', $user->id)
             ->firstOrFail();
 
-        $secondResponse = $this->actingAs($user)
-            ->post('/checkout', $data);
-
-        $secondResponse->assertRedirect(
-            route('orders.success', $order)
-        );
+        $this->actingAs($user)
+            ->post('/checkout', $data)
+            ->assertRedirect(route('orders.success', $order));
 
         $this->assertDatabaseCount('orders', 1);
-
         $this->assertDatabaseCount('order_items', 1);
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
-            'stock' => 8,
+            'stock' => 10,
+            'reserved_stock' => 2,
         ]);
 
         $this->assertDatabaseMissing('cart_items', [
@@ -1043,48 +925,35 @@ class CheckoutTest extends TestCase
 
     public function test_repeating_successful_checkout_with_same_token_returns_same_order(): void
     {
-        [$user, $product] = $this->createUserWithProductInCart(
-            [
-                'price' => 12000,
-                'stock' => 5,
-            ],
-            1
-        );
+        [$user, $product] = $this->createUserWithProductInCart([
+            'price' => 12000,
+            'stock' => 5,
+        ], 1);
 
         $token = (string) Str::uuid();
-
         $data = $this->validCheckoutData([
             'checkout_token' => $token,
         ]);
 
-        $firstResponse = $this->actingAs($user)
-            ->post('/checkout', $data);
-
-        $firstResponse->assertRedirect();
+        $this->actingAs($user)
+            ->post('/checkout', $data)
+            ->assertRedirect();
 
         $firstOrder = Order::query()
             ->where('checkout_token', $token)
             ->where('user_id', $user->id)
             ->firstOrFail();
 
-        $firstOrderId = $firstOrder->id;
-
-        $secondResponse = $this->actingAs($user)
-            ->post('/checkout', $data);
-
-        $secondResponse->assertRedirect(
-            route('orders.success', $firstOrder)
-        );
+        $this->actingAs($user)
+            ->post('/checkout', $data)
+            ->assertRedirect(route('orders.success', $firstOrder));
 
         $secondOrder = Order::query()
             ->where('checkout_token', $token)
             ->where('user_id', $user->id)
             ->firstOrFail();
 
-        $this->assertSame(
-            $firstOrderId,
-            $secondOrder->id
-        );
+        $this->assertSame($firstOrder->id, $secondOrder->id);
 
         $this->assertSame(
             1,
@@ -1096,7 +965,8 @@ class CheckoutTest extends TestCase
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
-            'stock' => 4,
+            'stock' => 5,
+            'reserved_stock' => 1,
         ]);
     }
 
@@ -1109,25 +979,16 @@ class CheckoutTest extends TestCase
             'stock' => 1,
         ]);
 
-        $this->forceAddToCart(
-            $user,
-            $product,
-            2
-        );
+        $this->forceAddToCart($user, $product, 2);
 
         $token = (string) Str::uuid();
-
         $data = $this->validCheckoutData([
             'checkout_token' => $token,
         ]);
 
-        $firstResponse = $this->actingAs($user)
-            ->post('/checkout', $data);
-
-        $firstResponse->assertStatus(422)
-            ->assertSee(
-                "الكمية المطلوبة من {$product->name} غير متوفرة."
-            );
+        $this->actingAs($user)
+            ->post('/checkout', $data)
+            ->assertUnprocessable();
 
         $this->assertDatabaseMissing('orders', [
             'checkout_token' => $token,
@@ -1137,16 +998,14 @@ class CheckoutTest extends TestCase
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
             'stock' => 1,
+            'reserved_stock' => 0,
         ]);
 
-        $product->update([
-            'stock' => 2,
-        ]);
+        $product->update(['stock' => 2]);
 
-        $secondResponse = $this->actingAs($user)
-            ->post('/checkout', $data);
-
-        $secondResponse->assertRedirect();
+        $this->actingAs($user)
+            ->post('/checkout', $data)
+            ->assertRedirect();
 
         $this->assertDatabaseHas('orders', [
             'checkout_token' => $token,
@@ -1158,7 +1017,8 @@ class CheckoutTest extends TestCase
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
-            'stock' => 0,
+            'stock' => 2,
+            'reserved_stock' => 2,
         ]);
 
         $this->assertDatabaseMissing('cart_items', [

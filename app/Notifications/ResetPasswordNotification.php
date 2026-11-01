@@ -1,7 +1,7 @@
 <?php
-
 namespace App\Notifications;
 
+use App\Support\EncryptedUrl;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -18,17 +18,26 @@ class ResetPasswordNotification extends Notification
     {
         return ['mail'];
     }
-public function toMail(object $notifiable)
-{
-    $url = url(route('password.reset', [
-        'token' => $this->token,
-        'email' => $notifiable->getEmailForPasswordReset(),
-    ], false));
 
-    return (new MailMessage)
-        ->subject('إعادة تعيين كلمة المرور')
-        ->view('emails.reset-password', [
-            'url' => $url,
-        ]);
-}
+    public function toMail(object $notifiable): MailMessage
+    {
+        $path = '/reset-password/' . rawurlencode($this->token);
+
+        $encryptedUrl = app(EncryptedUrl::class)->encrypt(
+            $path,
+            [
+                'email' => $notifiable->getEmailForPasswordReset(),
+            ]
+        );
+
+        $url = rtrim((string) config('app.url'), '/')
+            . '/'
+            . $encryptedUrl;
+
+        return (new MailMessage)
+            ->subject('إعادة تعيين كلمة المرور')
+            ->view('emails.reset-password', [
+                'url' => $url,
+            ]);
+    }
 }

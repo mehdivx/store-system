@@ -47,60 +47,50 @@ class ProductController extends Controller
                 'string',
                 'exists:categories,id',
             ],
-
             'name' => [
                 'required',
                 'string',
                 'min:2',
                 'max:255',
             ],
-
             'description' => [
                 'nullable',
                 'string',
                 'max:5000',
             ],
-
             'sku' => [
                 'nullable',
                 'string',
                 'max:100',
                 'unique:products,sku',
             ],
-
             'price' => [
                 'required',
                 'integer',
                 'min:0',
             ],
-
             'old_price' => [
                 'nullable',
                 'integer',
                 'min:0',
                 'gte:price',
             ],
-
             'stock' => [
                 'required',
                 'integer',
                 'min:0',
             ],
-
             'icon' => [
                 'nullable',
                 'string',
                 'max:50',
             ],
-
             'is_featured' => [
                 'boolean',
             ],
-
             'is_visible' => [
                 'boolean',
             ],
-
             'image' => [
                 'nullable',
                 'image',
@@ -113,8 +103,8 @@ class ProductController extends Controller
 
         try {
             /*
-             * Store the image before the database transaction.
-             * If the transaction fails, the catch block removes it.
+             * Upload first. If database creation fails,
+             * the uploaded file must be cleaned up.
              */
             if ($request->hasFile('image')) {
                 $imagePath = $request->file('image')
@@ -137,7 +127,7 @@ class ProductController extends Controller
                     'name' => trim($validated['name']),
 
                     'slug' => $this->generateUniqueSlug(
-                        $validated['name']
+                        trim($validated['name'])
                     ),
 
                     'description' => isset($validated['description'])
@@ -166,6 +156,10 @@ class ProductController extends Controller
                 ]);
             });
 
+            /*
+             * The product now owns the uploaded image.
+             * Do not delete it during later response handling.
+             */
             $imagePath = null;
 
             $product->load('category');
@@ -175,13 +169,11 @@ class ProductController extends Controller
                 'product' => $product,
             ], 201);
         } catch (Throwable $e) {
-            /*
-             * The database transaction may have failed after the
-             * image was stored. Remove the orphaned file.
-             */
-            if ($imagePath !== null) {
-                Storage::disk('public')->delete($imagePath);
-            }
+            $this->deleteImageIfExists(
+                $imagePath,
+                'product_create_failure',
+                $request
+            );
 
             Log::error('Product creation failed.', [
                 'user_id' => $request->user()?->id,
@@ -206,60 +198,50 @@ class ProductController extends Controller
                 'string',
                 'exists:categories,id',
             ],
-
             'name' => [
                 'required',
                 'string',
                 'min:2',
                 'max:255',
             ],
-
             'description' => [
                 'nullable',
                 'string',
                 'max:5000',
             ],
-
             'sku' => [
                 'nullable',
                 'string',
                 'max:100',
                 'unique:products,sku,' . $product->id,
             ],
-
             'price' => [
                 'required',
                 'integer',
                 'min:0',
             ],
-
             'old_price' => [
                 'nullable',
                 'integer',
                 'min:0',
                 'gte:price',
             ],
-
             'stock' => [
                 'required',
                 'integer',
                 'min:0',
             ],
-
             'icon' => [
                 'nullable',
                 'string',
                 'max:50',
             ],
-
             'is_featured' => [
                 'boolean',
             ],
-
             'is_visible' => [
                 'boolean',
             ],
-
             'image' => [
                 'nullable',
                 'image',
@@ -278,25 +260,17 @@ class ProductController extends Controller
                 &$newImagePath
             ) {
                 /*
-                 * Lock the actual database row first.
-                 * This is important because stock, price and image
-                 * data may be changed by another request concurrently.
+                 * Lock the latest database row before changing it.
                  */
                 $lockedProduct = Product::query()
                     ->whereKey($product->getKey())
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                /*
-                 * Capture the old image only after acquiring the lock.
-                 * This prevents using a stale image path.
-                 */
                 $oldImagePath = $lockedProduct->image_path;
-
                 $name = trim($validated['name']);
 
-                $nameChanged =
-                    $lockedProduct->name !== $name;
+                $nameChanged = $lockedProduct->name !== $name;
 
                 if ($request->hasFile('image')) {
                     $newImagePath = $request->file('image')
@@ -336,15 +310,14 @@ class ProductController extends Controller
 
                     'is_visible' => $validated['is_visible'] ?? true,
 
-                    'image_path' =>
-                        $newImagePath ?? $oldImagePath,
+                    'image_path' => $newImagePath ?? $oldImagePath,
                 ]);
 
                 if ($nameChanged) {
                     $lockedProduct->update([
                         'slug' => $this->generateUniqueSlug(
                             $name,
-                            $lockedProduct->id
+                            (string) $lockedProduct->getKey()
                         ),
                     ]);
                 }
@@ -356,23 +329,26 @@ class ProductController extends Controller
             });
 
             /*
-             * The DB transaction has successfully committed.
-             * Only now is it safe to delete the old image.
+             * The transaction committed successfully.
+             * Now the old image can be removed safely.
              */
             if (
                 $newImagePath !== null &&
-                $result['old_image_path'] !== null
+                $result['old_image_path'] !== null &&
+                $result['old_image_path'] !== $newImagePath
             ) {
-                Storage::disk('public')->delete(
-                    $result['old_image_path']
+                $this->deleteImageIfExists(
+                    $result['old_image_path'],
+                    'product_image_replaced',
+                    $request,
+                    (string) $result['product']->getKey()
                 );
             }
 
             $product = $result['product'];
 
             /*
-             * The new image is now owned by the committed product,
-             * so the catch block must not delete it.
+             * The new image is now referenced by the saved product.
              */
             $newImagePath = null;
 
@@ -382,12 +358,15 @@ class ProductController extends Controller
             ]);
         } catch (Throwable $e) {
             /*
-             * If the transaction failed, remove the newly uploaded
-             * image because no product is referencing it.
+             * If the transaction failed, the new image is not
+             * owned by the product and should be cleaned up.
              */
-            if ($newImagePath !== null) {
-                Storage::disk('public')->delete($newImagePath);
-            }
+            $this->deleteImageIfExists(
+                $newImagePath,
+                'product_update_failure',
+                $request,
+                (string) $product->getKey()
+            );
 
             Log::error('Product update failed.', [
                 'product_id' => $product->id,
@@ -409,9 +388,6 @@ class ProductController extends Controller
 
         try {
             $imagePath = DB::transaction(function () use ($product) {
-                /*
-                 * Lock the row before deleting it.
-                 */
                 $lockedProduct = Product::query()
                     ->whereKey($product->getKey())
                     ->lockForUpdate()
@@ -425,12 +401,15 @@ class ProductController extends Controller
             });
 
             /*
-             * Delete the physical file only after the database
-             * transaction has successfully committed.
+             * Delete the file only after the database transaction
+             * has committed successfully.
              */
-            if ($imagePath !== null) {
-                Storage::disk('public')->delete($imagePath);
-            }
+            $this->deleteImageIfExists(
+                $imagePath,
+                'product_deleted',
+                $request,
+                (string) $product->getKey()
+            );
 
             return response()->json([
                 'message' => 'تم حذف المنتج بنجاح.',
@@ -457,18 +436,13 @@ class ProductController extends Controller
         try {
             $updatedProduct = DB::transaction(
                 function () use ($product) {
-                    /*
-                     * Prevent two simultaneous toggle requests from
-                     * both reading the same visibility state.
-                     */
                     $lockedProduct = Product::query()
                         ->whereKey($product->getKey())
                         ->lockForUpdate()
                         ->firstOrFail();
 
                     $lockedProduct->update([
-                        'is_visible' =>
-                            ! $lockedProduct->is_visible,
+                        'is_visible' => ! $lockedProduct->is_visible,
                     ]);
 
                     return $lockedProduct;
@@ -480,22 +454,17 @@ class ProductController extends Controller
                     ? 'تم إظهار المنتج.'
                     : 'تم إخفاء المنتج.',
 
-                'is_visible' =>
-                    (bool) $updatedProduct->is_visible,
+                'is_visible' => (bool) $updatedProduct->is_visible,
             ]);
         } catch (Throwable $e) {
-            Log::error(
-                'Product visibility toggle failed.',
-                [
-                    'product_id' => $product->id,
-                    'user_id' => $request->user()?->id,
-                    'exception' => $e,
-                ]
-            );
+            Log::error('Product visibility toggle failed.', [
+                'product_id' => $product->id,
+                'user_id' => $request->user()?->id,
+                'exception' => $e,
+            ]);
 
             return response()->json([
-                'message' =>
-                    'حدث خطأ أثناء تغيير ظهور المنتج.',
+                'message' => 'حدث خطأ أثناء تغيير ظهور المنتج.',
             ], 500);
         }
     }
@@ -531,5 +500,42 @@ class ProductController extends Controller
         }
 
         return $slug;
+    }
+
+    private function deleteImageIfExists(
+        ?string $path,
+        string $context,
+        Request $request,
+        ?string $productId = null
+    ): void {
+        if ($path === null || $path === '') {
+            return;
+        }
+
+        try {
+            /*
+             * Attempt deletion directly and inspect its result.
+             * With the configured disk, delete() may return false
+             * instead of throwing an exception.
+             */
+            $deleted = Storage::disk('public')->delete($path);
+
+            if (! $deleted) {
+                Log::warning('Product image deletion failed.', [
+                    'path' => $path,
+                    'context' => $context,
+                    'product_id' => $productId,
+                    'user_id' => $request->user()?->id,
+                ]);
+            }
+        } catch (Throwable $e) {
+            Log::error('Product image deletion threw an exception.', [
+                'path' => $path,
+                'context' => $context,
+                'product_id' => $productId,
+                'user_id' => $request->user()?->id,
+                'exception' => $e,
+            ]);
+        }
     }
 }
